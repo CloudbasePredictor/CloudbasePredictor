@@ -10,7 +10,7 @@ pull request cancels its unfinished run.
 
 | Job | What it checks |
 |---|---|
-| `Repository` | forbidden files, the 1.5 MiB file limit and no JVM toolchain request in the Gradle build (`scripts/ci/check-repo.sh`); secrets in the whole history and the tree (`scripts/ci/check-secrets.sh`, gitleaks); workflows and shell scripts (`scripts/ci/lint-workflows.sh`: actionlint, zizmor, shellcheck); release version consistency; the launch-site snapshot the APK ships (`verify-snapshot.mjs --compact-tiles` on `app/src/main/assets/launch-sites`: compact tiles, `names.tsv` against its manifest checksum and against the index rebuilt from the tiles); a report of the texts that only the Android or only the web catalog has (`scripts/i18n/compare-catalogs.mjs`, listed in the job summary, never failing for a difference) |
+| `Repository` | forbidden files, the 1.5 MiB file limit and no JVM toolchain request in the Gradle build (`scripts/ci/check-repo.sh`); secrets in the whole history and the tree (`scripts/ci/check-secrets.sh`, gitleaks); workflows and shell scripts (`scripts/ci/lint-workflows.sh`: actionlint, zizmor, shellcheck); release version consistency; the launch sites in the APK (`app/src/main/assets/launch-sites`), which must be exactly what `build-snapshot.mjs --compact` builds from the commit of launch-sites named in their `source.txt`; a report of the texts that only the Android or only the web catalog has (`scripts/i18n/compare-catalogs.mjs`, listed in the job summary, never failing for a difference) |
 | `Android` | `android-verify.yml`: detekt, Android Lint (`lintDebug`, `lintRelease`), unit tests (the screen tests of `app/src/sharedTest` among them), engine tests (JVM, Android host, Wasm), androidTest compilation, and a release rehearsal: the minified APK and app bundle signed with a throwaway key, signature check, R8 mapping, 16 KB page alignment (`scripts/android/check-16kb.sh`) and the release permission snapshot (`scripts/android/check-permissions.sh`) |
 | `Web` | `web-verify.yml`, side by side: `tests` (the tests of the repository scripts (`npm test`), shared tests (JVM, Android host, browser Wasm), web tests, static analysis) and `build` (the production bundle); after `build`, on its artifact, the browser release gate in two shards and the mobile WebKit input gate (Linux, in the official Playwright image of the locked version) |
 | `F-Droid scanner` | `fdroid-scan.yml`: F-Droid's `fdroid scanner` over the committed source (`scripts/ci/fdroid-scan.sh`), which refuses non-free dependencies, bundled binaries and archives. It downloads fdroidserver from PyPI and the current signatures from GitLab Pages (three attempts); when a download fails the job fails without a scan, so re-run it. F-Droid's build is not part of it: see `fdroid` below |
@@ -232,7 +232,6 @@ bash scripts/ci/check-secrets.sh
 bash scripts/ci/lint-workflows.sh        # needs shellcheck; zizmor runs offline without GH_TOKEN
 node scripts/release/verify-version.mjs --remote-tags
 npm test
-node scripts/launch-sites/verify-snapshot.mjs app/src/main/assets/launch-sites --min-sites 10000 --compact-tiles
 node scripts/i18n/compare-catalogs.mjs   # --fail exits with 1 when a text is on one platform only
 
 # After a release build (ANDROID_HOME set):
@@ -318,5 +317,5 @@ when a job reads a secret without naming an environment.
 - Secret scanning with push protection, Dependabot alerts and security updates, and private
   vulnerability reporting are on.
 - GitHub disables a workflow with a `schedule` trigger after 60 days without repository activity.
-  `web-deploy.yml` enables `web-snapshot-refresh.yml`, `web-freshness.yml`, `periodic.yml`,
+  `web-deploy.yml` enables `web-freshness.yml`, `periodic.yml`,
   `webkit-macos.yml`, `open-meteo-check.yml` and `codeql.yml` again on every push to the default branch.

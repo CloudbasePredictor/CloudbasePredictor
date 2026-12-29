@@ -58,7 +58,6 @@ jobs:
       contents: read
     uses: ./.github/workflows/web-verify.yml
     with:
-      snapshot: fixture
       dist-artifact: release-web-production
       dist-retention-days: 7
       reports-artifact: release-web-gate-reports

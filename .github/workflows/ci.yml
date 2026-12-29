@@ -67,15 +67,13 @@ jobs:
       - name: Check release version consistency
         run: node scripts/release/verify-version.mjs --remote-tags
 
-      # The launch-site snapshot the APK ships is committed (RELEASE.md refreshes it). Its manifest is the
-      # published one, so the tiles are checked for the compact form and against the name index, and
-      # names.tsv against its manifest checksum and the index rebuilt from the tiles.
-      - name: Verify the Android launch-site snapshot
-        run: >
-          node scripts/launch-sites/verify-snapshot.mjs
-          app/src/main/assets/launch-sites
-          --min-sites 10000
-          --compact-tiles
+      # The launch sites in the APK are committed (RELEASE.md updates them) and must be exactly those of the
+      # commit of launch-sites that they name.
+      - name: Compare the launch sites of the APK with their source
+        run: |
+          commit="$(sed 's|.*/||' app/src/main/assets/launch-sites/source.txt)"
+          node scripts/launch-sites/build-snapshot.mjs --compact --ref "$commit" --output "$RUNNER_TEMP/launch-sites"
+          diff -r "$RUNNER_TEMP/launch-sites" app/src/main/assets/launch-sites
 
       # Android and the web keep separate text catalogs. A report, not a gate: many texts belong to
       # one platform only (docs/ci.md). It fails only when a catalog cannot be found.
@@ -101,7 +99,6 @@ jobs:
       contents: read
     uses: ./.github/workflows/web-verify.yml
     with:
-      snapshot: fixture
       dist-artifact: web-production
       reports-artifact: web-release-gate-reports
 

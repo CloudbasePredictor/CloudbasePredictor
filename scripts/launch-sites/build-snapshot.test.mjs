@@ -1,193 +1,146 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import path from "node:path";
-import os from "node:os";
+import { execFile, execFileSync } from "node:child_process";
 import crypto from "node:crypto";
-import { execFile } from "node:child_process";
 import { createServer } from "node:http";
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { buildSnapshot, writeSnapshot } from "./build-snapshot.mjs";
-import { verifySnapshot } from "./verify-snapshot.mjs";
+import { compactTileJson } from "./compact.mjs";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const FIXTURE_PATH = path.join(__dirname, "fixtures", "sample.geojson");
+const SCRIPT = fileURLToPath(new URL("./build-snapshot.mjs", import.meta.url));
+const DATE = "2026-12-01T00:00:00.000Z";
+const TILE = "tiles/68/93.json";
+/** Stands in for the script of launch-sites: the source folder already holds the files. */
+const BUILD_SCRIPT = `
+import { cp } from "node:fs/promises";
+await cp(process.argv[2], process.argv[3], { recursive: true });
+`;
 
-async function loadFixture() {
-  const raw = await readFile(FIXTURE_PATH, "utf8");
-  return JSON.parse(raw);
+const listed = (text) => ({ bytes: Buffer.byteLength(text), sha256: crypto.createHash("sha256").update(text).digest("hex") });
+
+/** The files of a snapshot with `count` sites in one tile. */
+function snapshotFiles({ count = 8000, generatedAt = DATE } = {}) {
+  const ids = Array.from({ length: count }, (_, index) => String(index + 1));
+  const tile = JSON.stringify({
+    features: ids.map((id) => ({ id, geometry: { coordinates: [7, 47] }, properties: { pge_site_id: id, name: "A", N: "0" } })),
+  }, null, 2);
+  const names = `#launch-site-names\t1\n#source\tS\n#license\tL\n${ids.map((id) => `${id}\t47\t7\t\tA\n`).join("")}`;
+  const manifest = {
+    schemaVersion: 1,
+    datasetId: listed(tile).sha256.slice(0, 32),
+    generatedAt,
+    siteCount: count,
+    source: { name: "S", license: "L" },
+    tiles: [{ path: TILE, south: 46, west: 6, north: 48, east: 8, siteCount: count, ...listed(tile) }],
+    nameIndex: { path: "names.tsv", entryCount: count, ...listed(names) },
+  };
+  return { [TILE]: tile, "names.tsv": names, "manifest.json": JSON.stringify(manifest) };
 }
 
-async function makeTempDir() {
-  return mkdtemp(path.join(os.tmpdir(), "launch-sites-snapshot-"));
-}
-
-async function buildIntoTempDir() {
-  const base = await makeTempDir();
-  const outputDir = path.join(base, "snapshot");
-  const featureCollection = await loadFixture();
-  const built = buildSnapshot(featureCollection);
-  await writeSnapshot(outputDir, built);
-  return { base, outputDir, built };
-}
-
-function stableIdOf(feature) {
-  return feature.properties?.pge_site_id ?? feature.id;
-}
-
-test("building the same input twice yields an identical datasetId and byte-identical tile files", async () => {
-  const featureCollection = await loadFixture();
-  const base = await makeTempDir();
-  const outputDirA = path.join(base, "a");
-  const outputDirB = path.join(base, "b");
-
-  const builtA = buildSnapshot(featureCollection);
-  const builtB = buildSnapshot(featureCollection);
-  assert.equal(builtA.manifest.datasetId, builtB.manifest.datasetId);
-  assert.equal(builtA.tiles.length, builtB.tiles.length);
-
-  await writeSnapshot(outputDirA, builtA);
-  await writeSnapshot(outputDirB, builtB);
-
-  for (const tile of builtA.tiles) {
-    const bytesA = await readFile(path.join(outputDirA, ...tile.path.split("/")));
-    const bytesB = await readFile(path.join(outputDirB, ...tile.path.split("/")));
-    assert.deepEqual(bytesA, bytesB, `tile ${tile.path} bytes should be identical across builds`);
-  }
-});
-
-test("assigns sites to the expected 2x2 degree tiles", async () => {
-  const featureCollection = await loadFixture();
-  const built = buildSnapshot(featureCollection);
-
-  const tileByStableId = new Map();
-  for (const tile of built.tiles) {
-    for (const feature of tile.features) {
-      tileByStableId.set(String(stableIdOf(feature)), tile.path);
+/** Runs the script with a local repository that has the given files, one commit each. */
+async function setUp(t, ...versions) {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "build-snapshot-test-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const repository = path.join(dir, "repository");
+  const git = (...args) => execFileSync("git", [
+    "-C", repository, "-c", "user.name=Test", "-c", "user.email=test@example.org", "-c", "commit.gpgsign=false", ...args,
+  ], { encoding: "utf8" }).trim();
+  execFileSync("git", ["init", "--quiet", "--initial-branch=master", repository]);
+  // GitHub serves any commit, a local repository only on request.
+  git("config", "uploadpack.allowAnySHA1InWant", "true");
+  const commits = [];
+  for (const files of versions) {
+    for (const [file, text] of Object.entries({ "src/build.mjs": BUILD_SCRIPT, ...prefixed(files) })) {
+      await mkdir(path.dirname(path.join(repository, file)), { recursive: true });
+      await writeFile(path.join(repository, file), text);
     }
+    git("add", "--all");
+    git("commit", "--quiet", "--message", "Data");
+    commits.push(git("rev-parse", "HEAD"));
   }
+  const output = path.join(dir, "output");
+  await mkdir(output);
+  await writeFile(path.join(output, "old.txt"), "old");
+  const run = (...args) => new Promise((resolve) => {
+    execFile(process.execPath, [SCRIPT, "--repository", repository, "--output", output, ...args],
+      (error, stdout, stderr) => resolve({ exitCode: error?.code ?? 0, stdout, stderr }));
+  });
+  const read = (file) => readFile(path.join(output, file), "utf8");
+  return { commits, repository, output, run, read };
+}
 
-  assert.equal(tileByStableId.get("1001"), "tiles/68/93.json");
-  assert.equal(tileByStableId.get("2001"), "tiles/71/96.json");
-  assert.equal(tileByStableId.get("geojson-3"), "tiles/68/94.json");
-  assert.equal(tileByStableId.get("5001"), "tiles/68/95.json");
+function prefixed(files) {
+  return Object.fromEntries(Object.entries(files).map(([file, text]) => [`sources/paraglidingearth/${file}`, text]));
+}
+
+async function serve(t, body, status = 200) {
+  const server = createServer((_, response) => response.writeHead(status).end(body));
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => server.close());
+  return `http://127.0.0.1:${server.address().port}`;
+}
+
+test("the newest commit replaces the output and is named in source.txt", async (t) => {
+  const files = snapshotFiles();
+  const { commits, repository, output, run, read } = await setUp(t, files);
+  const { exitCode, stderr } = await run();
+  assert.equal(exitCode, 0, stderr);
+  assert.deepEqual((await readdir(output)).sort(), ["manifest.json", "names.tsv", "source.txt", "tiles"]);
+  for (const [file, text] of Object.entries(files)) assert.equal(await read(file), text);
+  assert.equal(await read("source.txt"), `${repository}/tree/${commits[0]}\n`);
 });
 
-test("deduplicates repeated pge_site_id, keeping the first occurrence in input order", async () => {
-  const featureCollection = await loadFixture();
-  const built = buildSnapshot(featureCollection);
-
-  const tile6893 = built.tiles.find((tile) => tile.path === "tiles/68/93.json");
-  assert.ok(tile6893, "tile 68/93 should exist");
-  assert.equal(tile6893.features.length, 2);
-
-  const site1001 = tile6893.features.find((feature) => feature.properties.pge_site_id === "1001");
-  assert.ok(site1001, "site 1001 should be present");
-  assert.equal(site1001.properties.name, "Beatenberg");
-
-  assert.equal(built.manifest.siteCount, 6);
+test("--ref takes an older commit", async (t) => {
+  const old = snapshotFiles();
+  const { commits, run, read } = await setUp(t, old, snapshotFiles({ generatedAt: "2026-12-08T00:00:00.000Z" }));
+  assert.equal((await run("--ref", commits[0])).exitCode, 0);
+  assert.equal(await read("manifest.json"), old["manifest.json"]);
 });
 
-test("drops features with invalid or missing coordinates", async () => {
-  const featureCollection = await loadFixture();
-  const built = buildSnapshot(featureCollection);
-
-  const allStableIds = built.tiles.flatMap((tile) => tile.features.map((feature) => String(stableIdOf(feature))));
-
-  assert.ok(!allStableIds.includes("9999"), "out-of-range coordinate feature must be dropped");
-  assert.ok(!allStableIds.includes("9998"), "null geometry feature must be dropped");
-  assert.equal(allStableIds.length, 6);
+test("--compact changes the tiles only", async (t) => {
+  const files = snapshotFiles();
+  const { run, read } = await setUp(t, files);
+  assert.equal((await run("--compact")).exitCode, 0);
+  assert.equal(await read(TILE), compactTileJson(files[TILE]));
+  assert.equal(await read("manifest.json"), files["manifest.json"]);
+  assert.equal(await read("names.tsv"), files["names.tsv"]);
 });
 
-test("tile sha256 hashes are correct and tile siteCounts sum to manifest.siteCount", async () => {
-  const { built } = await buildIntoTempDir();
-
-  let sum = 0;
-  for (const tile of built.tiles) {
-    const recomputed = crypto.createHash("sha256").update(tile.json, "utf8").digest("hex");
-    assert.equal(tile.sha256, recomputed, `tile ${tile.path} sha256 should match its content`);
-    sum += tile.siteCount;
-  }
-  assert.equal(sum, built.manifest.siteCount);
-});
-
-test("write is atomic: a stale file from a previous snapshot does not survive a rebuild", async () => {
-  const base = await makeTempDir();
-  const outputDir = path.join(base, "snapshot");
-
-  await mkdir(path.join(outputDir, "tiles", "0"), { recursive: true });
-  await writeFile(path.join(outputDir, "tiles", "0", "0.json"), '{"features":[]}\n', "utf8");
-
-  const featureCollection = await loadFixture();
-  const built = buildSnapshot(featureCollection);
-  await writeSnapshot(outputDir, built);
-
-  await assert.rejects(() => readFile(path.join(outputDir, "tiles", "0", "0.json")));
-  // And the fresh snapshot content is actually present.
-  const manifest = JSON.parse(await readFile(path.join(outputDir, "manifest.json"), "utf8"));
-  assert.equal(manifest.siteCount, 6);
-});
-
-test("verifySnapshot reports ok:true for a freshly built snapshot", async () => {
-  const { outputDir } = await buildIntoTempDir();
-  const result = await verifySnapshot(outputDir);
-  assert.deepEqual(result, { ok: true, errors: [] });
-});
-
-test("verifySnapshot reports ok:false with an sha256/size error when a tile file is corrupted", async () => {
-  const { outputDir, built } = await buildIntoTempDir();
-  const firstTile = built.tiles[0];
-  const tileFilePath = path.join(outputDir, ...firstTile.path.split("/"));
-  await writeFile(tileFilePath, "this is not the original tile content", "utf8");
-
-  const result = await verifySnapshot(outputDir);
-  assert.equal(result.ok, false);
-  assert.ok(
-    result.errors.some((message) => /sha256/i.test(message) || /size/i.test(message)),
-    `expected an sha256/size error, got: ${JSON.stringify(result.errors)}`,
-  );
-});
-
-test("verifySnapshot reports ok:false with a missing-file error when a tile file is deleted", async () => {
-  const { outputDir, built } = await buildIntoTempDir();
-  const firstTile = built.tiles[0];
-  const tileFilePath = path.join(outputDir, ...firstTile.path.split("/"));
-  await rm(tileFilePath);
-
-  const result = await verifySnapshot(outputDir);
-  assert.equal(result.ok, false);
-  assert.ok(
-    result.errors.some((message) => /missing/i.test(message)),
-    `expected a missing-file error, got: ${JSON.stringify(result.errors)}`,
-  );
-});
-
-for (const { name, status, output } of [
-  { name: "an outage of the source is told apart", status: 503, output: "source=unavailable\n" },
-  { name: "an unusable answer of the source is no outage", status: 200, output: "" },
-  { name: "a refused request is no outage", status: 404, output: "" },
+for (const { name, files, message } of [
+  { name: "a truncated set", files: snapshotFiles({ count: 7999 }), message: /below the minimum of 8000/u },
+  { name: "a damaged set", files: { ...snapshotFiles(), [TILE]: "{" }, message: /sha256 mismatch/u },
 ]) {
-  test(name, async (t) => {
-    const dir = await makeTempDir();
-    t.after(() => rm(dir, { recursive: true, force: true }));
-    const outputFile = path.join(dir, "outputs");
-    await writeFile(outputFile, "");
-    const server = createServer((_, response) => response.writeHead(status).end("<html></html>"));
-    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-    t.after(() => server.close());
-
-    const exitCode = await new Promise((resolve) => {
-      execFile(process.execPath, [path.join(__dirname, "build-snapshot.mjs"), "--output", path.join(dir, "snapshot")], {
-        env: {
-          PATH: process.env.PATH,
-          GITHUB_OUTPUT: outputFile,
-          PARAGLIDING_EARTH_SNAPSHOT_URL: `http://127.0.0.1:${server.address().port}/`,
-        },
-      }, (error) => resolve(error?.code ?? 0));
-    });
-
+  test(`${name} fails and leaves the output alone`, async (t) => {
+    const { output, run } = await setUp(t, files);
+    const { exitCode, stderr } = await run();
     assert.equal(exitCode, 1);
-    assert.equal(await readFile(outputFile, "utf8"), output);
+    assert.match(stderr, message);
+    assert.deepEqual(await readdir(output), ["old.txt"]);
+  });
+}
+
+test("an unknown commit fails", async (t) => {
+  const { output, run } = await setUp(t, snapshotFiles());
+  assert.equal((await run("--ref", "missing")).exitCode, 1);
+  assert.deepEqual(await readdir(output), ["old.txt"]);
+});
+
+const manifestWith = (change) => JSON.stringify({ ...JSON.parse(snapshotFiles()["manifest.json"]), ...change });
+for (const { name, published, status, message } of [
+  { name: "the same data", published: manifestWith({}) },
+  { name: "older data", published: manifestWith({ generatedAt: "2026-11-30T00:00:00.000Z", datasetId: "other" }) },
+  { name: "a missing manifest", published: "", status: 404 },
+  { name: "newer data", published: manifestWith({ generatedAt: "2026-12-01T00:00:01.000Z" }), message: /are older than the published/u },
+  { name: "other data of the same date", published: manifestWith({ datasetId: "other" }), message: /both have the date/u },
+]) {
+  test(`${name} on the site ${message ? "stops" : "does not stop"} the build`, async (t) => {
+    const { run } = await setUp(t, snapshotFiles());
+    const { exitCode, stdout, stderr } = await run("--published-url", await serve(t, published, status));
+    assert.equal(exitCode, message ? 1 : 0, stderr);
+    if (message) assert.match(stderr, message);
+    if (status === 404) assert.match(stdout, /::warning/u);
   });
 }

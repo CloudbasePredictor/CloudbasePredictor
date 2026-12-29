@@ -15,5 +15,5 @@ private/
 .cxx
 /temp/
 app/screenshots/
-# Generated at build time (fixture in CI, live ParaglidingEarth data in the deploy workflow).
+# Written before the web build: the sample of scripts/launch-sites/fixtures in CI, the data of launch-sites in the deploy.
 /webApp/src/wasmJsMain/resources/data/launch-sites/

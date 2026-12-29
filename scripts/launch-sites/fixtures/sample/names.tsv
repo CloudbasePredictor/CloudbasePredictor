@@ -1,0 +1,10 @@
+#launch-site-names	1
+#source	ParaglidingEarth
+#license	CC BY-SA 3.0
+#columns	id	latitude	longitude	country	name
+1001	46.696	7.7986	ch	Beatenberg
+1002	46.71	7.75	ch	Niederhorn
+geojson-3	46.95	8.01	ch	Meiringen Hasliberg
+5001	47.6642	11.5217	de	Brauneck Nordhang
+5002	47.68	11.55	de	Lenggries Sud
+2001	52.49	13.24	de	Teufelsberg

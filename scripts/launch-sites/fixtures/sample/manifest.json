@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "d4f7f0fcac7650560c6306d4f574716b",
+  "generatedAt": "2026-07-12T00:00:00.000Z",
+  "siteCount": 6,
+  "tileSizeDegrees": 2,
+  "source": {
+    "name": "ParaglidingEarth",
+    "license": "CC BY-SA 3.0"
+  },
+  "nameIndex": {
+    "path": "names.tsv",
+    "entryCount": 6,
+    "bytes": 327,
+    "sha256": "1efe591cd833cfca1884e6f1dca76b317159f1943d26a2917c9b4426a42e43ad"
+  },
+  "tiles": [
+    {
+      "key": "68:93",
+      "path": "tiles/68/93.json",
+      "south": 46,
+      "west": 6,
+      "north": 48,
+      "east": 8,
+      "siteCount": 2,
+      "bytes": 1438,
+      "sha256": "1f231b49730debf1d3574fe7a7f40ac2d3210075f11abbd231a87207a6faf6f1"
+    },
+    {
+      "key": "68:94",
+      "path": "tiles/68/94.json",
+      "south": 46,
+      "west": 8,
+      "north": 48,
+      "east": 10,
+      "siteCount": 1,
+      "bytes": 428,
+      "sha256": "36e644262d1b115a8ea7cf776c3a02d2bbdb7a47fb47621cd314c6e1f9c9359f"
+    },
+    {
+      "key": "68:95",
+      "path": "tiles/68/95.json",
+      "south": 46,
+      "west": 10,
+      "north": 48,
+      "east": 12,
+      "siteCount": 2,
+      "bytes": 1082,
+      "sha256": "397f4e63109d8750a30c0d8a275ae2b35b53adfaa68b90cbeae1e852d6d5fe57"
+    },
+    {
+      "key": "71:96",
+      "path": "tiles/71/96.json",
+      "south": 52,
+      "west": 12,
+      "north": 54,
+      "east": 14,
+      "siteCount": 1,
+      "bytes": 382,
+      "sha256": "9225da44cac9123519bc19dffe1c8db8b31961e830c1bf7e27419a9b9e5d460d"
+    }
+  ]
+}
