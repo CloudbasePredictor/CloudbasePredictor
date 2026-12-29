@@ -276,8 +276,9 @@ The browser gate verifies:
   forecast" opening the forecast there);
 - a favorite on the map opening as itself, from the flag it shares with a launch
   site and from its pin beside another favorite;
-- the map panel without GPU compositing, in a second Chromium: the days start
-  right below the map;
+- the map without GPU compositing, in a second Chromium: the days start right below
+  the map panel, and in the dark theme of an upright tablet the forecast above the map
+  is drawn;
 - saving a favorite, displaying it in Favorites, and retaining both the UI and
   durable storage after a page reload;
 - the notice after the first saved favorite that says where favorites are stored:
