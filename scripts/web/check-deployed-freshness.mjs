@@ -122,7 +122,7 @@ async function findSiteProblem() {
 
 /**
  * Returns the lines of a failure message when the launch-site dataset on the live site is missing or unreadable,
- * when a deploy did not bring the newer one of launch-sites, when that one differs but has the same date, or when it is
+ * when a deploy did not bring the newer one of launch-sites, when that one is older or differs under the same date, or when it is
  * old and launch-sites does not ask ParaglidingEarth; otherwise logs its age and returns null.
  */
 async function findSnapshotProblem() {
@@ -152,6 +152,18 @@ async function findSnapshotProblem() {
       }
       console.log("\nPASS  launch-sites has newer data. The next deploy brings it.");
       return null;
+    }
+    if (source.generatedAt < live.generatedAt) {
+      // A deploy reads master of launch-sites, so for a while it can be ahead of what is published there.
+      if (Date.now() - (await fetchLastRun(deployWorkflow)) <= graceMinutes * 60_000) {
+        console.log("\nPASS  The live dataset is newer than the published one of launch-sites, after a recent deploy.");
+        return null;
+      }
+      return [
+        `launch-sites went back to data of ${isoDate(source.generatedAt)}, but the live site serves that of ${isoDate(live.generatedAt)}.`,
+        "Every deploy refuses older data and keeps the live one: installed apps take newer data only when generatedAt grows.",
+        "Raise generatedAt in launch-sites above the date of the live data.",
+      ];
     }
     if (source.generatedAt === live.generatedAt && !isDeepStrictEqual(source.manifest, live.manifest)) {
       return [

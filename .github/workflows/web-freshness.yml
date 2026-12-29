@@ -88,4 +88,4 @@ jobs:
         with:
           title: Deployed launch-site dataset is stale
           status: ${{ steps.freshness.outputs.dataset_status || 'unknown' }}
-          details: A deploy did not bring the newer data of CloudbasePredictor/launch-sites, or launch-sites has other data of the same date, or the data is older than 45 days and launch-sites does not ask ParaglidingEarth for new data, or an answer could not be read. See the run log for details.
+          details: A deploy did not bring the newer data of CloudbasePredictor/launch-sites, or launch-sites has older data or other data of the same date and must raise its generatedAt, or the data is older than 45 days and launch-sites does not ask ParaglidingEarth for new data, or an answer could not be read. See the run log for details.

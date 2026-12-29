@@ -518,7 +518,9 @@ New data needs no change here. launch-sites cannot start a workflow of this repo
 when launch-sites has newer data. It opens the dataset alert when
 
 - a deploy ran after newer data reached master of launch-sites and did not bring it;
-- launch-sites has other data of the same date, which every deploy refuses;
+- launch-sites has other data of the same date, or went back to older data, such as after the
+  revert of a bad import. Every deploy refuses both and keeps the live data, so launch-sites
+  must raise `generatedAt`;
 - the data is older than `MAX_SNAPSHOT_AGE_DAYS` (default 45) and launch-sites does not ask
   ParaglidingEarth: it is `paused` in its `source.json`, or the import had no scheduled run in
   the last 14 days. While it is asked, old data passes: launch-sites has an issue of its own
