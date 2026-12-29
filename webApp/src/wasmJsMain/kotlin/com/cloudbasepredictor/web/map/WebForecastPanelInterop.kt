@@ -4,7 +4,7 @@ package com.cloudbasepredictor.web.map
 
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapLayerPreference
-import com.cloudbasepredictor.model.PlaceLocation
+import com.cloudbasepredictor.model.SavedPlace
 import kotlin.js.JsAny
 import kotlin.js.Promise
 import kotlinx.browser.document
@@ -50,21 +50,23 @@ internal object WebForecastPanelInterop {
         map.flyTo(flyToOptions(longitude = longitude, latitude = latitude, zoom = zoom))
     }
 
-    /** Adds a dot with an optional name below it; the map stays draggable through both. */
-    fun addPoint(module: JsAny, map: MapLibreMap, kind: WebForecastMapPoint, location: PlaceLocation): MapLibreMarker {
+    /** Adds a dot, that of a favorite with its name below it; the map stays draggable through both. */
+    fun addPoint(module: JsAny, map: MapLibreMap, kind: WebForecastMapPoint, place: SavedPlace): MapLibreMarker {
         val dot = (document.createElement("div") as HTMLDivElement).apply {
             className = "cloudbase-panel-point ${kind.cssClass}"
-            location.name?.let { name ->
+            // Without a name of its own MapLibre calls each of them "Map marker".
+            setAttribute("aria-label", place.name)
+            if (kind == WebForecastMapPoint.FAVORITE) {
                 appendChild(
                     (document.createElement("span") as HTMLElement).apply {
                         className = "cloudbase-panel-point-label"
-                        textContent = name
+                        textContent = place.name
                     },
                 )
             }
         }
         return createMapLibreMarker(module, elementMarkerOptions(dot))
-            .setLngLat(lngLat(location.longitude, location.latitude))
+            .setLngLat(lngLat(place.longitude, place.latitude))
             .addTo(map)
     }
 

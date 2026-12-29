@@ -273,14 +273,11 @@ private class ForecastMapPanelBinding(
         val currentMap = map ?: return
         val module = mapModule ?: return
         points.forEach { it.remove() }
-        val selected = content.location.copy(name = null)
+        // At its own coordinates, by the name on the screen.
+        val selected = SavedPlace.fromCoordinates(content.location.latitude, content.location.longitude)
+            .copy(name = content.location.resolveWebForecastPlace(content.favoritePlaces).name)
         points = content.favoritePlaces.map { place ->
-            WebForecastPanelInterop.addPoint(
-                module,
-                currentMap,
-                WebForecastMapPoint.FAVORITE,
-                PlaceLocation(latitude = place.latitude, longitude = place.longitude, name = place.name),
-            )
+            WebForecastPanelInterop.addPoint(module, currentMap, WebForecastMapPoint.FAVORITE, place)
         } + WebForecastPanelInterop.addPoint(module, currentMap, WebForecastMapPoint.SELECTED, selected)
     }
 

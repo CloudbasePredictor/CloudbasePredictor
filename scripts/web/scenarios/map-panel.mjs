@@ -107,6 +107,7 @@ export async function exerciseForecastMapPanel(client, appUrl) {
   );
   const panel = await evaluate(client, `({
     favoriteLabels: [...document.querySelectorAll(".cloudbase-panel-point.favorite")].map((point) => point.textContent),
+    pointNames: [...document.querySelectorAll(".cloudbase-panel-point")].map((point) => point.getAttribute("aria-label")),
     attribution: document.querySelector(".cloudbase-forecast-map .cloudbase-map-attribution")?.innerText ?? "",
     message: document.querySelector(".cloudbase-forecast-map .cloudbase-map-status")?.innerText ?? ""
   })`);
@@ -114,6 +115,11 @@ export async function exerciseForecastMapPanel(client, appUrl) {
     "map panel labels favorites",
     panel.favoriteLabels.includes(MOCK_LOCATION.name),
     JSON.stringify(panel.favoriteLabels),
+  );
+  check(
+    "a screen reader hears the points of the map panel by their names",
+    panel.pointNames.join() === `${MOCK_LOCATION.name},${MOCK_LOCATION.name}`,
+    JSON.stringify(panel.pointNames),
   );
   check("map panel shows the map attribution", panel.attribution.includes("OpenStreetMap"), panel.attribution);
   check("map panel has no message before a move", panel.message === "", panel.message);

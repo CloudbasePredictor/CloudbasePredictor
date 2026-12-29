@@ -146,8 +146,9 @@ The browser gate verifies:
   deleting only after a question, whose Cancel keeps the favorite and the typed
   name, and saving again;
 - the map panel under the chart: the chart shrinks and ends above the open map,
-  the crosshair is visible in screenshot pixels, favorites are labeled, the
-  attribution is shown, and an ignored short move is explained;
+  the crosshair is visible in screenshot pixels, favorites are labeled, a screen
+  reader hears every point by its name, the attribution is shown, and an ignored
+  short move is explained;
 - the Favorites sheet that opens by itself over the start map, at 390x844 and
   1280x800: it is the list of places with every favorite by name, it changes the
   pixels above the map, `Close` and the name of a favorite take real mouse
