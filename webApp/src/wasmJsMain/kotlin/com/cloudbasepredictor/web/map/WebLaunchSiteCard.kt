@@ -19,7 +19,8 @@ import kotlin.math.sin
 
 /**
  * Fills the body of the card of a launch site. All texts of the data go in as text nodes, never as HTML. [onToggle]
- * opens and closes the card.
+ * opens and closes the card. The texts scroll between the name and the credits, which stay in view where the map is
+ * high enough (styles.css).
  */
 internal fun HTMLElement.showLaunchSiteDetails(
     content: LaunchSiteCardContent,

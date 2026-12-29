@@ -1,7 +1,7 @@
 package com.cloudbasepredictor.model
 
 /** A source of the combined launch-site database as the map and the About page credit it. */
-data class LaunchSiteSource(
+class LaunchSiteSource(
     /** The key in the data, such as `pge`. */
     val key: String,
     val name: String,
