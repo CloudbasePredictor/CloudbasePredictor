@@ -57,6 +57,7 @@ import kotlinx.browser.document
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.await
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.ui.tooling.preview.Preview
 import org.w3c.dom.HTMLButtonElement
@@ -495,6 +496,9 @@ private class MapLibreBinding(
     private var zoomOutButton: HTMLButtonElement? = null
     private val zoomSteps = MapZoomSteps()
     private var isZoomStepRunning = false
+
+    /** A tap beside a forecast, as long as it can become a double tap. */
+    private var waitingTap: Job? = null
     private var manualForm: HTMLDivElement? = null
     private var manualNameInput: HTMLInputElement? = null
     private var manualCoordinatesInput: HTMLInputElement? = null
@@ -920,8 +924,10 @@ private class MapLibreBinding(
         }
         subscriptions += createdMap.on("click") { event ->
             val point = eventLngLat(event)
-            onMapTap(PlaceLocation(latitude = point.lat, longitude = point.longitude))
+            onMapClick(PlaceLocation(latitude = point.lat, longitude = point.longitude))
         }
+        // A double click zooms and chooses no place. The second tap of a finger only shows by its zoom.
+        subscriptions += listOf("dblclick", "zoomstart").map { type -> createdMap.on(type) { waitingTap?.cancel() } }
         subscriptions += createdMap.on("error") {
             hasTileSinceError = false
             status.showMapError(strings.mapProviderError)
@@ -935,6 +941,19 @@ private class MapLibreBinding(
         }
         syncMap(state, force = true)
         deviceLocation.showOn(module, createdMap)
+    }
+
+    /** Beside a forecast a tap loads the forecast there, so it waits for a second one. */
+    private fun onMapClick(location: PlaceLocation) {
+        waitingTap?.cancel()
+        if (latestState?.pane == null) {
+            onMapTap(location)
+        } else {
+            waitingTap = scope.launch {
+                delay(DOUBLE_TAP_MILLIS)
+                onMapTap(location)
+            }
+        }
     }
 
     private fun syncMap(state: WebMapRenderState, force: Boolean = false) {
@@ -1072,6 +1091,7 @@ private class MapLibreBinding(
     }
 
     private fun releaseCurrentMap() {
+        waitingTap?.cancel()
         resizeObserver?.disconnect()
         resizeObserver = null
         subscriptions.forEach(MapLibreSubscription::unsubscribe)
@@ -1140,6 +1160,9 @@ private const val INITIAL_MAP_ZOOM = 10.0
 private const val DEFAULT_MAP_ZOOM = 5.5
 private const val DEVICE_LOCATION_ZOOM = 12.0
 private const val BEARING_EPSILON_DEGREES = 0.5
+
+/** The time for the second tap on Android. */
+private const val DOUBLE_TAP_MILLIS = 300L
 
 @Preview
 @Composable

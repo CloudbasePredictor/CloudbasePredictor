@@ -1,8 +1,37 @@
 import { forecastUrl, mapBounds, openWithFavorites, recentLatitudes, waitForForecastReady, waitForMap } from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
-import { MOCK_LOCATION, config } from "../lib/config.mjs";
+import { MOCK_LOCATION, USER_STATE_STORAGE_KEY, config } from "../lib/config.mjs";
 import { clickPoint, dragMouse, evaluate, waitForExpression } from "../lib/page.mjs";
 import { delay } from "../lib/util.mjs";
+
+/** A double click beside the pin zooms in around its point as the wheel does; that point is not chosen as the place. */
+async function zoomByDoubleClick(client) {
+  const readState = () => evaluate(client, `(() => {
+    const parameters = new URLSearchParams(location.hash.split("?")[1]);
+    const { strings } = JSON.parse(localStorage.getItem(${JSON.stringify(USER_STATE_STORAGE_KEY)}));
+    return { longitude: Number(parameters.get("lon")), zoom: Number(strings.map_camera_zoom) };
+  })()`);
+  const before = await readState();
+  const { x, y, width, height } = await mapBounds(client);
+  const offset = 120;
+  const point = { x: x + width / 2 + offset, y: y + height / 2, button: "left" };
+  await client.send("Input.dispatchMouseEvent", { ...point, type: "mouseMoved", button: "none" });
+  for (const clickCount of [1, 2]) {
+    for (const type of ["mousePressed", "mouseReleased"]) {
+      await client.send("Input.dispatchMouseEvent", { ...point, type, clickCount });
+    }
+  }
+  await delay(3_000);
+  const after = await readState();
+  // MapLibre draws the world 512 px wide at zoom 0. The center comes half the way to the point.
+  const longitudeOfPoint = before.longitude + (offset * 360) / (512 * 2 ** before.zoom);
+  const part = (after.longitude - before.longitude) / (longitudeOfPoint - before.longitude);
+  check(
+    "a double click on the map beside a forecast zooms in and does not choose the point",
+    Math.abs(after.zoom - before.zoom - 1) < 0.01 && Math.abs(part - 0.5) < 0.05,
+    JSON.stringify({ before, after, part }),
+  );
+}
 
 /** The forecast beside the map follows it, and the moves share one step of the browser's history. */
 export async function exerciseMapMoves(client, appUrl, apiMocks) {
@@ -80,5 +109,6 @@ export async function exerciseMapMoves(client, appUrl, apiMocks) {
   await delay(2_000);
   const backAfterLimit = await historyState();
   check("the browser goes back to the place before the refused moves", backAfterLimit.url === beforeMoves.url, JSON.stringify(backAfterLimit));
+  await zoomByDoubleClick(client);
   apiMocks.location = MOCK_LOCATION;
 }
