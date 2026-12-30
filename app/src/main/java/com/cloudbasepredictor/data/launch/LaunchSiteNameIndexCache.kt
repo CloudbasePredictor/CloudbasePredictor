@@ -15,8 +15,9 @@ import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * The name index part of [CachingLaunchSiteSnapshotSource]: a stored copy, the APK's copy and the published file
- * at [baseUrl], with the local copies first so search never waits for the network when one exists.
+ * The name index part of [CachingLaunchSiteSnapshotSource]: a stored copy, the APK's copy and the published
+ * files at [baseUrl], the names and the other names, with the local copies first so search never waits for the network
+ * when one exists.
  *
  * The stored copy keeps the `generatedAt` of the manifest it was downloaded for next to it, so the newer of the
  * stored and the bundled copy wins: after an app update the APK's index can be newer than the stored one.
@@ -31,8 +32,9 @@ internal class LaunchSiteNameIndexCache(
     private val refreshScope: CoroutineScope,
 ) {
     private val refreshRunning = AtomicBoolean(false)
-    private val storedFile = File(cacheDir, NAME_INDEX_PATH)
-    private val storedDateFile = File(cacheDir, NAME_INDEX_DATE_PATH)
+    private val storedNames = File(cacheDir, NAMES_PATH)
+    private val storedOtherNames = File(cacheDir, OTHER_NAMES_PATH)
+    private val storedDateFile = File(cacheDir, NAMES_DATE_PATH)
 
     /**
      * The newer of the stored and the bundled index at once, without any request; null when there is neither.
@@ -43,36 +45,33 @@ internal class LaunchSiteNameIndexCache(
 
     private suspend fun newestLocal(): LaunchSiteNameIndex? {
         val bundledManifest = bundledManifest()
-        val bundledPath = bundledManifest?.nameIndex?.path
         val storedDate = readOrNull(storedDateFile)?.decodeToString().orEmpty()
         val storedFirst = storedDate > bundledManifest?.generatedAt.orEmpty()
-        val stored = suspend { readOrNull(storedFile)?.let { parseIndexOrNull(it) } }
-        val bundledIndex = suspend { bundledPath?.let { bundledIndex(it) } }
+        val stored = suspend { parseOrNull(readOrNull(storedNames), readOrNull(storedOtherNames)) }
+        val bundledIndex = suspend {
+            bundledManifest?.launches?.let { parseOrNull(bundledFile(it.names), bundledFile(it.otherNames)) }
+        }
         return if (storedFirst) stored() ?: bundledIndex() else bundledIndex() ?: stored()
     }
 
+    private fun bundledFile(file: LaunchSiteSnapshotFile?): ByteArray? = file?.let { bundled.read(it.path) }
+
     /**
-     * Downloads the index [manifest] names when no local copy is that file, for the next start; stores it with
+     * Downloads the index [manifest] names when no local copy is those files, for the next start; stores it with
      * the manifest's date. Throws on a failed or unusable download.
      */
     private suspend fun refresh(manifest: LaunchSiteSnapshotManifest) {
-        val file = manifest.nameIndex?.takeIf { LaunchSiteNameIndexFile.PATH_PATTERN.matches(it.path) } ?: return
-        val storedSha = readOrNull(storedFile)?.let(::sha256)
-        val bundledSha = bundledManifest()?.nameIndex?.sha256
-        if (file.sha256 == storedSha || file.sha256 == bundledSha) return
-        download(file, manifest.generatedAt)
+        val wanted = manifest.launches.hashes()
+        val stored = listOf(storedNames, storedOtherNames).map { file -> readOrNull(file)?.let(::sha256) }
+        if (wanted == stored || wanted == bundledManifest()?.launches?.hashes()) return
+        download(manifest.launches, manifest.generatedAt)
     }
 
-    /**
-     * The index the manifest entry [file] names: a local copy of exactly that file, else the newest local copy,
-     * else a download. Used only when [loadLocal] found nothing.
-     */
-    suspend fun load(file: LaunchSiteNameIndexFile?): LaunchSiteNameIndex? {
-        require(file == null || LaunchSiteNameIndexFile.PATH_PATTERN.matches(file.path)) {
-            "Unexpected launch-site name index path."
-        }
-        return newestLocal() ?: file?.let { download(it, generatedAt = "") }
-    }
+    private fun LaunchSiteSnapshotSection.hashes(): List<String?> = listOf(names?.sha256, otherNames?.sha256)
+
+    /** The newest local copy, else a download of the index of [launches]. Used only when [loadLocal] found nothing. */
+    suspend fun load(launches: LaunchSiteSnapshotSection?): LaunchSiteNameIndex? =
+        newestLocal() ?: launches?.let { download(it, generatedAt = "") }
 
     private fun refreshLater() {
         if (!refreshRunning.compareAndSet(false, true)) return
@@ -93,34 +92,48 @@ internal class LaunchSiteNameIndexCache(
         }
     }
 
-    /** Downloads and checks the index; stores it when it is the file the manifest names. Throws on failure. */
-    private suspend fun download(file: LaunchSiteNameIndexFile, generatedAt: String): LaunchSiteNameIndex {
-        val response = httpClient.get("$baseUrl${file.path}")
-        ensureSuccess(response)
-        val bytes = response.bodyAsBytes()
+    /**
+     * Downloads and checks both files; stores them when they are the ones the manifest names. Null when it names
+     * no index; throws on failure.
+     */
+    private suspend fun download(launches: LaunchSiteSnapshotSection, generatedAt: String): LaunchSiteNameIndex? {
+        val names = launches.names?.let { fetch(it) } ?: return null
+        val otherNames = launches.otherNames?.let { fetch(it) }
         // A captive portal or an error page answered with HTTP 200 fails here and is never stored.
-        val index = LaunchSiteNameIndex.parse(bytes.decodeToString())
-        if (sha256(bytes) == file.sha256) {
+        val index = parse(names, otherNames)
+        if (listOf(names, otherNames).map { bytes -> bytes?.let(::sha256) } == launches.hashes()) {
             // No date is better than the date of another file: without one the stored copy counts as oldest.
             storedDateFile.delete()
-            if (!writeAtomically(storedFile, bytes)) return index
-            writeAtomically(storedDateFile, generatedAt.encodeToByteArray())
+            storedOtherNames.delete()
+            val isStored = writeAtomically(storedNames, names) &&
+                (otherNames == null || writeAtomically(storedOtherNames, otherNames))
+            if (isStored) writeAtomically(storedDateFile, generatedAt.encodeToByteArray())
         }
         return index
     }
 
-    private suspend fun bundledIndex(path: String): LaunchSiteNameIndex? =
-        bundled.read(path)?.let { parseIndexOrNull(it) }
+    private suspend fun fetch(file: LaunchSiteSnapshotFile): ByteArray {
+        require(LaunchSiteSnapshotFile.PATH_PATTERN.matches(file.path)) { "Unexpected launch-site name index path." }
+        val response = httpClient.get("$baseUrl${file.path}")
+        ensureSuccess(response)
+        return response.bodyAsBytes()
+    }
 
-    private suspend fun parseIndexOrNull(bytes: ByteArray): LaunchSiteNameIndex? = try {
-        LaunchSiteNameIndex.parse(bytes.decodeToString())
+    private suspend fun parse(names: ByteArray, otherNames: ByteArray?): LaunchSiteNameIndex {
+        val index = LaunchSiteNameIndex.parse(names.decodeToString())
+        return if (otherNames == null) index else index.withOtherNames(otherNames.decodeToString())
+    }
+
+    private suspend fun parseOrNull(names: ByteArray?, otherNames: ByteArray?): LaunchSiteNameIndex? = try {
+        names?.let { parse(it, otherNames) }
     } catch (error: IllegalArgumentException) {
         Timber.w(error, "Ignoring an unreadable launch-site name index")
         null
     }
 
     private companion object {
-        const val NAME_INDEX_PATH = "names.tsv"
-        const val NAME_INDEX_DATE_PATH = "names.generatedAt"
+        const val NAMES_PATH = "names.tsv"
+        const val OTHER_NAMES_PATH = "other-names.tsv"
+        const val NAMES_DATE_PATH = "names.generatedAt"
     }
 }

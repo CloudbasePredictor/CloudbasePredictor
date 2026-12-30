@@ -47,6 +47,7 @@ import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_LIABILITY
 import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_NAME
 import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_NOTICE
 import com.cloudbasepredictor.data.terrain.TERRAIN_DATA_URL
+import com.cloudbasepredictor.model.LaunchSiteSources
 import com.cloudbasepredictor.ui.preview.OpenMeteoUsagePreviewData
 import com.cloudbasepredictor.ui.screens.about.OpenMeteoUsageLines
 import com.cloudbasepredictor.ui.screens.about.ThirdPartyLicenses
@@ -147,7 +148,12 @@ fun WebAboutDestination(
                     }
                 }
                 AboutProvider(title = strings.launchSitesTitle) {
-                    AboutLink(title = "ParaglidingEarth", url = PARAGLIDINGEARTH_URL, onOpenUrl = openUrl)
+                    LaunchSiteSources.all.forEach { source ->
+                        AboutLink(title = source.name, url = source.url, onOpenUrl = openUrl)
+                        AboutLink(title = source.licence, url = source.licenceUrl, onOpenUrl = openUrl)
+                    }
+                    AboutLink(LaunchSiteSources.LICENCE, url = LaunchSiteSources.LICENCE_URL, onOpenUrl = openUrl)
+                    AboutLink(LaunchSiteSources.NOTICE_NAME, url = LaunchSiteSources.NOTICE_URL, onOpenUrl = openUrl)
                     Text(
                         text = strings.aboutLaunchSitesDetail,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -250,7 +256,6 @@ private const val SOURCE_CODE_URL = "https://github.com/CloudbasePredictor/Cloud
 private const val PRIVACY_POLICY_URL = "https://cloudbasepredictor.github.io/CloudbasePredictor/privacy/"
 private const val OPEN_METEO_URL = "https://open-meteo.com"
 private const val CC_BY_4_URL = "https://creativecommons.org/licenses/by/4.0/"
-private const val PARAGLIDINGEARTH_URL = "https://paragliding.earth"
 private const val OPENFREEMAP_URL = "https://openfreemap.org"
 private const val OPENMAPTILES_URL = "https://openmaptiles.org"
 private const val OPENSTREETMAP_URL = "https://www.openstreetmap.org/copyright"

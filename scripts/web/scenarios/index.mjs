@@ -66,8 +66,8 @@ import { exerciseZoomButtons } from "./zoom-buttons.mjs";
  *   balanced by it.
  * - `alone`: it measures time, so nothing else runs meanwhile.
  * - `throttled`: WEB_GATE_CPU_THROTTLE slows its page.
- * - `publishedLaunchSites`: it sees the launch sites of the distribution, live data in a deployment, instead of the
- *   fixture that every other scenario sees.
+ * - `bundledLaunchSites`: it sees the whole launch-site database, as the APK ships it, instead of the fixture that
+ *   every other scenario sees.
  * - `startTime`: when its page clock starts at the forecast location, instead of 10:00.
  * - `chromeArguments`: more arguments for its browser.
  * - `run`: gets the page: its DevTools `client`, the `origin` and the `appUrl` of the site, the `apiMocks`, and the
@@ -100,12 +100,12 @@ export const SCENARIOS = Object.freeze([
   { name: "map-panel", seconds: 20, run: ({ client, appUrl }) => exerciseForecastMapPanel(client, appUrl) },
   { name: "saved-favorite", seconds: 16, run: ({ client, appUrl }) => exerciseSavedFavorite(client, appUrl) },
   { name: "preferences", seconds: 14, run: ({ client, appUrl }) => exercisePreferences(client, appUrl) },
-  { name: "launch-sites", seconds: 10, run: ({ client, appUrl }) => exerciseLaunchSites(client, appUrl) },
+  { name: "launch-sites", seconds: 10, run: ({ client, appUrl, apiMocks }) => exerciseLaunchSites(client, appUrl, apiMocks) },
   {
-    name: "published-launch-sites",
+    name: "bundled-launch-sites",
     seconds: 12,
-    publishedLaunchSites: true,
-    run: ({ client, appUrl }) => exerciseLaunchSites(client, appUrl),
+    bundledLaunchSites: true,
+    run: ({ client, appUrl, apiMocks }) => exerciseLaunchSites(client, appUrl, apiMocks),
   },
   {
     name: "places-sheets",

@@ -72,7 +72,7 @@ jobs:
       - name: Compare the launch sites of the APK with their source
         run: |
           commit="$(sed 's|.*/||' app/src/main/assets/launch-sites/source.txt)"
-          node scripts/launch-sites/build-snapshot.mjs --compact --ref "$commit" --output "$RUNNER_TEMP/launch-sites"
+          node scripts/launch-sites/build-bundle.mjs --ref "$commit" --output "$RUNNER_TEMP/launch-sites"
           diff -r "$RUNNER_TEMP/launch-sites" app/src/main/assets/launch-sites
 
       # Android and the web keep separate text catalogs. A report, not a gate: many texts belong to

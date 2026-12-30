@@ -1,11 +1,12 @@
 package com.cloudbasepredictor.web.launch
 
 import com.cloudbasepredictor.data.launch.LaunchSiteNameIndex
-import com.cloudbasepredictor.data.launch.LaunchSiteNameIndexFile
+import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotFile
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotManifest
+import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotSection
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotSource
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotTile
-import com.cloudbasepredictor.data.remote.ParaglidingEarthFeatureCollection
+import com.cloudbasepredictor.data.launch.LaunchSiteTileFile
 import com.cloudbasepredictor.data.remote.RemoteApiException
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -15,9 +16,8 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
 
 /**
- * Fetches the launch-site snapshot over HTTP using the shared Cloudbase [HttpClient]. [baseUrl] must
- * be an absolute, same-origin URL ending in `data/launch-sites/` (computed from `document.baseURI`
- * so it works both locally and under the GitHub Pages `/CloudbasePredictor/` base path).
+ * Fetches the published launch-site database at [baseUrl] with the shared Cloudbase [HttpClient]; the browser
+ * keeps the files in its HTTP cache.
  * The name index is requested only when [loadNameIndex] is called, on the first search.
  */
 class KtorLaunchSiteSnapshotSource(
@@ -29,21 +29,26 @@ class KtorLaunchSiteSnapshotSource(
     override suspend fun loadManifest(): LaunchSiteSnapshotManifest {
         val response = httpClient.get("${normalizedBaseUrl}manifest.json")
         ensureSuccess(response)
-        return response.body()
+        return response.body<LaunchSiteSnapshotManifest>().requireUsable()
     }
 
-    override suspend fun loadTile(tile: LaunchSiteSnapshotTile): ParaglidingEarthFeatureCollection {
-        val response = httpClient.get("$normalizedBaseUrl${tile.path.trimStart('/')}")
+    override suspend fun loadTile(tile: LaunchSiteSnapshotTile): LaunchSiteTileFile {
+        require(LaunchSiteSnapshotTile.PATH_PATTERN.matches(tile.path)) { "Unexpected launch-site tile path." }
+        val response = httpClient.get("$normalizedBaseUrl${tile.path}")
         ensureSuccess(response)
         return response.body()
     }
 
-    override suspend fun loadNameIndex(file: LaunchSiteNameIndexFile?): LaunchSiteNameIndex? {
-        if (file == null) return null
-        require(LaunchSiteNameIndexFile.PATH_PATTERN.matches(file.path)) { "Unexpected launch-site name index path." }
+    override suspend fun loadNameIndex(launches: LaunchSiteSnapshotSection?): LaunchSiteNameIndex? {
+        val index = LaunchSiteNameIndex.parse(loadText(launches?.names ?: return null))
+        return launches.otherNames?.let { index.withOtherNames(loadText(it)) } ?: index
+    }
+
+    private suspend fun loadText(file: LaunchSiteSnapshotFile): String {
+        require(LaunchSiteSnapshotFile.PATH_PATTERN.matches(file.path)) { "Unexpected launch-site name index path." }
         val response = httpClient.get("$normalizedBaseUrl${file.path}")
         ensureSuccess(response)
-        return LaunchSiteNameIndex.parse(response.bodyAsText())
+        return response.bodyAsText()
     }
 
     private fun ensureSuccess(response: HttpResponse) {

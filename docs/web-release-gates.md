@@ -46,9 +46,9 @@ node scripts/web/check-browser-release.mjs --only panes,map-moves --jobs 1
 - After 12 minutes the gate stops, reports the scenarios that did not run as failed and
   ends with code 1, before the job limit cuts off its report. It also stops its scenarios
   and their browsers on Ctrl+C and SIGTERM.
-- All scenarios see the launch sites of `scripts/launch-sites/fixtures/sample`, one
-  of them 120 m from the test favorite, whatever the distribution contains. Only
-  `published-launch-sites` sees those of the distribution, which are live data in a deployment.
+- The app reads the launch sites from the site of launch-sites, which the mocks answer from
+  `scripts/launch-sites/fixtures/combined`; one of them is 120 m from the test favorite. Only
+  `bundled-launch-sites` sees those that the Android app ships, which are real data.
 - The clock of every page starts at 10:00 today at the forecast location, or at the
   `startTime` of its scenario, and goes on from there (`lib/page-clock.mjs`); the mocks date their answers by it.
 
@@ -503,6 +503,15 @@ fetched, and either failure makes the job fail.
 
 ## Where the launch sites come from
 
+Both apps read format 2 of [launch-sites](https://github.com/CloudbasePredictor/launch-sites),
+the launches of ParaglidingEarth, FFVL and HPGT flysteder in one set, straight from
+`https://cloudbasepredictor.github.io/launch-sites/v2/combined-by-sa/`. The Android app ships
+the same launches for use without network (see `RELEASE.md`). New data there needs no deploy
+here. The landing places of the set are neither loaded nor shipped.
+
+The site of this repository goes on publishing format 1, which only versions of the Android app
+up to 1.12.1 read. The rest of this section is about that copy.
+
 The data and the script that builds its files are in the public repository
 [launch-sites](https://github.com/CloudbasePredictor/launch-sites), which also asks the
 source, ParaglidingEarth, for new data. Nothing here does. Every deploy runs
@@ -539,13 +548,13 @@ when launch-sites has newer data. It opens the dataset alert when
   for a source that is down or gives unusable data;
 - an answer cannot be read.
 
-The Android app reads the same published `data/launch-sites/` manifest and tiles
-at runtime and ships a compact copy of them (see `RELEASE.md`), so the path and the
+Installed versions of the Android app read the published `data/launch-sites/` manifest and
+tiles at runtime, so the path and the
 manifest format (`schemaVersion` 1, tile `sha256`) are a contract with installed apps.
 They use a stored name index only when `generatedAt` is newer than that of their own copy,
 so it must grow with every change of the data.
 
-The snapshot also holds `names.tsv`, the name index that search reads offline:
+The snapshot also holds `names.tsv`, the name index that their search reads offline:
 one tab-separated row per named site (id, latitude, longitude, country code,
 name), listed in the manifest as `nameIndex` with its size, SHA-256 and row count.
 Its header lines repeat the manifest `source` (ParaglidingEarth, CC BY-SA 3.0),

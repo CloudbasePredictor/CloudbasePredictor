@@ -53,7 +53,13 @@ internal fun matchFolded(name: String, query: SearchQueryKey): MatchTier? {
 internal fun LaunchSiteNameIndex.search(key: SearchQueryKey, origin: SearchOrigin?, limit: Int): List<RankedResult> {
     val best = ArrayList<RankedResult>(limit + 1)
     for (i in entries.indices) {
-        val tier = matchFolded(foldedNames[i], key)?.takeIf { best.size < limit || it <= best.last().tier } ?: continue
+        val nameTier = matchFolded(foldedNames[i], key)
+        // The launch is found once, by the name that matches best; its own name wins a tie.
+        val other = otherNames[i]
+            ?.mapNotNull { name -> matchFolded(name.folded, key)?.let { name.name to it } }
+            ?.minByOrNull { it.second }
+            ?.takeIf { nameTier == null || it.second < nameTier }
+        val tier = (other?.second ?: nameTier)?.takeIf { best.size < limit || it <= best.last().tier } ?: continue
         val site = entries[i]
         val candidate = RankedResult(
             result = PlaceSearchResult(
@@ -61,6 +67,7 @@ internal fun LaunchSiteNameIndex.search(key: SearchQueryKey, origin: SearchOrigi
                 id = site.id,
                 name = site.name,
                 detail = site.countryCode,
+                matchedName = other?.first,
                 latitude = site.latitude,
                 longitude = site.longitude,
                 distanceMeters = origin?.distanceTo(site.latitude, site.longitude),

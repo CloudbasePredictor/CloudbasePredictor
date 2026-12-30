@@ -38,7 +38,7 @@ const THERMAL_DAY_UTC = "2025-06-17T08:30:00Z";
 // through the values it shows.
 const SOUNDING_POINT = { x: 482, y: 1521 };
 const FOEHN_WEEK_UTC = "2025-10-21T08:30:00Z";
-// Launch sites from the bundled ParaglidingEarth snapshot (exact coordinates,
+// Launch sites from the bundled launch sites (exact coordinates,
 // so favourites merge with the launch-site markers).
 const BRAUNECK = { name: "Brauneck", lat: 47.6634, lon: 11.5233 };
 // The showcase places of the simulated data (app/src/main/assets/simulated/README.md): each has a week of

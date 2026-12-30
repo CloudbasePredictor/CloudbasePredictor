@@ -1,10 +1,9 @@
 package com.cloudbasepredictor.web.map
 
-import com.cloudbasepredictor.data.units.AltitudeUnit
-import com.cloudbasepredictor.model.LaunchSiteDisplay
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
+import com.cloudbasepredictor.ui.places.LaunchSiteCardContent
 import com.cloudbasepredictor.ui.places.NearMeCard
-import com.cloudbasepredictor.ui.places.formatSiteAltitude
+import com.cloudbasepredictor.ui.places.launchSiteCardContent
 import com.cloudbasepredictor.web.i18n.WebStrings
 import kotlinx.browser.document
 import org.w3c.dom.HTMLButtonElement
@@ -16,23 +15,34 @@ import org.w3c.dom.HTMLDivElement
  */
 internal class WebMapSelectionCard(private val strings: WebStrings) {
     private var card: HTMLDivElement? = null
+    private var text: HTMLDivElement? = null
     private var label: HTMLDivElement? = null
+    private var status: HTMLDivElement? = null
     private var detail: HTMLDivElement? = null
     private var source: HTMLDivElement? = null
     private var confirm: HTMLButtonElement? = null
 
+    /** The launch site on the card, and whether the card shows all its texts. */
+    private var launchSite: LaunchSiteCardContent? = null
+    private var launchSiteId: String? = null
+    private var isOpen = false
+
     fun build(parent: HTMLDivElement, onConfirm: () -> Unit, onClose: () -> Unit) {
         val label = div("cloudbase-map-selection-label")
+        val status = div("cloudbase-launch-status").apply { style.display = "none" }
         val detail = div("cloudbase-map-selection-detail").apply { style.display = "none" }
         val source = div("cloudbase-map-selection-source").apply { style.display = "none" }
         this.label = label
+        this.status = status
         this.detail = detail
         this.source = source
         val text = div("cloudbase-map-selection-text").apply {
             appendChild(label)
+            appendChild(status)
             appendChild(detail)
             appendChild(source)
         }
+        this.text = text
         val confirm = domButton(strings.showForecast, "cloudbase-map-confirm") { onConfirm() }
         this.confirm = confirm
         val close = domButton("×", "cloudbase-map-selection-close") { onClose() }.apply {
@@ -58,7 +68,7 @@ internal class WebMapSelectionCard(private val strings: WebStrings) {
         }
         label?.textContent = launchSite?.name ?: selectedMarker?.title.orEmpty()
         detail?.removeAttribute("role")
-        if (launchSite == null) clearLaunchDetail() else showLaunchDetail(launchSite, state.altitudeUnit)
+        if (launchSite == null) clearLaunchDetail() else showLaunchDetail(launchSite, state)
         confirm?.apply {
             textContent = strings.showForecast
             disabled = selectedMarker == null
@@ -91,13 +101,20 @@ internal class WebMapSelectionCard(private val strings: WebStrings) {
 
     fun release() {
         card = null
+        text = null
         label = null
+        status = null
         detail = null
         source = null
         confirm = null
     }
 
     private fun clearLaunchDetail() {
+        launchSite = null
+        launchSiteId = null
+        isOpen = false
+        card?.classList?.remove(LAUNCH_CLASS, OPEN_CLASS)
+        status?.style?.display = "none"
         detail?.apply {
             textContent = ""
             style.display = "none"
@@ -108,30 +125,50 @@ internal class WebMapSelectionCard(private val strings: WebStrings) {
         }
     }
 
-    private fun showLaunchDetail(site: ParaglidingLaunchSite, altitudeUnit: AltitudeUnit) {
-        detail?.apply {
-            textContent = launchDetailText(site, altitudeUnit)
-            style.display = "block"
-        }
-        val source = source ?: return
-        source.textContent = ""
-        source.appendChild(document.createTextNode(strings.launchSiteDataPrefix))
-        source.appendChild(domLink("ParaglidingEarth", site.link ?: PARAGLIDING_EARTH_HOME))
-        source.appendChild(document.createTextNode(strings.launchSiteLicenseSuffix))
-        source.style.display = "block"
+    private fun showLaunchDetail(site: ParaglidingLaunchSite, state: WebMapRenderState) {
+        val content = launchSiteCardContent(
+            site = site,
+            favoriteName = null,
+            altitudeUnit = state.altitudeUnit,
+            rowTexts = strings.placeSheets.sheet.rows,
+            texts = strings.launchSiteCard,
+        )
+        // The map renders often; a card that says the same keeps its place in the text.
+        if (content == launchSite) return
+        if (site.id != launchSiteId) isOpen = false
+        launchSiteId = site.id
+        launchSite = content
+        renderLaunchSite(content)
     }
 
-    private fun launchDetailText(site: ParaglidingLaunchSite, altitudeUnit: AltitudeUnit): String {
-        return buildList {
-            site.altitudeMeters?.let {
-                add(strings.launchDetailAltitude.replace("%s", formatSiteAltitude(it, altitudeUnit)))
-            }
-            LaunchSiteDisplay.windDirectionsSummary(site)?.let { add(strings.launchDetailWind.replace("%s", it)) }
-            LaunchSiteDisplay.activitiesSummary(site)?.let { add(strings.launchDetailActivities.replace("%s", it)) }
-            site.landingName?.let { add(strings.launchDetailLanding.replace("%s", it)) }
-            LaunchSiteDisplay.shortDescription(site)?.let { add(it) }
-            add(formatCoordinates(site.toPlaceLocation()))
-        }.joinToString(separator = "\n")
+    private fun renderLaunchSite(content: LaunchSiteCardContent) {
+        card?.classList?.apply {
+            add(LAUNCH_CLASS)
+            toggle(OPEN_CLASS, isOpen)
+        }
+        label?.textContent = content.title
+        status?.apply {
+            textContent = content.status?.text.orEmpty()
+            classList.toggle("closed", content.status?.isClosed == true)
+            style.display = if (content.status != null) "block" else "none"
+        }
+        detail?.apply {
+            showLaunchSiteDetails(content, strings.launchSiteCard, isOpen, onToggle = ::toggleLaunchSite)
+            style.display = "block"
+        }
+        source?.apply {
+            showLaunchSiteCredits(content.credits)
+            style.display = "block"
+        }
+        text?.scrollTop = 0.0
+    }
+
+    private fun toggleLaunchSite() {
+        val content = launchSite ?: return
+        isOpen = !isOpen
+        renderLaunchSite(content)
+        // The button is a new one.
+        (detail?.querySelector(".cloudbase-launch-more") as? HTMLButtonElement)?.focus()
     }
 
     private fun div(className: String): HTMLDivElement =
@@ -140,3 +177,7 @@ internal class WebMapSelectionCard(private val strings: WebStrings) {
 
 /** Styles.css turns the card of a wait busy. */
 private const val WAITING_CLASS = "cloudbase-map-selection-waiting"
+
+/** The card of a launch site, and the same with all texts. */
+private const val LAUNCH_CLASS = "cloudbase-launch-card"
+private const val OPEN_CLASS = "cloudbase-launch-open"

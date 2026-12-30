@@ -8,8 +8,6 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { compactTileJson } from "./compact.mjs";
-
 const SCRIPT = fileURLToPath(new URL("./build-snapshot.mjs", import.meta.url));
 const DATE = "2026-12-01T00:00:00.000Z";
 const TILE = "tiles/68/93.json";
@@ -101,15 +99,6 @@ test("--ref takes an older commit", async (t) => {
   const { commits, run, read } = await setUp(t, old, snapshotFiles({ generatedAt: "2026-12-08T00:00:00.000Z" }));
   assert.equal((await run("--ref", commits[0])).exitCode, 0);
   assert.equal(await read("manifest.json"), old["manifest.json"]);
-});
-
-test("--compact changes the tiles only", async (t) => {
-  const files = snapshotFiles();
-  const { run, read } = await setUp(t, files);
-  assert.equal((await run("--compact")).exitCode, 0);
-  assert.equal(await read(TILE), compactTileJson(files[TILE]));
-  assert.equal(await read("manifest.json"), files["manifest.json"]);
-  assert.equal(await read("names.tsv"), files["names.tsv"]);
 });
 
 for (const { name, files, message } of [

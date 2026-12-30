@@ -1,0 +1,210 @@
+package com.cloudbasepredictor.ui.places
+
+import com.cloudbasepredictor.data.units.AltitudeUnit
+import com.cloudbasepredictor.model.LaunchSiteActivity
+import com.cloudbasepredictor.model.LaunchSiteCredit
+import com.cloudbasepredictor.model.LaunchSiteText
+import com.cloudbasepredictor.model.LaunchSiteTopic
+import com.cloudbasepredictor.model.LaunchSiteWind
+import com.cloudbasepredictor.model.ParaglidingLaunchSite
+
+/** The texts of the card of a launch site. Those with a `%s` say what stands there. */
+class LaunchSiteCardTexts(
+    /** The language of the app, such as "de" or "zh-Hans": texts in it come first. */
+    val languageTag: String,
+    /** The name of French, the only known language of texts in the data so far; another one is named by its code. */
+    val french: String,
+    /** `%s` is the name of the launch in the data, under the own name of a favorite. */
+    val originalName: String,
+    /** `%s` is what the directions are good for, e.g. "Wind: %s". */
+    val wind: String,
+    /** `%s` is the list of directions, after the best ones, e.g. "possible %s". */
+    val possibleDirections: String,
+    /** Of the wind rose, for screen readers. */
+    val rose: String,
+    /** The four lists of the wind rose for screen readers; `%s` is the list of directions. */
+    val roseGood: String,
+    val rosePossible: String,
+    val roseBad: String,
+    val roseUnknown: String,
+    val activities: Map<LaunchSiteActivity, String>,
+    val topics: Map<LaunchSiteTopic, String>,
+    /** The button that opens all texts of the launch, and the one that closes them. */
+    val more: String,
+    val less: String,
+)
+
+/** What the card of a launch site says; the same on Android and in the browser, which only draw it. */
+data class LaunchSiteCardContent(
+    val title: String,
+    /** The name in the data where [title] is the own name of a favorite. */
+    val originalName: String?,
+    val status: LaunchSiteStatusLabel?,
+    /** One line each: height and sports, wind, kinds of flying. */
+    val facts: List<String>,
+    val coordinates: String,
+    /** Null without any known direction. */
+    val rose: WindRose?,
+    /** The start of the closed card; null without a warning. */
+    val warning: LaunchSiteCardText?,
+    /** The first description, or else the first text of another topic; null without one. */
+    val summary: LaunchSiteCardText?,
+    /** Only on the opened card. */
+    val otherNames: List<String>,
+    /** All texts by topic, on the opened card. */
+    val sections: List<LaunchSiteCardSection>,
+    val credits: List<LaunchSiteCreditLine>,
+) {
+    /** Whether the card has more to show than its closed form does. */
+    val canOpen: Boolean get() = sections.isNotEmpty() || otherNames.isNotEmpty()
+}
+
+data class LaunchSiteCardSection(
+    val title: String,
+    val isWarning: Boolean,
+    val texts: List<LaunchSiteCardText>,
+)
+
+data class LaunchSiteCardText(
+    /** The source and the language, unless that is the one of the app or not known, e.g. "FFVL · French". */
+    val origin: String,
+    /** The code of the language for screen readers; null when it is not known. */
+    val language: String?,
+    val text: String,
+)
+
+/** The credit of a source: the text around the linked name of the source. */
+data class LaunchSiteCreditLine(
+    val before: String,
+    val links: List<LaunchSiteCreditLink>,
+    val after: String,
+)
+
+/** [url] is https; null where the source has no page, so that its name is plain text. */
+data class LaunchSiteCreditLink(val label: String, val url: String?)
+
+/**
+ * The card of [site]. [favoriteName] is the name of the favorite saved on it, which is then the title.
+ *
+ * The texts of a topic come in this order: those in the language of the app, those of an unknown language, the
+ * others. Nothing is left out for its language: a text says which one it is in.
+ */
+fun launchSiteCardContent(
+    site: ParaglidingLaunchSite,
+    favoriteName: String?,
+    altitudeUnit: AltitudeUnit,
+    rowTexts: PlaceRowTexts,
+    texts: LaunchSiteCardTexts,
+): LaunchSiteCardContent {
+    val ownName = favoriteName?.trim()?.takeIf { it.isNotEmpty() && it != site.name.trim() }
+    val sorted = site.texts.sortedWith(compareBy({ it.topic }, { languageRank(it.language, texts.languageTag) }))
+    fun List<LaunchSiteText>.first(topic: LaunchSiteTopic) = firstOrNull { it.topic == topic }?.toCardText(texts)
+    return LaunchSiteCardContent(
+        title = ownName ?: site.name,
+        originalName = ownName?.let { texts.originalName.replace("%s", site.name) },
+        status = launchSiteStatusLabel(site, rowTexts),
+        facts = listOfNotNull(
+            heightAndSports(site, altitudeUnit, texts),
+            windLine(site.wind, rowTexts, texts),
+            site.activities.filterNot { it in SPORTS }.labels(texts),
+        ),
+        coordinates = coordinatesLabel(site.latitude, site.longitude),
+        rose = site.wind.takeIf { it.isKnown }?.let { WindRose(it, roseDescription(it, texts)) },
+        warning = sorted.first(LaunchSiteTopic.WARNINGS),
+        summary = SUMMARY_TOPICS.firstNotNullOfOrNull { sorted.first(it) },
+        otherNames = site.otherNames,
+        sections = sorted.groupBy { it.topic }.map { (topic, topicTexts) ->
+            LaunchSiteCardSection(
+                title = texts.topics.getValue(topic),
+                isWarning = topic == LaunchSiteTopic.WARNINGS,
+                texts = topicTexts.map { it.toCardText(texts) },
+            )
+        },
+        credits = site.credits.map { it.toLine() },
+    )
+}
+
+private fun heightAndSports(
+    site: ParaglidingLaunchSite,
+    altitudeUnit: AltitudeUnit,
+    texts: LaunchSiteCardTexts,
+): String? = listOfNotNull(
+    site.altitudeMeters?.let { formatSiteAltitude(it, altitudeUnit) },
+    site.activities.filter { it in SPORTS }.labels(texts),
+).joinToString(FACT_SEPARATOR).ifEmpty { null }
+
+private fun List<LaunchSiteActivity>.labels(texts: LaunchSiteCardTexts): String? =
+    joinToString(", ") { texts.activities.getValue(it) }.ifEmpty { null }
+
+/** "Wind: S, SW", "Wind: best S; possible SW" or "Wind: possible SW"; null when only bad directions are known. */
+private fun windLine(wind: LaunchSiteWind, rowTexts: PlaceRowTexts, texts: LaunchSiteCardTexts): String? {
+    val good = wind.good.joinToString(", ")
+    val possible = wind.possible.joinToString(", ")
+    val directions = when {
+        possible.isEmpty() -> good
+        good.isEmpty() -> texts.possibleDirections.replace("%s", possible)
+        else -> rowTexts.bestDirections.replace("%s", good) + "; " + texts.possibleDirections.replace("%s", possible)
+    }
+    return directions.ifEmpty { null }?.let { texts.wind.replace("%s", it) }
+}
+
+/** The rose in words: the wind line of the card tells neither the bad directions nor the unknown ones. */
+private fun roseDescription(wind: LaunchSiteWind, texts: LaunchSiteCardTexts): String {
+    val unknown = LaunchSiteWind.DIRECTIONS - (wind.good + wind.possible + wind.bad).toSet()
+    val lists = listOf(
+        texts.roseGood to wind.good,
+        texts.rosePossible to wind.possible,
+        texts.roseBad to wind.bad,
+        texts.roseUnknown to unknown,
+    ).filter { (_, directions) -> directions.isNotEmpty() }
+        .map { (text, directions) -> text.replace("%s", directions.joinToString(", ")) }
+    return (listOf(texts.rose) + lists).joinToString(". ")
+}
+
+private fun languageRank(language: String?, appLanguageTag: String): Int = when {
+    language == null -> 1
+    language.primaryLanguage() == appLanguageTag.primaryLanguage() -> 0
+    else -> 2
+}
+
+private fun String.primaryLanguage(): String = substringBefore('-').substringBefore('_').lowercase()
+
+private fun LaunchSiteText.languageName(texts: LaunchSiteCardTexts): String? {
+    val known = language?.primaryLanguage()
+    return when (known) {
+        null, texts.languageTag.primaryLanguage() -> null
+        "fr" -> texts.french
+        else -> known.uppercase()
+    }
+}
+
+private fun LaunchSiteText.toCardText(texts: LaunchSiteCardTexts) = LaunchSiteCardText(
+    origin = listOfNotNull(sourceName, languageName(texts)).joinToString(FACT_SEPARATOR),
+    language = language,
+    text = text,
+)
+
+/** The name of the source inside its credit leads to the launch there; a second record of it adds the link "2". */
+private fun LaunchSiteCredit.toLine(): LaunchSiteCreditLine {
+    val start = text.indexOf(sourceName)
+    val name = if (start >= 0) sourceName else text
+    return LaunchSiteCreditLine(
+        before = if (start >= 0) text.substring(0, start) else "",
+        links = listOf(LaunchSiteCreditLink(name, pages.firstOrNull())) +
+            pages.drop(1).mapIndexed { index, page -> LaunchSiteCreditLink("${index + 2}", page) },
+        after = if (start >= 0) text.substring(start + sourceName.length) else "",
+    )
+}
+
+private val SPORTS = setOf(LaunchSiteActivity.PARAGLIDING, LaunchSiteActivity.HANG_GLIDING, LaunchSiteActivity.WINCH)
+
+/** What the closed card can start with; the warning has a place of its own, comments are the last to help. */
+private val SUMMARY_TOPICS = listOf(
+    LaunchSiteTopic.DESCRIPTION,
+    LaunchSiteTopic.ACCESS,
+    LaunchSiteTopic.RULES,
+    LaunchSiteTopic.WEATHER,
+    LaunchSiteTopic.COMMENTS,
+)
+
+private const val FACT_SEPARATOR = " · "

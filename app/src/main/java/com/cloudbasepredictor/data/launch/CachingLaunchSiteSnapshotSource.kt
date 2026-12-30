@@ -1,6 +1,5 @@
 package com.cloudbasepredictor.data.launch
 
-import com.cloudbasepredictor.data.remote.ParaglidingEarthFeatureCollection
 import com.cloudbasepredictor.data.remote.RemoteApiException
 import com.cloudbasepredictor.data.storage.readOrNull
 import com.cloudbasepredictor.data.storage.rethrowError
@@ -30,18 +29,20 @@ fun interface BundledLaunchSiteSnapshot {
 }
 
 /**
- * Android [LaunchSiteSnapshotSource]: reads the snapshot that the web app publishes on GitHub Pages
- * and keeps a copy on disk, so launch sites stay available offline and without ParaglidingEarth.
+ * Android [LaunchSiteSnapshotSource]: reads the published launch-site database and keeps a copy on disk, so
+ * launch sites stay available offline.
  *
  * - The manifest is fetched once per repository with a conditional request; when that fails, the
  *   newer of the stored and the bundled manifest is used.
  * - A tile is stored under its path and is current when its SHA-256 matches the manifest, so a new
- *   dataset invalidates exactly the tiles that changed. The APK carries a compact copy of every tile;
- *   it is used while the bundled manifest lists the same hash, which spares the download.
+ *   dataset invalidates exactly the tiles that changed. The APK carries every tile; its copy is used
+ *   while the bundled manifest lists the same hash, which spares the download.
  * - Without network, a stored tile of an older dataset, then the bundled tile, is used instead.
- * - The name index (`names.tsv`) answers from a local copy at once, before any request; see [loadLocalNameIndex].
+ * - A manifest of another format or without tiles is refused, and the local copy stays in use.
+ * - The name index (`names.tsv` with `other-names.tsv`) answers from a local copy at once, before any request; see [loadLocalNameIndex].
  *
  * Callers run this on an IO dispatcher. [refreshScope] outlives a screen (the application scope).
+ * [retiredCacheDir] is the cache of an earlier format, which is deleted.
  */
 class CachingLaunchSiteSnapshotSource(
     private val httpClient: HttpClient,
@@ -50,6 +51,7 @@ class CachingLaunchSiteSnapshotSource(
     private val cacheDir: File,
     private val bundled: BundledLaunchSiteSnapshot,
     refreshScope: CoroutineScope,
+    private val retiredCacheDir: File? = null,
 ) : LaunchSiteSnapshotSource {
     private val normalizedBaseUrl = if (baseUrl.endsWith("/")) baseUrl else "$baseUrl/"
     private val manifestFile = File(cacheDir, MANIFEST_PATH)
@@ -77,7 +79,8 @@ class CachingLaunchSiteSnapshotSource(
      */
     override suspend fun loadManifest(): LaunchSiteSnapshotManifest = manifestMutex.withLock {
         fetchedManifest?.let { return@withLock it }
-        val stored = readOrNull(manifestFile)?.let { json.decodeOrNull(LaunchSiteSnapshotManifest.serializer(), it) }
+        retiredCacheDir?.deleteRecursively()
+        val stored = readOrNull(manifestFile)?.let { json.decodeManifestOrNull(it) }
         try {
             fetchManifest(stored).also { fetchedManifest = it }
         } catch (cancellation: CancellationException) {
@@ -91,18 +94,19 @@ class CachingLaunchSiteSnapshotSource(
         }
     }
 
-    override suspend fun loadTile(tile: LaunchSiteSnapshotTile): ParaglidingEarthFeatureCollection {
-        require(TILE_PATH_PATTERN.matches(tile.path)) { "Unexpected launch-site tile path." }
+    override suspend fun loadTile(tile: LaunchSiteSnapshotTile): LaunchSiteTileFile {
+        require(LaunchSiteSnapshotTile.PATH_PATTERN.matches(tile.path)) { "Unexpected launch-site tile path." }
         return loadSnapshotFile(
             path = tile.path,
             sha256 = tile.sha256,
-            bundledSha256 = { loadBundledManifest()?.tiles?.firstOrNull { it.path == tile.path }?.sha256 },
-            parse = { json.decodeOrNull(ParaglidingEarthFeatureCollection.serializer(), it) },
+            bundledSha256 = { loadBundledManifest()?.launches?.tiles?.firstOrNull { it.path == tile.path }?.sha256 },
+            parse = { json.decodeOrNull(LaunchSiteTileFile.serializer(), it) },
         )
     }
 
     /** See [LaunchSiteNameIndexCache.load]. */
-    override suspend fun loadNameIndex(file: LaunchSiteNameIndexFile?): LaunchSiteNameIndex? = nameIndexCache.load(file)
+    override suspend fun loadNameIndex(launches: LaunchSiteSnapshotSection?): LaunchSiteNameIndex? =
+        nameIndexCache.load(launches)
 
     /** See [LaunchSiteNameIndexCache.loadLocal]. */
     override suspend fun loadLocalNameIndex(): LaunchSiteNameIndex? = nameIndexCache.loadLocal()
@@ -158,7 +162,7 @@ class CachingLaunchSiteSnapshotSource(
         ensureSuccess(response)
         val bytes = response.bodyAsBytes()
         val manifest = json.decodeFromString(LaunchSiteSnapshotManifest.serializer(), bytes.decodeToString())
-        require(manifest.tiles.isNotEmpty()) { "Launch-site manifest lists no tiles." }
+            .requireUsable()
         // Validators only describe a stored manifest: a failed write must not earn a 304 later.
         validatorsFile.delete()
         if (writeAtomically(manifestFile, bytes)) {
@@ -192,23 +196,23 @@ class CachingLaunchSiteSnapshotSource(
 
     private suspend fun loadBundledManifest(): LaunchSiteSnapshotManifest? = bundledManifestMutex.withLock {
         if (!bundledManifestLoaded) {
-            bundledManifest = bundled.read(MANIFEST_PATH)
-                ?.let { json.decodeOrNull(LaunchSiteSnapshotManifest.serializer(), it) }
+            bundledManifest = bundled.read(MANIFEST_PATH)?.let { json.decodeManifestOrNull(it) }
             bundledManifestLoaded = true
         }
         bundledManifest
     }
 
     companion object {
-        const val PUBLISHED_SNAPSHOT_URL =
-            "https://cloudbasepredictor.github.io/CloudbasePredictor/data/launch-sites/"
         const val BUNDLED_ASSET_DIRECTORY = "launch-sites"
+        const val CACHE_DIRECTORY = "launch-sites-v2"
+
+        /** The cache of the versions that read format 1. */
+        const val RETIRED_CACHE_DIRECTORY = "launch-sites"
 
         private const val MANIFEST_PATH = "manifest.json"
         private const val VALIDATORS_PATH = "manifest.validators"
         private const val ETAG_LINE = 0
         private const val LAST_MODIFIED_LINE = 1
-        private val TILE_PATH_PATTERN = Regex("""tiles/\d{1,3}/\d{1,3}\.json""")
     }
 }
 
@@ -220,6 +224,11 @@ internal fun ensureSuccess(response: HttpResponse) {
         )
     }
 }
+
+private fun Json.decodeManifestOrNull(bytes: ByteArray): LaunchSiteSnapshotManifest? =
+    runCatching { decodeFromString(LaunchSiteSnapshotManifest.serializer(), bytes.decodeToString()).requireUsable() }
+        .rethrowError()
+        .getOrNull()
 
 private fun <T : Any> Json.decodeOrNull(serializer: KSerializer<T>, bytes: ByteArray): T? =
     runCatching { decodeFromString(serializer, bytes.decodeToString()) }

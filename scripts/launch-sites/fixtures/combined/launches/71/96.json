@@ -1,0 +1,5 @@
+{
+  "launches": [
+    {"id": "pge:2001", "launchBy": ["hill"], "name": "Teufelsberg", "otherNames": [], "lat": 52.49, "lon": 13.24, "elevation": 120, "country": "DE", "sports": [], "flying": ["soaring"], "wind": {"good": ["W"]}, "members": ["pge:2001"], "links": [{"source": "pge", "url": "http://www.paragliding.earth/index.php?site=2001"}]}
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "launches": [
+    {"id": "pge:1001", "launchBy": ["hill"], "name": "Beatenberg", "otherNames": [], "lat": 46.696, "lon": 7.7986, "elevation": 1200, "country": "CH", "sports": ["paragliding"], "flying": ["thermal", "soaring", "xc"], "wind": {"good": ["N", "NW"], "possible": ["W"]}, "texts": {"description": [{"source": "pge", "lang": "und", "text": "Grassy north-west facing launch above Lake Thun."}], "access": [{"source": "pge", "lang": "und", "text": "Bus from Interlaken to Beatenberg."}]}, "members": ["pge:1001"], "links": [{"source": "pge", "url": "http://www.paragliding.earth/index.php?site=1001"}]},
+    {"id": "pge:1002", "launchBy": ["hill"], "name": "Niederhorn", "otherNames": [], "lat": 46.71, "lon": 7.75, "elevation": 1950, "country": "CH", "sports": ["paragliding"], "flying": [], "wind": {"good": ["N", "NE"]}, "members": ["pge:1002"], "links": [{"source": "pge", "url": "http://www.paragliding.earth/index.php?site=1002"}]}
+  ]
+}

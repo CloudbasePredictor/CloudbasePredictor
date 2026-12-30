@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "set": "combined-by-sa",
+  "generatedAt": "2026-12-01T00:00:00.000Z",
+  "tileSizeDegrees": 2,
+  "sources": [
+    {
+      "key": "pge",
+      "name": "ParaglidingEarth",
+      "url": "https://paragliding.earth/",
+      "licences": [
+        {
+          "id": "CC-BY-SA-3.0",
+          "name": "CC BY-SA 3.0",
+          "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      ],
+      "attribution": "Paragliding launch site data is provided by ParaglidingEarth and licensed under Creative Commons Attribution-ShareAlike 3.0.",
+      "attributionShort": "© ParaglidingEarth, CC BY-SA 3.0",
+      "changes": "Broken letters in some texts are repaired.",
+      "dataDate": "2026-10-19T08:54:06.196Z"
+    },
+    {
+      "key": "ffvl",
+      "name": "FFVL",
+      "url": "https://www.data.gouv.fr/datasets/terrains-de-pratique-de-la-ffvl-federation-francaise-de-vol-libre",
+      "licences": [
+        {
+          "id": "etalab-2.0",
+          "name": "Licence Ouverte 2.0",
+          "url": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/"
+        }
+      ],
+      "attribution": "Fédération Française de Vol Libre (FFVL), Terrains de pratique, data of 2026-12-28, Licence Ouverte 2.0.",
+      "attributionShort": "© FFVL, 2026-12-28, Licence Ouverte 2.0",
+      "changes": "Only sites for paragliding and hang gliding are kept. Sites that the federation took from other databases (marked {CREDITS} in their texts) are left out. Phone numbers, e-mail addresses and names of persons to contact are removed from the texts, but contacts of organisations such as control towers and clubs stay; some texts that name a person are left out, and names of sites that hold one are shortened to the place.",
+      "dataDate": "2026-12-28T19:10:05.815Z"
+    },
+    {
+      "key": "hpgt",
+      "name": "HPGT flysteder",
+      "url": "https://flysteder.hpgt.com/",
+      "licences": [
+        {
+          "id": "CC-BY-4.0",
+          "name": "CC BY 4.0",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        }
+      ],
+      "attribution": "Flysteder: HPGT flysteder (https://flysteder.hpgt.com), CC BY 4.0",
+      "attributionShort": "© HPGT flysteder, CC BY 4.0",
+      "changes": "Launches, landing and parking places whose position comes from a database without an open licence (flightlog) are left out. Each landing place of a site is named by all launches of the site.",
+      "dataDate": "2026-12-25T22:45:02.062Z"
+    }
+  ],
+  "launches": {
+    "datasetId": "fixture",
+    "count": 6,
+    "names": {
+      "path": "launches/names.tsv",
+      "entryCount": 6,
+      "bytes": 368,
+      "sha256": "ab12ce3c95ddc238f0d048759304f9ed3e87e278a30a06f62c7da2d53aa26541"
+    },
+    "otherNames": {
+      "path": "launches/other-names.tsv",
+      "bytes": 37,
+      "sha256": "d1970c542559229eae20da74ce61012710ea7719d5434334f9fdad0c79181b75"
+    },
+    "tiles": [
+      {
+        "key": "68:93",
+        "path": "launches/68/93.json",
+        "south": 46,
+        "west": 6,
+        "north": 48,
+        "east": 8,
+        "count": 2,
+        "bytes": 955,
+        "sha256": "fb3ebf82d511a27fd2b4d9a7ca8ca5617629195509af5a2919358621da6cae33"
+      },
+      {
+        "key": "68:94",
+        "path": "launches/68/94.json",
+        "south": 46,
+        "west": 8,
+        "north": 48,
+        "east": 10,
+        "count": 1,
+        "bytes": 381,
+        "sha256": "3d549fcc8f7fdddda8d962f65fc85458db12cc2beec4b78217d3dc8645a87950"
+      },
+      {
+        "key": "68:95",
+        "path": "launches/68/95.json",
+        "south": 46,
+        "west": 10,
+        "north": 48,
+        "east": 12,
+        "count": 2,
+        "bytes": 4488,
+        "sha256": "0476a481d3aca039df956a400c9ecf5fff3c0dab172bcf4dc695a247a9ebc38b"
+      },
+      {
+        "key": "71:96",
+        "path": "launches/71/96.json",
+        "south": 52,
+        "west": 12,
+        "north": 54,
+        "east": 14,
+        "count": 1,
+        "bytes": 349,
+        "sha256": "13842b0d5a13a1172ab4c4c3110796112b481a2bce07df96f8548add6273daf2"
+      }
+    ]
+  }
+}

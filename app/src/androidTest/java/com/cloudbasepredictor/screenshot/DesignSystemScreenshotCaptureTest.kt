@@ -1262,8 +1262,8 @@ class DesignSystemScreenshotCaptureTest {
                         contentAlignment = Alignment.BottomEnd,
                     ) {
                         MapAttributionOverlay(
-                            text = "OpenFreeMap + ParaglidingEarth",
-                            detailText = "OpenFreeMap, OpenStreetMap, and ParaglidingEarth attribution details.",
+                            text = "OpenFreeMap + launch sites",
+                            detailText = "OpenFreeMap, OpenStreetMap, and launch-site attribution details.",
                         )
                     }
                 }

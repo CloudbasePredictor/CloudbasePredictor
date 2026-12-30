@@ -2,56 +2,83 @@ package com.cloudbasepredictor.data.launch
 
 import kotlinx.serialization.Serializable
 
+/** Where the repository launch-sites publishes the combined database of launches; both apps read it from there. */
+const val PUBLISHED_LAUNCH_SITES_URL = "https://cloudbasepredictor.github.io/launch-sites/v2/combined-by-sa/"
+
 /**
- * Parsed `manifest.json` describing the ParaglidingEarth snapshot published alongside the web app.
- * The apps read only this file plus the tiles intersecting the current viewport. [LaunchSiteSnapshotTile.sha256]
- * is the SHA-256 of the published tile file, so a client can tell whether a local copy is current.
+ * Parsed `manifest.json` of the combined launch-site database, format 2. The apps read this file and the tiles of
+ * the visible area. The SHA-256 of each published file is in it, so a client can tell whether a local copy is
+ * current. The landing places of the format are left unread.
  */
 @Serializable
-data class LaunchSiteSnapshotManifest(
+class LaunchSiteSnapshotManifest(
     val schemaVersion: Int = 0,
-    val datasetId: String = "",
     val generatedAt: String = "",
-    val siteCount: Int = 0,
-    val tileSizeDegrees: Int = 0,
-    val source: LaunchSiteSnapshotAttribution? = null,
-    /** The name index of the snapshot; null in a snapshot published before it existed. */
-    val nameIndex: LaunchSiteNameIndexFile? = null,
-    val tiles: List<LaunchSiteSnapshotTile> = emptyList(),
-)
-
-/** The manifest entry of the name index file ([LaunchSiteNameIndex]); [sha256] names the published file. */
-@Serializable
-data class LaunchSiteNameIndexFile(
-    val path: String = "",
-    val entryCount: Int = 0,
-    val bytes: Long = 0,
-    val sha256: String = "",
+    val sources: List<LaunchSiteSnapshotSourceInfo> = emptyList(),
+    val launches: LaunchSiteSnapshotSection = LaunchSiteSnapshotSection(),
 ) {
+    /** This manifest, or an [IllegalArgumentException] when it has another format or lists no tiles. */
+    fun requireUsable(): LaunchSiteSnapshotManifest = apply {
+        require(schemaVersion == SCHEMA_VERSION) { "The launch-site manifest has format $schemaVersion." }
+        require(launches.tiles.isNotEmpty()) { "The launch-site manifest lists no tiles." }
+    }
+
     companion object {
-        /** The paths a client accepts for the index: a plain file name next to the manifest. */
-        val PATH_PATTERN = Regex("""[a-z-]+\.tsv""")
+        const val SCHEMA_VERSION = 2
     }
 }
 
 @Serializable
-data class LaunchSiteSnapshotAttribution(
-    val name: String = "",
-    val license: String = "",
+class LaunchSiteSnapshotSection(
+    val datasetId: String = "",
+    val count: Int = 0,
+    /** The name index ([LaunchSiteNameIndex]). */
+    val names: LaunchSiteSnapshotFile? = null,
+    /** Further names of the launches of the index. */
+    val otherNames: LaunchSiteSnapshotFile? = null,
+    val tiles: List<LaunchSiteSnapshotTile> = emptyList(),
 )
 
 @Serializable
-data class LaunchSiteSnapshotTile(
+class LaunchSiteSnapshotFile(
+    val path: String = "",
+    val sha256: String = "",
+) {
+    companion object {
+        /** The paths a client accepts for the lists of names. */
+        val PATH_PATTERN = Regex("""launches/[a-z-]+\.tsv""")
+    }
+}
+
+@Serializable
+class LaunchSiteSnapshotSourceInfo(
     val key: String = "",
+    val name: String = "",
+    val url: String = "",
+    /** The credit line that the source asks for. */
+    val attributionShort: String = "",
+)
+
+/** The source and the licence of a name index. */
+data class LaunchSiteSnapshotAttribution(
+    val name: String,
+    val license: String,
+)
+
+@Serializable
+class LaunchSiteSnapshotTile(
     val path: String = "",
     val south: Double = 0.0,
     val west: Double = 0.0,
     val north: Double = 0.0,
     val east: Double = 0.0,
-    val siteCount: Int = 0,
-    val bytes: Long = 0,
     val sha256: String = "",
 ) {
     fun bounds(): LaunchSiteBounds =
         LaunchSiteBounds(north = north, south = south, west = west, east = east)
+
+    companion object {
+        /** The paths a client accepts for a tile. */
+        val PATH_PATTERN = Regex("""launches/\d{1,3}/\d{1,3}\.json""")
+    }
 }

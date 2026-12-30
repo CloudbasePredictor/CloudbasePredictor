@@ -822,7 +822,7 @@ class ScreenLayoutTest {
 
         // Back, four app links, ten source links, the town search with its geocoder, GeoNames and their license,
         // the license of the forecast data and the library licenses.
-        const val ABOUT_CONTROL_COUNT = 21
+        const val ABOUT_CONTROL_COUNT = 28
     }
 }
 

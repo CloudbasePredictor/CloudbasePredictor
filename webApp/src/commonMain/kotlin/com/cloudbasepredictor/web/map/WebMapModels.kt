@@ -72,6 +72,8 @@ data class WebMapRenderState(
     val selectedLaunchSite: ParaglidingLaunchSite? = null,
     val altitudeUnit: AltitudeUnit = AltitudeUnit.METERS,
     val showLaunchSites: Boolean = false,
+    /** Sources of the shown launch sites that this version does not know. */
+    val newLaunchSources: List<String> = emptyList(),
     /** The map leads to the favorites and the settings itself, for screens without the navigation rail. */
     val showsNavigation: Boolean = false,
     /** What the map has to do with the forecast in the same window; null where the map has the window to itself. */

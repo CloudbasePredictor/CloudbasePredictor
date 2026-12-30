@@ -199,6 +199,24 @@ class MapSearchTest {
     }
 
     @Test
+    fun aLaunchJoinedIntoAnotherOne_isFoundByItsFormerId() = runTest {
+        val row = open(PlacesSheetPreviewData.searchText, PlacesSheetPreviewData.searchResults).searchRows[1]
+        val near = ParaglidingLaunchSite(id = "pge:1", name = "Brauneck", latitude = 47.665, longitude = 11.518)
+        val joined = near.copy(id = "pge:2", members = listOf("pge:2", "brauneck-sw"))
+
+        assertEquals(joined, row.findSearchedLaunchSite { listOf(near, joined) })
+    }
+
+    @Test
+    fun anotherNameThatMatched_isInTheRow() {
+        val found = PlacesSheetPreviewData.searchResults.results[1].copy(matchedName = "Brauneckhaus")
+        val row = open("brauneckh", answer("brauneckh", TownSearchStatus.READY, found)).searchRows.single()
+
+        assertEquals("Brauneck SW", row.title)
+        assertEquals("Launch site · Brauneckhaus · DE · ${distance(900.0)}", row.detail)
+    }
+
+    @Test
     fun aTown_isNoLaunchSite() = runTest {
         val town = open(PlacesSheetPreviewData.searchText, PlacesSheetPreviewData.searchResults).searchRows[3]
 

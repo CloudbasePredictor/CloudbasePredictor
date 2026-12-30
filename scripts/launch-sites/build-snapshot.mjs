@@ -3,12 +3,12 @@
 // Builds the launch-site snapshot of this project from a commit of the repository launch-sites, which holds the data
 // and the script that turns it into the files of format 1 (manifest.json, tiles/ and names.tsv).
 //
-// The web deploy publishes the snapshot. The Android app ships it in compact form (--compact): its manifest stays the
-// published one, so the app can tell from the sha256 values whether a bundled tile is still current.
+// The web deploy publishes the snapshot for the installed Android versions up to 1.12, which read format 1. The current
+// apps read format 2 from the site of launch-sites itself; build-bundle.mjs builds the copy in the APK.
 // source.txt names the commit. Nothing is written unless the whole snapshot passes verify-snapshot.mjs.
 //
-// Usage: node scripts/launch-sites/build-snapshot.mjs --output <dir> [--ref <commit on master>] [--compact]
-//          [--published-url <url>] [--repository <url or path>]
+// Usage: node scripts/launch-sites/build-snapshot.mjs --output <dir> [--ref <commit on master>] [--published-url <url>]
+//          [--repository <url or path>]
 //
 // --published-url: address of the snapshot that is live. The build fails when it would replace that one with older
 // data, or with other data of the same date: installed apps take newer data only when `generatedAt` grows. When the
@@ -19,44 +19,13 @@ import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
-import { setTimeout as sleep } from "node:timers/promises";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 
-import { compactTileJson } from "./compact.mjs";
+import { checkOut, REPOSITORY, retry } from "./checkout.mjs";
 import { verifySnapshot } from "./verify-snapshot.mjs";
 
-const REPOSITORY = "https://github.com/CloudbasePredictor/launch-sites";
 /** The data has about 11,500 sites; far fewer are a truncated set. */
 const MIN_SITES = 8000;
-const ATTEMPTS = 3;
-
-async function retry(action) {
-  for (let attempt = 1; ; attempt += 1) {
-    try {
-      return await action();
-    } catch (error) {
-      if (attempt === ATTEMPTS) throw error;
-      await sleep(1000 * attempt);
-    }
-  }
-}
-
-/** Checks out `ref`, which must be on master, into the new folder `dir` and returns its commit. */
-async function checkOut(repository, ref, dir) {
-  await retry(() => execFileSync("git", [
-    "clone", "--quiet", "--no-checkout", "--single-branch", "--branch", "master", "--", repository, dir,
-  ]));
-  const git = (...args) => execFileSync("git", ["-C", dir, ...args], { encoding: "utf8" }).trim();
-  const commit = git("rev-parse", "--verify", "--end-of-options", `${ref}^{commit}`);
-  // GitHub also serves commits of pull requests that were never merged.
-  try {
-    git("merge-base", "--is-ancestor", commit, "origin/master");
-  } catch {
-    throw new Error(`${commit} is not on the master branch of ${repository}`);
-  }
-  git("checkout", "--quiet", "--detach", commit);
-  return commit;
-}
 
 /** Builds and checks the files of `ref` in the new folder `dir`. */
 async function build({ repository, ref, publishedUrl }, dir) {
@@ -122,7 +91,6 @@ async function main() {
     options: {
       output: { type: "string" },
       ref: { type: "string", default: "master" },
-      compact: { type: "boolean", default: false },
       "published-url": { type: "string" },
       repository: { type: "string", default: REPOSITORY },
     },
@@ -133,12 +101,6 @@ async function main() {
   try {
     const { repository, ref } = values;
     const { built, commit, manifest } = await buildUsable({ repository, ref, publishedUrl: values["published-url"] }, workDir);
-    if (values.compact) {
-      for (const tile of manifest.tiles) {
-        const file = path.join(built, tile.path);
-        await writeFile(file, compactTileJson(await readFile(file, "utf8")));
-      }
-    }
     await writeFile(path.join(built, "source.txt"), `${values.repository}/tree/${commit}\n`);
 
     await rm(values.output, { recursive: true, force: true });

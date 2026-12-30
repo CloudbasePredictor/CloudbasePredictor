@@ -1,8 +1,6 @@
 package com.cloudbasepredictor.data.launch
 
 import com.cloudbasepredictor.data.forecast.isFatalRuntimeError
-import com.cloudbasepredictor.data.remote.ParaglidingEarthFeature
-import com.cloudbasepredictor.data.remote.toDomainModel
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.normalizedLongitude
 import kotlinx.coroutines.CancellationException
@@ -18,7 +16,7 @@ import kotlinx.coroutines.withContext
 /**
  * [LaunchSiteRepository] backed by the published launch-site snapshot, shared by Android and web.
  * Loads the manifest once, then the tiles intersecting the requested [LaunchSiteBounds] in parallel,
- * converts the raw features with the shared [toDomainModel] rule, filters to the exact viewport, and
+ * converts the records with the shared [toDomainModel] rule, filters to the exact viewport, and
  * returns the closest results.
  *
  * All state is guarded so overlapping viewport requests do not fetch the same tile twice; a single
@@ -50,9 +48,9 @@ class StaticLaunchSiteRepository(
     /** The tiles of [bounds]; null when the manifest did not load. */
     private suspend fun loadSites(bounds: LaunchSiteBounds): List<TileSites>? {
         val manifest = loadManifestOnce() ?: return null
-        val tiles = manifest.tiles.filter { bounds.intersects(it.bounds()) }
+        val tiles = manifest.launches.tiles.filter { bounds.intersects(it.bounds()) }
         return coroutineScope {
-            tiles.map { tile -> async { loadTileSites(tile) } }.awaitAll()
+            tiles.map { tile -> async { loadTileSites(tile, manifest.sources) } }.awaitAll()
         }
     }
 
@@ -64,7 +62,7 @@ class StaticLaunchSiteRepository(
     @Suppress("TooGenericExceptionCaught")
     suspend fun getNameIndex(): LaunchSiteNameIndex? {
         return try {
-            source.loadLocalNameIndex() ?: source.loadNameIndex(loadManifestOnce()?.nameIndex)
+            source.loadLocalNameIndex() ?: source.loadNameIndex(loadManifestOnce()?.launches)
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Throwable) {
@@ -99,7 +97,10 @@ class StaticLaunchSiteRepository(
     // fatal error; waiters then retry, so one cancelled viewport never leaves another viewport
     // without that tile. The exits are the cache hit, a waiter's shared result and the owner's own load.
     @Suppress("ReturnCount")
-    private suspend fun loadTileSites(tile: LaunchSiteSnapshotTile): TileSites {
+    private suspend fun loadTileSites(
+        tile: LaunchSiteSnapshotTile,
+        sources: List<LaunchSiteSnapshotSourceInfo>,
+    ): TileSites {
         while (true) {
             val (deferred, owned) = tileMutex.withLock {
                 cachedTiles[tile.path]?.let { cached -> return TileSites(touchCache(tile.path, cached)) }
@@ -112,15 +113,16 @@ class StaticLaunchSiteRepository(
                 deferred.await()?.let { sites -> return sites }
                 continue
             }
-            return ownTileLoad(tile, deferred)
+            return ownTileLoad(tile, sources, deferred)
         }
     }
 
     private suspend fun ownTileLoad(
         tile: LaunchSiteSnapshotTile,
+        sources: List<LaunchSiteSnapshotSourceInfo>,
         deferred: CompletableDeferred<TileSites?>,
     ): TileSites {
-        val result = runCatching { fetchTileSites(tile) }
+        val result = runCatching { source.loadTile(tile).launches.mapNotNull { it.toDomainModel(sources) } }
         val failure = result.exceptionOrNull()
         if (failure is CancellationException || failure?.isFatalRuntimeError() == true) {
             withContext(NonCancellable) { tileMutex.withLock { pendingTiles.remove(tile.path) } }
@@ -138,9 +140,6 @@ class StaticLaunchSiteRepository(
         deferred.complete(sites)
         return sites
     }
-
-    private suspend fun fetchTileSites(tile: LaunchSiteSnapshotTile): List<ParaglidingLaunchSite> =
-        source.loadTile(tile).features.mapNotNull(ParaglidingEarthFeature::toDomainModel)
 
     private fun touchCache(
         path: String,

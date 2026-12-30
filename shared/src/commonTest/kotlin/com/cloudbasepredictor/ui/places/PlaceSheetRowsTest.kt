@@ -3,7 +3,8 @@ package com.cloudbasepredictor.ui.places
 import com.cloudbasepredictor.data.place.RecentPlace
 import com.cloudbasepredictor.data.place.RecentPlaceKind
 import com.cloudbasepredictor.data.units.AltitudeUnit
-import com.cloudbasepredictor.model.LaunchSiteOrientation
+import com.cloudbasepredictor.model.LaunchSiteStatus
+import com.cloudbasepredictor.model.LaunchSiteWind
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
@@ -127,9 +128,22 @@ class PlaceSheetRowsTest {
     }
 
     @Test
-    fun bestDirections_fallBackToAllDirections() {
+    fun bestDirections_fallBackToThePossibleOnes() {
         assertEquals("N, NE", bestDirectionsLabel(site("a", 47.0, 11.0, 0, "N" to 1, "NE" to 1), texts))
         assertNull(bestDirectionsLabel(site("b", 47.0, 11.0), texts))
+    }
+
+    @Test
+    fun aRestrictedOrClosedLaunchSite_isLabelled() {
+        val sites = listOf(null, LaunchSiteStatus.OPEN, LaunchSiteStatus.RESTRICTED, LaunchSiteStatus.CLOSED)
+            .mapIndexed { index, status -> site("$index", 47.0 + index * 0.01, 11.0).copy(status = status) }
+
+        val labels = launchSiteSheetRows(sites, center, emptyList(), AltitudeUnit.METERS, texts).map { it.status }
+
+        assertEquals(
+            listOf(null, null, LaunchSiteStatusLabel("Restricted", false), LaunchSiteStatusLabel("Closed", true)),
+            labels,
+        )
     }
 
     @Test
@@ -171,7 +185,10 @@ class PlaceSheetRowsTest {
         latitude = latitude,
         longitude = longitude,
         altitudeMeters = altitude?.takeIf { it > 0 },
-        orientations = orientations.map { (direction, rating) -> LaunchSiteOrientation(direction, rating) },
+        wind = LaunchSiteWind(
+            good = orientations.filter { it.second == 2 }.map { it.first },
+            possible = orientations.filter { it.second == 1 }.map { it.first },
+        ),
     )
 
     private companion object {

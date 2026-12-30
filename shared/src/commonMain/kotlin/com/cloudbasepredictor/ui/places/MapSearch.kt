@@ -120,7 +120,7 @@ fun searchSheetRows(
             PlaceSheetRow(
                 key = "search-launch-${result.id}",
                 title = result.name,
-                detail = listOfNotNull(texts.launchSite, result.detail?.uppercase(), distance)
+                detail = listOfNotNull(texts.launchSite, result.matchedName, result.detail?.uppercase(), distance)
                     .joinToString(SEARCH_DETAIL_SEPARATOR),
                 kind = PlaceSheetRowKind.LAUNCH_SITE,
                 location = location,
@@ -224,7 +224,8 @@ fun MapSearchBody(
 
 /**
  * The launch site of a search row with its details, from the sites that [loadLaunchSites] finds around its
- * point; null for another row, or when the site is not there or did not load.
+ * point; null for another row, or when the site is not there or did not load. The index of the names can be older
+ * than the sites, so a launch that was joined into another one since is found by its former id.
  */
 suspend fun PlaceSheetRow.findSearchedLaunchSite(
     loadLaunchSites: suspend (LaunchSiteBounds) -> List<ParaglidingLaunchSite>,
@@ -238,7 +239,7 @@ suspend fun PlaceSheetRow.findSearchedLaunchSite(
         // The platform logs its own failures; the row then shows its point.
         emptyList()
     }
-    return sites.firstOrNull { it.id == id }
+    return sites.firstOrNull { it.id == id } ?: sites.firstOrNull { it.hasRecord(id) }
 }
 
 /** What the search says about the towns when they could not be asked; null while they answer. */

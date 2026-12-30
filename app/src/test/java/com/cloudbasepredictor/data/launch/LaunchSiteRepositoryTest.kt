@@ -1,6 +1,5 @@
 package com.cloudbasepredictor.data.launch
 
-import com.cloudbasepredictor.data.remote.ParaglidingEarthFeatureCollection
 import com.cloudbasepredictor.testing.FakeSharedPreferences
 import com.cloudbasepredictor.testing.userPreferences
 import kotlinx.coroutines.Dispatchers
@@ -54,13 +53,13 @@ class LaunchSiteRepositoryTest {
         override suspend fun loadManifest(): LaunchSiteSnapshotManifest {
             manifestFailure?.let { throw it }
             val tile = LaunchSiteSnapshotTile(path = "tile", south = 44.0, west = 4.0, north = 46.0, east = 8.0)
-            return LaunchSiteSnapshotManifest(tiles = listOf(tile))
+            return LaunchSiteSnapshotManifest(launches = LaunchSiteSnapshotSection(tiles = listOf(tile)))
         }
 
-        override suspend fun loadTile(tile: LaunchSiteSnapshotTile): ParaglidingEarthFeatureCollection =
+        override suspend fun loadTile(tile: LaunchSiteSnapshotTile): LaunchSiteTileFile =
             throw checkNotNull(tileFailure)
 
-        override suspend fun loadNameIndex(file: LaunchSiteNameIndexFile?): LaunchSiteNameIndex? =
+        override suspend fun loadNameIndex(launches: LaunchSiteSnapshotSection?): LaunchSiteNameIndex? =
             error("Not used by this test")
     }
 
@@ -72,10 +71,10 @@ class LaunchSiteRepositoryTest {
             return LaunchSiteSnapshotManifest()
         }
 
-        override suspend fun loadTile(tile: LaunchSiteSnapshotTile): ParaglidingEarthFeatureCollection =
-            ParaglidingEarthFeatureCollection()
+        override suspend fun loadTile(tile: LaunchSiteSnapshotTile): LaunchSiteTileFile =
+            LaunchSiteTileFile()
 
-        override suspend fun loadNameIndex(file: LaunchSiteNameIndexFile?): LaunchSiteNameIndex? =
+        override suspend fun loadNameIndex(launches: LaunchSiteSnapshotSection?): LaunchSiteNameIndex? =
             error("Not used by this test")
     }
 

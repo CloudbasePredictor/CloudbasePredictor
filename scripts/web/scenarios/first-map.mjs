@@ -40,7 +40,7 @@ export async function exerciseFirstMap(client, appUrl, apiMocks) {
     accessibleNodeMatchesState(defaultLaunchSitesControl, "checked"),
     describeAccessibleState(defaultLaunchSitesControl),
   );
-  const disabledMapTransfersStart = transfers.length;
+  const launchSiteRequestsBefore = apiMocks.launchSiteRequests.length;
 
   await clickAccessibleControl(client, "Back", config.browser.interactionTimeoutMillis);
   await waitForExpression(
@@ -69,13 +69,11 @@ export async function exerciseFirstMap(client, appUrl, apiMocks) {
     mapState.geolocationLabel,
   );
   check("MapLibre canvas mounts", mapState.mapCanvasCount > 0, String(mapState.mapCanvasCount));
-  const disabledLaunchTransfers = transfers
-    .slice(disabledMapTransfersStart)
-    .filter((transfer) => transfer.path.startsWith("data/launch-sites"));
+  const disabledLaunchSiteRequests = apiMocks.launchSiteRequests.slice(launchSiteRequestsBefore);
   check(
     "launch-site data is not requested on the map while disabled",
-    disabledLaunchTransfers.length === 0,
-    disabledLaunchTransfers.map((transfer) => transfer.path).join(", "),
+    disabledLaunchSiteRequests.length === 0,
+    disabledLaunchSiteRequests.join(", "),
   );
 
   // The map camera is written to the durable user-state document on load, so it can be restored

@@ -65,6 +65,8 @@ internal fun placesSheetStrings(context: Context): PlacesSheetStrings {
             yesterday = named(R.string.places_yesterday),
             bestDirections = named(R.string.places_best_directions),
             town = context.getString(R.string.map_search_town),
+            restricted = context.getString(R.string.map_launch_site_restricted),
+            closed = context.getString(R.string.map_launch_site_closed),
         ),
         search = MapSearchStrings(
             placeholder = context.getString(R.string.map_search_placeholder),

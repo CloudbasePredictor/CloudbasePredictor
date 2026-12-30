@@ -6,7 +6,7 @@ import { EXTERNAL_REQUESTS, installDeterministicApiMocks } from "./api-mocks.mjs
 import { CdpClient } from "./cdp-client.mjs";
 import { check } from "./checks.mjs";
 import { createPage, launchChrome, removeTemporary, stopChrome } from "./chrome.mjs";
-import { config, cpuThrottleRate, launchSitesFixtureDirectory } from "./config.mjs";
+import { bundledLaunchSitesDirectory, config, cpuThrottleRate } from "./config.mjs";
 import { parseGateArguments } from "./gate-runner.mjs";
 import { installPageClock, startPageClockAt } from "./page-clock.mjs";
 import { INTERACTIVE_ROLES, accessibilitySnapshot, evaluate, waitForExpression } from "./page.mjs";
@@ -47,10 +47,7 @@ async function runScenario() {
   if (scenario.startTime) startPageClockAt(scenario.startTime);
   startScreenshots(`${name}${attempt > 1 ? `-attempt-${attempt}` : ""}`);
   try {
-    server = await startStaticServer({
-      gzipDirectory: sharedDirectory,
-      launchSitesDirectory: scenario.publishedLaunchSites ? undefined : launchSitesFixtureDirectory,
-    });
+    server = await startStaticServer({ gzipDirectory: sharedDirectory });
     chrome = await launchChrome(scenario.chromeArguments);
     const run = async () => {
       page = await openScenarioPage(chrome.debuggerUrl, server.port);
@@ -119,6 +116,7 @@ async function openScenarioPage(debuggerUrl, port) {
     if (requestedUrl) requestedUrls.push(requestedUrl);
   });
   const apiMocks = installDeterministicApiMocks(client);
+  if (scenario.bundledLaunchSites) apiMocks.launchSitesDirectory = bundledLaunchSitesDirectory;
   await Promise.all([
     client.send("Page.enable"),
     client.send("Runtime.enable"),
@@ -173,7 +171,7 @@ function checkWholeScenario(apiMocks) {
   );
   const consoleErrors = consoleMessages.filter((message) => /^(?:error|assert):/u.test(message));
   check("complete parity journey logs no errors to the console", consoleErrors.length === 0, consoleErrors.join("; "));
-  // The browser must never contact ParaglidingEarth directly — the snapshot is same-origin only.
+  // The browser must never contact ParaglidingEarth directly — the launch sites come from the repository launch-sites.
   const paraglidingRequests = requestedUrls.filter((url) => /paragliding\.?earth|paraglidingearth\.com/iu.test(url));
   check(
     "browser never requests ParaglidingEarth directly",

@@ -30,14 +30,10 @@ const CONTENT_TYPES = new Map([
   [".webmanifest", "application/manifest+json; charset=utf-8"],
 ]);
 
-/** Where the app finds the launch sites. */
-export const LAUNCH_SITES_PATH = "data/launch-sites";
-
 /**
- * Serves the distribution, with the snapshot of [launchSitesDirectory], if any, in place of its own launch sites.
- * Compressing it takes a second, so the servers of a run share the results through [gzipDirectory].
+ * Serves the distribution. Compressing it takes a second, so the servers of a run share the results through [gzipDirectory].
  */
-export async function startStaticServer({ gzipDirectory, launchSitesDirectory }) {
+export async function startStaticServer({ gzipDirectory }) {
   const basePath = normalizeBasePath(config.basePath);
   const compressed = (path, raw) => {
     const cached = join(gzipDirectory, `${path.replaceAll("/", "__")}.gz`);
@@ -57,10 +53,8 @@ export async function startStaticServer({ gzipDirectory, launchSitesDirectory })
       }
       // Like GitHub Pages, a folder answers with its index.html.
       const relativePath = decodeURIComponent(url.pathname.slice(basePath.length)).replace(/(^|\/)$/u, "$1index.html");
-      const isReplaced = launchSitesDirectory !== undefined && relativePath.startsWith(`${LAUNCH_SITES_PATH}/`);
-      const directory = isReplaced ? launchSitesDirectory : distDirectory;
-      const file = resolve(directory, isReplaced ? relativePath.slice(LAUNCH_SITES_PATH.length + 1) : relativePath);
-      if (!isInside(directory, file) || !existsSync(file) || !statSync(file).isFile()) {
+      const file = resolve(distDirectory, relativePath);
+      if (!isInside(distDirectory, file) || !existsSync(file) || !statSync(file).isFile()) {
         response.writeHead(404).end("Not found");
         return;
       }
@@ -68,10 +62,8 @@ export async function startStaticServer({ gzipDirectory, launchSitesDirectory })
       const raw = readFileSync(file);
       const supportsGzip = request.headers["accept-encoding"]?.includes("gzip") === true;
       const shouldCompress = supportsGzip && COMPRESSIBLE_EXTENSIONS.has(extname(file));
-      const path = toPosix(join(isReplaced ? LAUNCH_SITES_PATH : "", relative(directory, file)));
-      // The other launch sites have the same paths.
-      const body = !shouldCompress ? raw
-        : path.startsWith(LAUNCH_SITES_PATH) ? gzipSync(raw, { level: 9 }) : compressed(path, raw);
+      const path = toPosix(relative(distDirectory, file));
+      const body = shouldCompress ? compressed(path, raw) : raw;
       transfers.push({
         path,
         bytes: raw.length,

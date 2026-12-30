@@ -9,6 +9,7 @@ import com.cloudbasepredictor.data.forecast.ForecastCacheStore
 import com.cloudbasepredictor.data.forecast.ForecastChartViewportStore
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.StuveHourStore
+import com.cloudbasepredictor.data.launch.PUBLISHED_LAUNCH_SITES_URL
 import com.cloudbasepredictor.data.launch.StaticLaunchSiteRepository
 import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.data.places.AppPlacesOverviewSource
@@ -32,7 +33,6 @@ import com.cloudbasepredictor.web.forecast.CachePlaceIdSource
 import com.cloudbasepredictor.web.i18n.WebLanguages
 import com.cloudbasepredictor.web.i18n.browserLanguageTag
 import com.cloudbasepredictor.web.launch.KtorLaunchSiteSnapshotSource
-import com.cloudbasepredictor.web.launch.browserLaunchSiteSnapshotBaseUrl
 import com.cloudbasepredictor.web.map.WebMapCameraStore
 import com.cloudbasepredictor.web.storage.BrowserIndexedDbForecastCacheStore
 import com.cloudbasepredictor.web.storage.BrowserLocalStorageFavoritePlaceStore
@@ -103,7 +103,7 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
     val launchSiteRepository = StaticLaunchSiteRepository(
         source = KtorLaunchSiteSnapshotSource(
             httpClient = httpClient,
-            baseUrl = browserLaunchSiteSnapshotBaseUrl(),
+            baseUrl = PUBLISHED_LAUNCH_SITES_URL,
         ),
     )
     return WebAppEnvironment(

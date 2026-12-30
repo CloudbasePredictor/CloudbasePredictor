@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
-import { existsSync } from "node:fs";
-import { relative } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
 import {
   FOEHN_SECTOR_POINTS,
   TERRAIN_CELL_URL,
@@ -13,12 +13,14 @@ import {
   withDailyHigh,
 } from "../forecast-fixture.mjs";
 import { BrowserGoneError } from "./cdp-client.mjs";
-import { MOCK_LOCATION, forecastFixturePath, repositoryRoot } from "./config.mjs";
+import { MOCK_LOCATION, forecastFixturePath, launchSitesFixtureDirectory, repositoryRoot } from "./config.mjs";
 import { pageNow } from "./page-clock.mjs";
 
 const MAP_STYLE_HOST = "tiles.openfreemap.org";
 const GEOCODING_HOST = "geocoding-api.open-meteo.com";
 const OTHER_MAP_HOSTS = ["tile.opentopomap.org", "gibs.earthdata.nasa.gov", "server.arcgisonline.com"];
+/** Where the app finds the launch sites: the site of the repository launch-sites. */
+const LAUNCH_SITES_URL = "https://cloudbasepredictor.github.io/launch-sites/v2/combined-by-sa/";
 // Nothing outside the distribution answers for real, so an outage elsewhere cannot fail this gate.
 export const EXTERNAL_REQUESTS = [{ urlPattern: "https://*", requestStage: "Request" }];
 // One transparent pixel.
@@ -47,6 +49,9 @@ export function installDeterministicApiMocks(client) {
     terrainRequests: [],
     // While true the files of the terrain grid cannot be loaded.
     terrainDown: false,
+    // The folder that the launch sites come from, and the files asked for, such as "manifest.json".
+    launchSitesDirectory: launchSitesFixtureDirectory,
+    launchSiteRequests: [],
     // The points of each foehn pressure request: [[latitude, longitude], ...].
     foehnRequests: [],
     failures: [],
@@ -195,6 +200,14 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
       return;
     }
     body = isPreflight ? "{}" : terrainCellBody(Number(south), Number(west));
+  } else if (url.href.startsWith(LAUNCH_SITES_URL)) {
+    const path = url.pathname.slice(new URL(LAUNCH_SITES_URL).pathname.length);
+    if (!isPreflight) state.launchSiteRequests.push(path);
+    if (state.offline) {
+      await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
+      return;
+    }
+    body = isPreflight ? "{}" : readFileSync(join(state.launchSitesDirectory, path), "utf8");
   } else if (url.hostname === MAP_STYLE_HOST) {
     const isTile = url.pathname.startsWith("/styles/tile/");
     if (state.mapProvider === "style-down" || (isTile && state.mapProvider === "tiles-down")) {
