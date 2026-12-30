@@ -14,13 +14,15 @@
 //
 // Requires the deployed build to expose build-info.json (emitted by :webApp generateWebBuildInfo).
 //
-// It also compares the launch sites of the site with those of the repository launch-sites, where every deploy
-// takes them from. When there are newer ones, the output `dataset_update` makes web-freshness.yml start a deploy;
-// a deploy that ran after they reached its master and did not bring them is a failure. Old data passes while
-// launch-sites asks ParaglidingEarth every week: a source that gives nothing new has an alert of its own there.
+// It also compares the launch sites of the site with those that build-snapshot.mjs builds from master of the
+// repository launch-sites, as every deploy does; LAUNCH_SITES_MANIFEST is the path of that manifest. When there
+// are newer ones, the output `dataset_update` makes web-freshness.yml start a deploy; a deploy that ran after they
+// reached its master and did not bring them is a failure. Old data passes while launch-sites asks ParaglidingEarth
+// every week: a source that gives nothing new has an alert of its own there.
 
 import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
 
 const siteUrl = (process.env.SITE_URL ?? "https://cloudbasepredictor.github.io/CloudbasePredictor")
@@ -30,8 +32,7 @@ const buildInfoUrl = `${siteUrl}/build-info.json`;
 const graceMinutes = Number(process.env.GRACE_MINUTES ?? 90);
 const fetchTimeoutMillis = Number(process.env.FETCH_TIMEOUT_MILLIS ?? 20000);
 const snapshotManifestUrl = `${siteUrl}/data/launch-sites/manifest.json`;
-const sourceManifestUrl =
-  process.env.LAUNCH_SITES_MANIFEST_URL ?? "https://cloudbasepredictor.github.io/launch-sites/v1/pge/manifest.json";
+const sourceManifestPath = process.env.LAUNCH_SITES_MANIFEST;
 // The data is imported weekly. Six weeks without new data are worth a look at the import.
 const maxSnapshotAgeDays = Number(process.env.MAX_SNAPSHOT_AGE_DAYS ?? 45);
 const maxImportAgeDays = 14;
@@ -129,7 +130,7 @@ async function findSnapshotProblem() {
   let live;
   let source;
   try {
-    [live, source] = await Promise.all([fetchManifest(snapshotManifestUrl), fetchManifest(sourceManifestUrl)]);
+    [live, source] = await Promise.all([fetchManifest(snapshotManifestUrl), readSourceManifest()]);
   } catch (error) {
     return [error.message];
   }
@@ -154,11 +155,6 @@ async function findSnapshotProblem() {
       return null;
     }
     if (source.generatedAt < live.generatedAt) {
-      // A deploy reads master of launch-sites, so for a while it can be ahead of what is published there.
-      if (Date.now() - (await fetchLastRun(deployWorkflow)) <= graceMinutes * 60_000) {
-        console.log("\nPASS  The live dataset is newer than the published one of launch-sites, after a recent deploy.");
-        return null;
-      }
       return [
         `launch-sites went back to data of ${isoDate(source.generatedAt)}, but the live site serves that of ${isoDate(live.generatedAt)}.`,
         "Every deploy refuses older data and keeps the live one: installed apps take newer data only when generatedAt grows.",
@@ -200,7 +196,7 @@ async function findSnapshotProblem() {
   }
 }
 
-/** Reads a manifest and its date. */
+/** Reads the manifest of the live site and its date. */
 async function fetchManifest(url) {
   const response = await fetch(url, {
     cache: "no-store",
@@ -210,9 +206,23 @@ async function fetchManifest(url) {
     throw new Error(`Could not reach ${url}: ${error}`);
   });
   if (!response.ok) throw new Error(`${url} returned HTTP ${response.status}`);
-  const manifest = await response.json().catch(() => null);
+  return withDate(await response.json().catch(() => null), url);
+}
+
+/** Reads the manifest built from launch-sites and its date. */
+async function readSourceManifest() {
+  const text = await readFile(sourceManifestPath ?? "", "utf8").catch(() => {
+    throw new Error(
+      "The launch sites were not built from launch-sites. See the output of build-snapshot.mjs; " +
+        "LAUNCH_SITES_MANIFEST must be the path of the built manifest.",
+    );
+  });
+  return withDate(JSON.parse(text), sourceManifestPath);
+}
+
+function withDate(manifest, origin) {
   const generatedAt = Date.parse(manifest?.generatedAt);
-  if (Number.isNaN(generatedAt)) throw new Error(`${url} has no readable generatedAt date.`);
+  if (Number.isNaN(generatedAt)) throw new Error(`${origin} has no readable generatedAt date.`);
   return { generatedAt, manifest };
 }
 

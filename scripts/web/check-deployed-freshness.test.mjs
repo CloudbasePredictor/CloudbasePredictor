@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFile, execFileSync } from "node:child_process";
 import { createServer } from "node:http";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,17 +16,14 @@ const IMPORT_RUNS = "/repos/CloudbasePredictor/launch-sites/actions/workflows/im
 const IMPORT_COMMIT = "/repos/CloudbasePredictor/launch-sites/commits?sha=master&path=sources/paraglidingearth/import.json";
 const SOURCE_SETTINGS = "/repos/CloudbasePredictor/launch-sites/contents/sources/paraglidingearth/source.json";
 const DEPLOY_RUNS = "/repos/owner/repo/actions/workflows/web-deploy.yml/runs?";
-const SOURCE_MANIFEST = "/launch-sites/manifest.json";
 
 const daysAgo = (days) => new Date(Date.now() - days * DAY_MILLIS);
 /** GitHub's answer when the newest finished runs of a workflow started that many days ago. */
 function ran(...runs) {
   return { body: { workflow_runs: runs.map(([days, conclusion]) => ({ run_started_at: daysAgo(days).toISOString(), conclusion })) } };
 }
-/** The manifest of launch-sites; every publication there renews its Last-Modified. */
-function source(ageDays) {
-  return { body: { generatedAt: daysAgo(ageDays).toISOString() }, headers: { "Last-Modified": new Date().toUTCString() } };
-}
+/** The manifest built from launch-sites. */
+const source = (ageDays) => ({ generatedAt: daysAgo(ageDays).toISOString() });
 const importedDaysAgo = (days) => ({ body: [{ commit: { committer: { date: daysAgo(days).toISOString() } } }] });
 
 /** Runs the real CLI against a local site and reads the statuses consumed by the workflow. */
@@ -42,8 +39,9 @@ async function runCheck(t, {
   const routes = new Map([
     ["/build-info.json", build ?? { body: { commit: HEAD, version: "1.0.0" } }],
     ["/data/launch-sites/manifest.json", dataset ?? manifest],
-    [SOURCE_MANIFEST, newer ?? manifest],
   ]);
+  const sourcePath = path.join(dir, "manifest.json");
+  if (newer !== null) await writeFile(sourcePath, JSON.stringify(newer ?? manifest.body));
   const server = createServer((request, response) => {
     requests.push(request.url);
     const route = request.url.startsWith(IMPORT_RUNS) ? imports
@@ -72,7 +70,7 @@ async function runCheck(t, {
       env: {
         PATH: process.env.PATH,
         SITE_URL: `http://127.0.0.1:${server.address().port}`,
-        LAUNCH_SITES_MANIFEST_URL: `http://127.0.0.1:${server.address().port}${SOURCE_MANIFEST}`,
+        LAUNCH_SITES_MANIFEST: sourcePath,
         GRACE_MINUTES: String(graceMinutes),
         FETCH_TIMEOUT_MILLIS: "1000",
         GITHUB_API_URL: `http://127.0.0.1:${server.address().port}`,
@@ -108,15 +106,15 @@ const cases = [
     options: { ageDays: 8, newer: source(1), imported: { body: [] } }, message: /no commit with a date/u },
   { name: "other data of the same date fails", site: "success", dataset: "failure",
     options: { dataset: { body: { generatedAt: "2026-12-01T00:00:00.000Z", datasetId: "a" } },
-      newer: { body: { generatedAt: "2026-12-01T00:00:00.000Z", datasetId: "b" } } }, message: /different data of the same date/u },
+      newer: { generatedAt: "2026-12-01T00:00:00.000Z", datasetId: "b" } }, message: /different data of the same date/u },
   { name: "older data in launch-sites fails", site: "success", dataset: "failure",
     options: { ageDays: 1, newer: source(8), graceMinutes: 90 }, message: /Raise generatedAt in launch-sites/u },
-  { name: "older data in launch-sites passes right after a deploy", site: "success", dataset: "success",
-    options: { ageDays: 1, newer: source(8), deploys: ran([0.01, "success"]), graceMinutes: 90 } },
   { name: "an old dataset fails while ParaglidingEarth is paused", site: "success", dataset: "failure",
     options: { ageDays: 46, schedule: "paused" }, message: /does not ask ParaglidingEarth/u },
-  { name: "unreadable data of launch-sites fails only the dataset check", site: "success", dataset: "failure",
-    options: { newer: { status: 404 } }, message: /launch-sites\/manifest\.json returned HTTP 404/u },
+  { name: "launch sites that were not built fail only the dataset check", site: "success", dataset: "failure",
+    options: { newer: null }, message: /were not built/u },
+  { name: "built launch sites without a date fail only the dataset check", site: "success", dataset: "failure",
+    options: { newer: {} }, message: /no readable generatedAt/u },
   { name: "an old dataset passes while launch-sites imports", site: "success", dataset: "success",
     options: { ageDays: 46, imports: ran([13, "failure"]) } },
   { name: "an old dataset fails when the last import is too long ago", site: "success", dataset: "failure",

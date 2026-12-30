@@ -487,6 +487,8 @@ built commit) into the distribution, and `check-deployed-freshness.mjs` compares
 the commit the live site reports against the default branch:
 
 ```bash
+node scripts/launch-sites/build-snapshot.mjs --output /tmp/launch-sites
+export LAUNCH_SITES_MANIFEST=/tmp/launch-sites/manifest.json
 node scripts/web/check-deployed-freshness.mjs
 SITE_URL=http://127.0.0.1:8080 GRACE_MINUTES=90 node scripts/web/check-deployed-freshness.mjs
 ```
@@ -526,8 +528,9 @@ gh workflow run web-deploy.yml --ref master -f launch-sites-ref=<commit>
 ```
 
 New data needs no change here. launch-sites cannot start a workflow of this repository, so
-`web-freshness.yml` compares the published manifests every six hours and starts a deploy
-when launch-sites has newer data. It opens the dataset alert when
+`web-freshness.yml` builds format 1 from its master every six hours, compares the manifest with
+that of the live site and starts a deploy when launch-sites has newer data. It opens the
+dataset alert when
 
 - a deploy ran after newer data reached master of launch-sites and did not bring it;
 - launch-sites has other data of the same date, or went back to older data, such as after the
@@ -537,7 +540,7 @@ when launch-sites has newer data. It opens the dataset alert when
   ParaglidingEarth: it is `paused` in its `source.json`, or the import had no scheduled run in
   the last 14 days. While it is asked, old data passes: launch-sites has an issue of its own
   for a source that is down or gives unusable data;
-- an answer cannot be read.
+- the newest commit of launch-sites cannot be built, or an answer cannot be read.
 
 The Android app reads the same published `data/launch-sites/` manifest and tiles
 at runtime and ships a compact copy of them (see `RELEASE.md`), so the path and the

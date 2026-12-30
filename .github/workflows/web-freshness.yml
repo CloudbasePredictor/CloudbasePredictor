@@ -14,7 +14,7 @@ name: Verify deployed site is current
 # failure mode turns out to be.
 #
 # It also keeps the launch sites current. Their data comes from the repository launch-sites, which is
-# published on its own schedule and cannot start a workflow here. When it has newer data than the site,
+# updated on its own schedule and cannot start a workflow here. When it has newer data than the site,
 # this workflow starts a deploy. It fails when a deploy did not bring that data, and when the data is
 # old and launch-sites no longer asks ParaglidingEarth.
 #
@@ -59,10 +59,17 @@ jobs:
         with:
           node-version: "24"
 
+      # The launch sites that a deploy would publish now. When they cannot be built, the next step
+      # reports that for the dataset and still checks the deployed commit.
+      - name: Build the launch sites from master of launch-sites
+        continue-on-error: true
+        run: node scripts/launch-sites/build-snapshot.mjs --output "$RUNNER_TEMP/launch-sites"
+
       - name: Compare the deployed commit and dataset age with the default branch
         id: freshness
         env:
           GH_TOKEN: ${{ github.token }}
+          LAUNCH_SITES_MANIFEST: ${{ runner.temp }}/launch-sites/manifest.json
         run: node scripts/web/check-deployed-freshness.mjs
 
       # A run started with the workflow token does not trigger other workflows, except through
@@ -88,4 +95,4 @@ jobs:
         with:
           title: Deployed launch-site dataset is stale
           status: ${{ steps.freshness.outputs.dataset_status || 'unknown' }}
-          details: A deploy did not bring the newer data of CloudbasePredictor/launch-sites, or launch-sites has older data or other data of the same date and must raise its generatedAt, or the data is older than 45 days and launch-sites does not ask ParaglidingEarth for new data, or an answer could not be read. See the run log for details.
+          details: A deploy did not bring the newer data of CloudbasePredictor/launch-sites, or launch-sites has older data or other data of the same date and must raise its generatedAt, or the data is older than 45 days and launch-sites does not ask ParaglidingEarth for new data, or the data of launch-sites could not be built, or an answer could not be read. See the run log for details.
