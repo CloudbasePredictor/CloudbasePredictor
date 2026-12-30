@@ -190,10 +190,13 @@ class MapLocationPermissionTest {
         context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED
     }
 
-    /** The prompt is an activity of the system over this one, which then no longer is in front. */
+    /**
+     * The prompt is an activity of the system over this one, which then no longer is in front. A key reaches it only
+     * once its window has the focus.
+     */
     private fun isPermissionPromptShown(): Boolean =
         composeRule.activity.lifecycle.currentState == Lifecycle.State.STARTED &&
-            "GrantPermissionsActivity" in shell("dumpsys activity activities")
+            shell("dumpsys window").lineSequence().any { "mCurrentFocus" in it && "GrantPermissionsActivity" in it }
 
     private fun waitForText(text: String) = waitUntil {
         composeRule.onAllNodes(hasText(text)).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
