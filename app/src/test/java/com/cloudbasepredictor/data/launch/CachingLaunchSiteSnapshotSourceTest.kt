@@ -284,6 +284,20 @@ class CachingLaunchSiteSnapshotSourceTest {
         assertEquals(listOf("Stored"), newerStored?.siteNames())
     }
 
+    @Test
+    fun nameIndex_downloadedWithoutABundledOneWinsOverAnOlderBundledOneOfAnUpdate() = runBlocking {
+        val tiles = mapOf(ALPS to tileJson("Beatenberg"))
+        server.publish(dataset = "v1", tiles = tiles, names = namesTsv("Beatenberg"))
+        source().run { loadNameIndex(loadManifest().launches) }
+        val updated = bundledSnapshot("v0", tiles, namesTsv("Old name"))
+
+        source(updated).loadLocalNameIndex()
+        awaitRefresh()
+
+        assertEquals(listOf("Beatenberg"), source(updated).loadLocalNameIndex()?.siteNames())
+        assertEquals("nothing is downloaded again", 1, server.tileRequests.count { it == NAMES })
+    }
+
     private fun bundledSnapshot(dataset: String, tiles: Map<String, String>, names: String): BundledLaunchSiteSnapshot {
         val files = tiles.mapValues { it.value.encodeToByteArray() } +
             mapOf(

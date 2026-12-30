@@ -6,7 +6,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
-import com.cloudbasepredictor.data.launch.LaunchSitesUnavailableException
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapCameraStore
@@ -453,10 +452,7 @@ class MapViewModel @Inject constructor(
         launchSiteLoadJob?.cancel()
         launchSiteLoadJob = viewModelScope.launch {
             try {
-                val launchSites = loadLaunchSitesWhenOnline(bounds)
-                if (lastLaunchSiteBoundsKey == bounds.key) {
-                    visibleLaunchSites.value = launchSites
-                }
+                showLaunchSites(bounds)
             } catch (throwable: CancellationException) {
                 throw throwable
             } catch (throwable: Exception) {
@@ -468,16 +464,14 @@ class MapViewModel @Inject constructor(
         }
     }
 
-    /** Without network and a local copy the map gets its launch sites once the network is back. */
-    private suspend fun loadLaunchSitesWhenOnline(bounds: LaunchSiteBounds): List<ParaglidingLaunchSite> {
+    /** Shows what loads. The rest, without network and a local copy, follows once the network is back. */
+    private suspend fun showLaunchSites(bounds: LaunchSiteBounds) {
         var isFirstFailure = true
         while (true) {
-            try {
-                return launchSiteRepository.getLaunchSitesOrFail(bounds)
-            } catch (exception: LaunchSitesUnavailableException) {
-                Timber.w(exception, "No launch sites for the map")
-            }
-            visibleLaunchSites.value = emptyList()
+            val loaded = launchSiteRepository.loadLaunchSites(bounds)
+            if (lastLaunchSiteBoundsKey == bounds.key) visibleLaunchSites.value = loaded.sites
+            if (loaded.isComplete) return
+            Timber.w("Not all launch sites of the map loaded")
             // Later failures wait for a loss that is seen, so a failing server is not asked again and again.
             if (isFirstFailure) networkReturns.noteLoss()
             isFirstFailure = false

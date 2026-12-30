@@ -1,9 +1,18 @@
 package com.cloudbasepredictor.ui.screens.map
 
 import androidx.lifecycle.ViewModelStore
+import com.cloudbasepredictor.data.launch.DefaultLaunchSiteRepository
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
+import com.cloudbasepredictor.data.launch.LaunchSiteNameIndex
+import com.cloudbasepredictor.data.launch.LaunchSiteRecord
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
-import com.cloudbasepredictor.data.launch.LaunchSitesUnavailableException
+import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotManifest
+import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotSection
+import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotSource
+import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotTile
+import com.cloudbasepredictor.data.launch.LaunchSiteTileFile
+import com.cloudbasepredictor.data.launch.LoadedLaunchSites
+import com.cloudbasepredictor.data.launch.StaticLaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapCameraStore
 import com.cloudbasepredictor.data.network.NetworkConnection
@@ -38,6 +47,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
 
 /** The launch sites of a map opened without network and without a local copy, as an app without bundled ones has it. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -106,6 +116,58 @@ class MapViewModelNetworkReturnTest {
         assertEquals(listOf(SITE), viewModel.uiState.value.launchSites)
     }
 
+    @Test
+    fun aPartOfTheMapThatFailedFollowsWhenTheNetworkIsBack() = runTest {
+        val source = TwoTiles()
+        val preferences = userPreferences(FakeSharedPreferences())
+        val snapshot = StaticLaunchSiteRepository(source)
+        val viewModel = createViewModel(
+            DefaultLaunchSiteRepository(snapshot, preferences, StandardTestDispatcher(testScheduler)),
+        )
+        openMap(viewModel)
+        wait(60_000)
+        assertEquals(listOf("West"), viewModel.uiState.value.launchSites.map { it.name })
+        assertEquals(1, source.eastRequests)
+
+        isOnline.value = true
+        wait(600_000)
+        assertEquals("a server that still fails is asked once", 2, source.eastRequests)
+        assertEquals(listOf("West"), viewModel.uiState.value.launchSites.map { it.name })
+
+        source.isEastUp = true
+        isOnline.value = false
+        wait(1_000)
+        isOnline.value = true
+        wait(60_000)
+        assertEquals(listOf("East", "West"), viewModel.uiState.value.launchSites.map { it.name })
+        assertEquals(3, source.eastRequests)
+    }
+
+    /** The view lies over two tiles; the eastern one fails at first. */
+    private class TwoTiles : LaunchSiteSnapshotSource {
+        var isEastUp = false
+        var eastRequests = 0
+
+        override suspend fun loadManifest() = LaunchSiteSnapshotManifest(
+            launches = LaunchSiteSnapshotSection(tiles = listOf(tile(WEST, 10.0, 11.5), tile(EAST, 11.5, 13.0))),
+        )
+
+        override suspend fun loadTile(tile: LaunchSiteSnapshotTile): LaunchSiteTileFile {
+            if (tile.path == WEST) return LaunchSiteTileFile(listOf(site("West", 11.45)))
+            eastRequests++
+            if (!isEastUp) throw IOException("offline")
+            return LaunchSiteTileFile(listOf(site("East", 11.55)))
+        }
+
+        override suspend fun loadNameIndex(launches: LaunchSiteSnapshotSection?): LaunchSiteNameIndex? = null
+
+        private fun tile(path: String, west: Double, east: Double) =
+            LaunchSiteSnapshotTile(path, south = 46.0, west = west, north = 48.0, east = east)
+
+        private fun site(name: String, longitude: Double) =
+            LaunchSiteRecord(id = name, name = name, lat = 47.65, lon = longitude)
+    }
+
     private fun TestScope.openMap(viewModel: MapViewModel): Job {
         val screen = backgroundScope.launch { viewModel.uiState.collect {} }
         runCurrent()
@@ -119,23 +181,14 @@ class MapViewModelNetworkReturnTest {
         runCurrent()
     }
 
-    private fun createViewModel() = MapViewModel(
+    private fun createViewModel(launchSites: LaunchSiteRepository = AllOrNothing()) = MapViewModel(
         placeRepository = object : PlaceRepository {
             override fun observeFavoritePlaces() = flowOf(emptyList<SavedPlace>())
             override suspend fun saveFavoritePlace(place: SavedPlace) = true
             override suspend fun deleteFavorite(placeId: String) = true
         },
         userPreferences = userPreferences(FakeSharedPreferences()),
-        launchSiteRepository = object : LaunchSiteRepository {
-            override suspend fun getLaunchSites(bounds: LaunchSiteBounds) =
-                runCatching { getLaunchSitesOrFail(bounds) }.getOrDefault(emptyList())
-
-            override suspend fun getLaunchSitesOrFail(bounds: LaunchSiteBounds): List<ParaglidingLaunchSite> {
-                requests++
-                if (!isOnline.value || !isServerUp) throw LaunchSitesUnavailableException()
-                return listOf(SITE)
-            }
-        },
+        launchSiteRepository = launchSites,
         mapCameraStore = object : MapCameraStore {
             override fun read(): MapCameraPosition? = null
             override fun write(position: MapCameraPosition) = Unit
@@ -150,7 +203,19 @@ class MapViewModelNetworkReturnTest {
         },
     ).also { viewModelStore.put("map", it) }
 
+    private inner class AllOrNothing : LaunchSiteRepository {
+        override suspend fun getLaunchSites(bounds: LaunchSiteBounds) = loadLaunchSites(bounds).sites
+
+        override suspend fun loadLaunchSites(bounds: LaunchSiteBounds): LoadedLaunchSites {
+            requests++
+            val isUp = isOnline.value && isServerUp
+            return LoadedLaunchSites(if (isUp) listOf(SITE) else emptyList(), isComplete = isUp)
+        }
+    }
+
     private companion object {
+        const val WEST = "launches/68/95.json"
+        const val EAST = "launches/68/96.json"
         val SITE = ParaglidingLaunchSite("brauneck-sued", "Brauneck Süd", latitude = 47.66, longitude = 11.52)
     }
 }

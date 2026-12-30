@@ -35,8 +35,9 @@ fun interface BundledLaunchSiteSnapshot {
  * - The manifest is fetched once per repository with a conditional request; when that fails, the
  *   newer of the stored and the bundled manifest is used.
  * - A tile is stored under its path and is current when its SHA-256 matches the manifest, so a new
- *   dataset invalidates exactly the tiles that changed. The APK carries every tile; its copy is used
- *   while the bundled manifest lists the same hash, which spares the download.
+ *   dataset invalidates exactly the tiles that changed. The APK has every tile or, after a build
+ *   without the launch sites, none; its copy is used while the bundled manifest lists the same hash,
+ *   which spares the download.
  * - Without network, a stored tile of an older dataset, then the bundled tile, is used instead.
  * - A manifest of another format or without tiles is refused, and the local copy stays in use.
  * - The name index (`names.tsv` with `other-names.tsv`) answers from a local copy at once, before any request; see [loadLocalNameIndex].

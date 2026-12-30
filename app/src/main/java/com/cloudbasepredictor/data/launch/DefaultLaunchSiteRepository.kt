@@ -25,6 +25,13 @@ class DefaultLaunchSiteRepository @Inject constructor(
         return sites.takeIf { userPreferences.showLaunchSites.value }.orEmpty()
     }
 
+    override suspend fun loadLaunchSites(bounds: LaunchSiteBounds): LoadedLaunchSites {
+        val hidden = LoadedLaunchSites(emptyList(), isComplete = true)
+        if (!userPreferences.showLaunchSites.value) return hidden
+        val loaded = withContext(ioDispatcher) { snapshotRepository.loadLaunchSites(bounds) }
+        return loaded.takeIf { userPreferences.showLaunchSites.value } ?: hidden
+    }
+
     override suspend fun getLaunchSitesOrFail(bounds: LaunchSiteBounds): List<ParaglidingLaunchSite> {
         if (!userPreferences.showLaunchSites.value) return emptyList()
         val sites = withContext(ioDispatcher) { snapshotRepository.getLaunchSitesOrFail(bounds) }

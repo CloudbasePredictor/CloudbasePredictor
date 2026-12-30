@@ -49,7 +49,7 @@ export function installDeterministicApiMocks(client) {
     terrainRequests: [],
     // While true the files of the terrain grid cannot be loaded.
     terrainDown: false,
-    // The folder that the launch sites come from, and the files asked for, such as "manifest.json".
+    // The files of the launch sites asked for, such as "manifest.json".
     launchSiteRequests: [],
     // The points of each foehn pressure request: [[latitude, longitude], ...].
     foehnRequests: [],
