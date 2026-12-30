@@ -17,7 +17,7 @@ export const bundledPaths = ({ tiles, names, otherNames }) => [names.path, other
 export async function verifyBundle(dir, { minLaunches = 1 } = {}) {
   const errors = [];
   const manifest = JSON.parse(await readFile(path.join(dir, "manifest.json"), "utf8"));
-  const { schemaVersion, generatedAt, sources = [], source = {}, launches = {} } = manifest;
+  const { schemaVersion, generatedAt, sources = [], launches = {} } = manifest;
   const { count, tiles = [], names = {}, otherNames = {} } = launches;
   if (schemaVersion !== 2) return [`schemaVersion must be 2, got ${JSON.stringify(schemaVersion)}`];
   if (names.path !== NAMES_PATH || otherNames.path !== OTHER_NAMES_PATH) return ["the manifest names other lists of names"];
@@ -50,10 +50,9 @@ export async function verifyBundle(dir, { minLaunches = 1 } = {}) {
     const sites = JSON.parse(text).launches;
     total += sites.length;
     if (sites.length !== tile.count) errors.push(`${tile.path}: ${sites.length} launches, the manifest says ${tile.count}`);
-    for (const { id, name, lat, lon, members = [] } of sites) {
+    for (const { id, lat, lon, members = [] } of sites) {
       if (ids.has(id)) errors.push(`${id} is there twice`);
       ids.add(id);
-      if (!name) errors.push(`${id} has no name`);
       const isInside = lat >= tile.south && lon >= tile.west && (lat < tile.north || lat === 90) && (lon < tile.east || lon === 180);
       if (!isInside) errors.push(`${id} is outside its tile ${tile.path}`);
       if (!members.includes(id) || members.some((member) => !keys.has(member.split(":")[0]))) {
@@ -65,7 +64,7 @@ export async function verifyBundle(dir, { minLaunches = 1 } = {}) {
 
   const nameIndex = await read(names);
   if (nameIndex !== undefined) {
-    if (!nameIndex.startsWith(`#launch-site-names\t1\n#source\t${source.name}\n#license\t${source.license}\n`)) {
+    if (!/^#launch-site-names\t1\n#source\t\S.*\n#license\t\S.*\n/u.test(nameIndex)) {
       errors.push(`${NAMES_PATH} does not start with its format, source and licence`);
     }
     const rows = nameIndex.split("\n").filter((line) => line !== "" && !line.startsWith("#"));

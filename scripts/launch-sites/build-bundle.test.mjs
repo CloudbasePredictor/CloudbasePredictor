@@ -29,7 +29,6 @@ function publishedFiles(count = 8000) {
   const manifest = {
     schemaVersion: 2,
     generatedAt: "2026-12-01T00:00:00.000Z",
-    source: { name: "S", license: "L" },
     sources: [{ key: "pge", name: "S", attributionShort: "© S" }],
     launches: {
       datasetId: "d", count, ids: "launches/ids.json", geojson: "launches.geojson", csv: "launches.csv",

@@ -7,6 +7,7 @@ import com.cloudbasepredictor.model.LaunchSiteText
 import com.cloudbasepredictor.model.LaunchSiteTopic
 import com.cloudbasepredictor.model.LaunchSiteWind
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
+import com.cloudbasepredictor.util.toFixedDecimalString
 import kotlinx.serialization.Serializable
 
 /** A tile of the combined launch-site database: the launches of 2 by 2 degrees. */
@@ -19,8 +20,8 @@ class LaunchSiteTileFile(
 @Serializable
 class LaunchSiteRecord(
     val id: String = "",
-    /** `takeoff` or `winch`. */
-    val kind: String = "",
+    /** `hill`, `winch`; empty when no source tells it. */
+    val launchBy: List<String> = emptyList(),
     val name: String = "",
     val otherNames: List<LaunchSiteRecordName> = emptyList(),
     val lat: Double? = null,
@@ -54,15 +55,18 @@ class LaunchSiteRecordText(val source: String = "", val lang: String = "", val t
 class LaunchSiteRecordLink(val source: String = "", val url: String = "")
 
 /**
- * The launch for the apps, credited by [sources]; null without an id, a name or a valid position. The texts are
- * cleaned here once: whatever the data holds, a card gets plain text and https links.
+ * The launch for the apps, credited by [sources]; null without an id or a valid position. One without a name is
+ * called by another name of it, or else by its position. The texts are cleaned here once: whatever the data holds,
+ * a card gets plain text and https links.
  */
 fun LaunchSiteRecord.toDomainModel(sources: List<LaunchSiteSnapshotSourceInfo>): ParaglidingLaunchSite? {
     val siteId = id.trim()
-    val siteName = name.cleanLine()
     val latitude = lat?.takeIf { it.isFinite() && it in -MAXIMUM_LATITUDE..MAXIMUM_LATITUDE }
     val longitude = lon?.takeIf { it.isFinite() && it in -MAXIMUM_LONGITUDE..MAXIMUM_LONGITUDE }
-    if (latitude == null || longitude == null || "" in listOf(siteId, siteName)) return null
+    if (latitude == null || longitude == null || siteId.isEmpty()) return null
+    val names = (listOf(name) + otherNames.map { it.name }).map { it.cleanLine() }.filter { it.isNotEmpty() }.distinct()
+    val siteName = names.firstOrNull()
+        ?: listOf(latitude, longitude).joinToString(", ") { it.toFixedDecimalString(COORDINATE_DECIMALS) }
     val records = members.ifEmpty { listOf(siteId) }
     return ParaglidingLaunchSite(
         id = siteId,
@@ -72,10 +76,10 @@ fun LaunchSiteRecord.toDomainModel(sources: List<LaunchSiteSnapshotSourceInfo>):
         altitudeMeters = elevation?.takeIf { it.isFinite() }?.toInt(),
         countryCode = country?.trim()?.ifEmpty { null },
         members = records,
-        otherNames = otherNames.map { it.name.cleanLine() }.filter { it.isNotEmpty() && it != siteName }.distinct(),
+        otherNames = names.drop(1),
         status = LaunchSiteStatus.entries.firstOrNull { it.name.lowercase() == status },
         wind = wind.toDomainModel(),
-        activities = (sports + kind + flying).toSet().let { keys ->
+        activities = (sports + launchBy + flying).toSet().let { keys ->
             LaunchSiteActivity.entries.filter { it.key in keys }
         },
         texts = domainTexts(sources),
@@ -157,5 +161,6 @@ private val EMPTY_LINES = Regex("\n{3,}")
 private const val UNDETERMINED_LANGUAGE = "und"
 private const val HTTP_PREFIX = "http://"
 private const val HTTPS_PREFIX = "https://"
+private const val COORDINATE_DECIMALS = 4
 private const val MAXIMUM_LATITUDE = 90.0
 private const val MAXIMUM_LONGITUDE = 180.0

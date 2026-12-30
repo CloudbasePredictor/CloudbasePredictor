@@ -1,1 +1,1 @@
-{"launches":[{"id":"pge:9673","kind":"takeoff","name":"Båtsfjord- Spira","lat":70.5383,"lon":30.6314,"country":"NO","sports":["paragliding"],"links":[{"source":"pge","url":"http://www.paraglidingearth.com/?site=9673"}],"members":["pge:9673"],"from":{"*":"pge"}}]}
+{"launches":[{"id":"pge:9673","name":"Båtsfjord- Spira","lat":70.5383,"lon":30.6314,"country":"NO","sports":["paragliding"],"links":[{"source":"pge","url":"http://www.paraglidingearth.com/?site=9673"}],"members":["pge:9673"],"from":{"*":["pge"]}}]}

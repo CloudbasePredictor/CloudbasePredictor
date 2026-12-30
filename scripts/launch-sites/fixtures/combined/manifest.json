@@ -3,10 +3,6 @@
   "set": "combined-by-sa",
   "generatedAt": "2026-12-01T00:00:00.000Z",
   "tileSizeDegrees": 2,
-  "source": {
-    "name": "ParaglidingEarth, FFVL, HPGT flysteder",
-    "license": "CC BY-SA 4.0"
-  },
   "sources": [
     {
       "key": "pge",
@@ -80,8 +76,8 @@
         "north": 48,
         "east": 8,
         "count": 2,
-        "bytes": 949,
-        "sha256": "49218076b076a8cd52fb3ed75f092124eda87d823598b8df0b8907e020adca19"
+        "bytes": 955,
+        "sha256": "fb3ebf82d511a27fd2b4d9a7ca8ca5617629195509af5a2919358621da6cae33"
       },
       {
         "key": "68:94",
@@ -91,8 +87,8 @@
         "north": 48,
         "east": 10,
         "count": 1,
-        "bytes": 378,
-        "sha256": "59d60513f125b703839600c2952db6b302a6ac2968dac3a73a2b3ce4c4fd0725"
+        "bytes": 381,
+        "sha256": "3d549fcc8f7fdddda8d962f65fc85458db12cc2beec4b78217d3dc8645a87950"
       },
       {
         "key": "68:95",
@@ -102,8 +98,8 @@
         "north": 48,
         "east": 12,
         "count": 2,
-        "bytes": 4482,
-        "sha256": "21c3851594b30dc8e675c25d14ea817d536d9a2723128e4cb121799208e2cc24"
+        "bytes": 4488,
+        "sha256": "0476a481d3aca039df956a400c9ecf5fff3c0dab172bcf4dc695a247a9ebc38b"
       },
       {
         "key": "71:96",
@@ -113,8 +109,8 @@
         "north": 54,
         "east": 14,
         "count": 1,
-        "bytes": 346,
-        "sha256": "cda56e083580c77f0e549c73b59c2ecac92183b7c8734a508f30b87986d62b7b"
+        "bytes": 349,
+        "sha256": "13842b0d5a13a1172ab4c4c3110796112b481a2bce07df96f8548add6273daf2"
       }
     ]
   }

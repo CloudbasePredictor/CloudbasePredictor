@@ -67,7 +67,7 @@ class LaunchSiteSnapshotModelsTest {
         assertEquals(LaunchSiteWind(good = listOf("N", "S"), possible = listOf("NE"), bad = listOf("W")), site.wind)
         assertEquals(
             listOf(
-                LaunchSiteActivity.PARAGLIDING, LaunchSiteActivity.HANG_GLIDING,
+                LaunchSiteActivity.PARAGLIDING, LaunchSiteActivity.HANG_GLIDING, LaunchSiteActivity.WINCH,
                 LaunchSiteActivity.THERMALS, LaunchSiteActivity.CROSS_COUNTRY,
             ),
             site.activities,
@@ -116,14 +116,26 @@ class LaunchSiteSnapshotModelsTest {
     }
 
     @Test
-    fun aLaunchWithoutPlaceOrNameIsLeftOut() {
+    fun aLaunchWithoutPlaceOrIdIsLeftOut() {
         val launches = tile(
             """{"id":"a","name":"A","lat":91,"lon":2},{"id":"b","name":"B","lon":2},
-               {"id":"c","name":" ","lat":1,"lon":2},{"id":"","name":"D","lat":1,"lon":2}""",
+               {"id":"","name":"D","lat":1,"lon":2}""",
         )
 
-        assertEquals(4, launches.size)
+        assertEquals(3, launches.size)
         assertTrue(launches.all { it.toDomainModel(manifest.sources) == null })
+    }
+
+    @Test
+    fun aLaunchWithoutNameIsCalledByAnotherNameOrItsPosition() {
+        val sites = tile(
+            """{"id":"a","lat":46.5,"lon":-7.25,"status":"closed"},
+               {"id":"b","name":" ","lat":1,"lon":2,"otherNames":[{"source":"ffvl","name":"B"}]}""",
+        ).map { assertNotNull(it.toDomainModel(manifest.sources)) }
+
+        assertEquals(listOf("46.5000, -7.2500", "B"), sites.map { it.name })
+        assertEquals(LaunchSiteStatus.CLOSED, sites.first().status)
+        assertTrue(sites.last().otherNames.isEmpty())
     }
 
     private fun tile(launches: String): List<LaunchSiteRecord> =
@@ -134,7 +146,6 @@ class LaunchSiteSnapshotModelsTest {
             {
               "schemaVersion": 2,
               "generatedAt": "2026-12-29T09:43:57.000Z",
-              "source": { "name": "ParaglidingEarth, FFVL", "license": "CC BY-SA 4.0" },
               "sources": [
                 { "key": "pge", "name": "ParaglidingEarth", "url": "https://paragliding.earth/",
                   "licences": [{ "id": "CC-BY-SA-3.0" }], "attributionShort": "© ParaglidingEarth, CC BY-SA 3.0" },
@@ -155,23 +166,23 @@ class LaunchSiteSnapshotModelsTest {
         """.trimIndent()
 
         val TWO_SOURCES = """
-            { "id": "pge:2761", "kind": "takeoff", "name": "Superbagneres",
+            { "id": "pge:2761", "launchBy": ["hill", "winch"], "name": "Superbagneres",
               "otherNames": [{ "source": "ffvl", "name": "LUCHON" }, { "source": "ffvl", "name": "LUCHON" },
                 { "source": "ffvl", "name": "Superbagneres" }],
               "lat": 42.7681, "lon": 0.579722, "elevation": 1767, "country": "FR",
               "sports": ["paragliding", "hanggliding"], "flying": ["xc", "thermal", "later"],
               "wind": { "good": ["S", "N"], "possible": ["NE", "N"], "bad": ["W", "X"] },
-              "status": "restricted", "landings": ["pge:l1"],
+              "status": "restricted", "landings": [{ "id": "pge:landing-1", "main": true }],
               "texts": {
                 "description": [{ "source": "pge", "lang": "und", "text": " <b>Grass</b> &  more " },
                   { "source": "ffvl", "lang": "fr", "text": " " }],
                 "warnings": [{ "source": "ffvl", "lang": "fr", "text": "Lignes\r\n\n\n\nBr\u0007i\u202Ese" }],
-                "contact": [{ "source": "ffvl", "lang": "fr", "text": "Club" }]
+                "later": [{ "source": "ffvl", "lang": "fr", "text": "Club" }]
               },
               "links": [{ "source": "pge", "url": "http://www.paraglidingearth.com/?site=2761" },
                 { "source": "ffvl", "url": "https://federation.ffvl.fr/terrain/529" },
                 { "source": "ffvl", "url": "https://federation.ffvl.fr/terrain/530" }],
-              "members": ["pge:2761", "ffvl:529", "ffvl:530"], "from": { "name": "pge" } }
+              "members": ["pge:2761", "ffvl:529", "ffvl:530"], "from": { "*": ["pge"], "wind": ["ffvl"] } }
         """.trimIndent()
     }
 }
