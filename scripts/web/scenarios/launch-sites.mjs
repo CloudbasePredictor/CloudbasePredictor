@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { openSharedForecast, turnLaunchSitesOff } from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
-import { config, distDirectory, launchSitesFixtureDirectory } from "../lib/config.mjs";
+import { config, distDirectory } from "../lib/config.mjs";
 import {
   accessibleControlHasExpectedState,
   clickAccessibleControl,
@@ -157,7 +157,6 @@ export async function exerciseLaunchSites(client, appUrl, apiMocks) {
     `${launchCard.confirmLabel} (enabled=${launchCard.confirmEnabled})`,
   );
 
-  if (apiMocks.launchSitesDirectory !== launchSitesFixtureDirectory) return;
   check(
     "launch-site selection card shows altitude, activities and wind",
     launchCard.detail.includes("1520 m · paragliding") && launchCard.detail.includes("Wind: best N; possible NW"),

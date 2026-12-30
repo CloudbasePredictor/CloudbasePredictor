@@ -140,6 +140,31 @@ class CachingLaunchSiteSnapshotSourceTest {
     }
 
     @Test
+    fun firstStartWithoutABundledSnapshot_loadsFromTheNetwork() = runBlocking {
+        server.publish(dataset = "v1", tiles = mapOf(ALPS to tileJson("Beatenberg")), names = namesTsv("Beatenberg"))
+        val repository = StaticLaunchSiteRepository(source())
+
+        assertEquals(listOf("Beatenberg"), repository.getLaunchSitesOrFail(ALPS_BOUNDS).map { it.name })
+        assertEquals(listOf("Beatenberg"), repository.getNameIndex()?.siteNames())
+    }
+
+    @Test
+    fun firstStartOfflineWithoutABundledSnapshot_hasNoSitesUntilTheNetworkIsBack() = runBlocking {
+        server.publish(dataset = "v1", tiles = mapOf(ALPS to tileJson("Beatenberg")), names = namesTsv("Beatenberg"))
+        server.offline = true
+        val repository = StaticLaunchSiteRepository(source())
+
+        assertEquals(emptyList<Any>(), repository.getLaunchSites(ALPS_BOUNDS))
+        val failure = runCatching { repository.getLaunchSitesOrFail(ALPS_BOUNDS) }.exceptionOrNull()
+        assertTrue("$failure", failure is LaunchSitesUnavailableException)
+        assertEquals(null, repository.getNameIndex())
+
+        server.offline = false
+        assertEquals(listOf("Beatenberg"), repository.getLaunchSitesOrFail(ALPS_BOUNDS).map { it.name })
+        assertEquals(listOf("Beatenberg"), repository.getNameIndex()?.siteNames())
+    }
+
+    @Test
     fun nameIndex_bundledCopyWithThePublishedHashIsUsedWithoutDownload() = runBlocking {
         val tiles = mapOf(ALPS to tileJson("Beatenberg"))
         server.publish(dataset = "v1", tiles = tiles, names = namesTsv("Beatenberg"))
@@ -332,6 +357,7 @@ class CachingLaunchSiteSnapshotSourceTest {
         const val OTHER_NAMES = "launches/other-names.tsv"
         const val STORED_NAMES = "names.tsv"
         const val NAMES_DATE = "names.generatedAt"
+        val ALPS_BOUNDS = LaunchSiteBounds(north = 48.0, south = 46.0, west = 6.0, east = 8.0)
         const val LOCAL_ANSWER_BUDGET_MILLIS = 2_000L
         const val POLL_MILLIS = 10L
 

@@ -11,6 +11,7 @@ import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.local.SavedPlaceEntity
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapCameraStore
+import com.cloudbasepredictor.data.network.NetworkConnection
 import com.cloudbasepredictor.data.place.DefaultPlaceRepository
 import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.FavoritePlacesBackupStore
@@ -32,6 +33,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -86,6 +88,7 @@ class RenameFavoriteTest {
             sharedFavoritesInbox = SharedFavoritesInbox(),
             recentPlacesStore = RecentPlacesStore(InMemoryKeyValueStorage()) { NOW },
             deviceLocationState = DeviceLocationState(),
+            networkConnection = NetworkConnection { flowOf(true) },
             placeSearch = object : PlaceSearch {
                 override fun results(queries: Flow<String>, origin: () -> SearchOrigin?) =
                     emptyFlow<PlaceSearchState>()

@@ -6,9 +6,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
+import com.cloudbasepredictor.data.launch.LaunchSitesUnavailableException
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapCameraStore
+import com.cloudbasepredictor.data.network.NetworkConnection
+import com.cloudbasepredictor.data.network.NetworkReturns
 import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.place.RecentPlace
@@ -50,6 +53,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import kotlin.time.TimeSource
 
 data class MapCameraData(
     val latitude: Double,
@@ -85,6 +89,7 @@ class MapViewModel @Inject constructor(
     private val sharedFavoritesInbox: SharedFavoritesInbox,
     private val recentPlacesStore: RecentPlacesStore,
     private val deviceLocationState: DeviceLocationState,
+    networkConnection: NetworkConnection,
     /** The search by name of the map: favorites, launch sites and towns. */
     val placeSearch: PlaceSearch,
 ) : ViewModel() {
@@ -95,6 +100,7 @@ class MapViewModel @Inject constructor(
     private val mutableEvents = MutableSharedFlow<MapEvent>()
     private var launchSiteLoadJob: Job? = null
     private var lastLaunchSiteBoundsKey: String? = null
+    private val networkReturns = NetworkReturns(networkConnection, TimeSource.Monotonic)
 
     // The startup camera is read from SharedPreferences once and reused; the UI only consumes it
     // on first composition, so re-reading it on every uiState emission is wasteful.
@@ -447,7 +453,7 @@ class MapViewModel @Inject constructor(
         launchSiteLoadJob?.cancel()
         launchSiteLoadJob = viewModelScope.launch {
             try {
-                val launchSites = launchSiteRepository.getLaunchSites(bounds)
+                val launchSites = loadLaunchSitesWhenOnline(bounds)
                 if (lastLaunchSiteBoundsKey == bounds.key) {
                     visibleLaunchSites.value = launchSites
                 }
@@ -460,6 +466,28 @@ class MapViewModel @Inject constructor(
                 Timber.w(throwable, "Unable to load launch sites")
             }
         }
+    }
+
+    /** Without network and a local copy the map gets its launch sites once the network is back. */
+    private suspend fun loadLaunchSitesWhenOnline(bounds: LaunchSiteBounds): List<ParaglidingLaunchSite> {
+        var isFirstFailure = true
+        while (true) {
+            try {
+                return launchSiteRepository.getLaunchSitesOrFail(bounds)
+            } catch (exception: LaunchSitesUnavailableException) {
+                Timber.w(exception, "No launch sites for the map")
+            }
+            visibleLaunchSites.value = emptyList()
+            // Later failures wait for a loss that is seen, so a failing server is not asked again and again.
+            if (isFirstFailure) networkReturns.noteLoss()
+            isFirstFailure = false
+            networkReturns.watch(awaitIdle = ::awaitMapOnScreen).first()
+        }
+    }
+
+    /** [uiState] reads the launch sites only while the map shows. */
+    private suspend fun awaitMapOnScreen() {
+        visibleLaunchSites.subscriptionCount.first { it > 0 }
     }
 
     private fun clearLaunchSites(clearSelection: Boolean) {

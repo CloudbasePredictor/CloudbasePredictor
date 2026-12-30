@@ -50,7 +50,6 @@ export function installDeterministicApiMocks(client) {
     // While true the files of the terrain grid cannot be loaded.
     terrainDown: false,
     // The folder that the launch sites come from, and the files asked for, such as "manifest.json".
-    launchSitesDirectory: launchSitesFixtureDirectory,
     launchSiteRequests: [],
     // The points of each foehn pressure request: [[latitude, longitude], ...].
     foehnRequests: [],
@@ -207,7 +206,7 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
       await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
       return;
     }
-    body = isPreflight ? "{}" : readFileSync(join(state.launchSitesDirectory, path), "utf8");
+    body = isPreflight ? "{}" : readFileSync(join(launchSitesFixtureDirectory, path), "utf8");
   } else if (url.hostname === MAP_STYLE_HOST) {
     const isTile = url.pathname.startsWith("/styles/tile/");
     if (state.mapProvider === "style-down" || (isTile && state.mapProvider === "tiles-down")) {
