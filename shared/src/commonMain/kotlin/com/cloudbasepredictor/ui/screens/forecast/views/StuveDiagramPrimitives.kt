@@ -23,6 +23,7 @@ import com.cloudbasepredictor.ui.screens.forecast.StuveForecastChartUiModel
 import com.cloudbasepredictor.ui.screens.forecast.StuveProfilePoint
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -202,7 +203,8 @@ internal fun DrawScope.drawWindBarb(geometry: WindBarbGeometry, color: Color) {
 
 /**
  * Speeds beside their wind barbs, centered on the barb's height. Where the levels are too close for
- * the text, the upper one of two colliding numbers is left out; its barb still shows the speed.
+ * the text, the upper one of two colliding numbers is left out; its barb still shows the speed. A number
+ * takes its whole line, or [lineHeight] where the caller has spaced the barbs already.
  */
 internal fun DrawScope.drawWindSpeedLabels(
     textMeasurer: TextMeasurer,
@@ -210,6 +212,7 @@ internal fun DrawScope.drawWindSpeedLabels(
     left: Float,
     maxWidth: Float,
     style: TextStyle,
+    lineHeight: Float? = null,
 ) {
     val layouts = labels.map { it.first }.zip(
         measureWithinWidth(textMeasurer, labels.map { it.second }, style, maxWidth),
@@ -217,9 +220,10 @@ internal fun DrawScope.drawWindSpeedLabels(
     var previousTop = Float.POSITIVE_INFINITY
     layouts.sortedByDescending { (y, _) -> y }.forEach { (y, layout) ->
         val top = y - layout.size.height / 2f
-        if (top + layout.size.height > previousTop) return@forEach
+        val height = lineHeight ?: layout.size.height.toFloat()
+        if (y + height / 2f > previousTop) return@forEach
         drawCanvasLayout(layout, left, top + layout.firstBaseline)
-        previousTop = top
+        previousTop = y - height / 2f
     }
 }
 
@@ -236,6 +240,16 @@ internal fun measureWithinWidth(
     // Text widths are rounded up to whole pixels, so aim one pixel lower.
     val fitting = style.copy(fontSize = style.fontSize * ((maxWidth - 1f) / widest))
     return texts.map { textMeasurer.measureCanvasText(it, fitting) }
+}
+
+/** The height of [geometry] at [centerY] together with its number, whose digits are [digitsHeight] high. */
+internal fun barbWithNumberSpan(
+    geometry: WindBarbGeometry,
+    centerY: Float,
+    digitsHeight: Float,
+): ClosedFloatingPointRange<Float> {
+    val barb = geometry.verticalSpan
+    return min(barb.start, centerY - digitsHeight / 2f)..max(barb.endInclusive, centerY + digitsHeight / 2f)
 }
 
 internal data class WindBarbSpeedParts(

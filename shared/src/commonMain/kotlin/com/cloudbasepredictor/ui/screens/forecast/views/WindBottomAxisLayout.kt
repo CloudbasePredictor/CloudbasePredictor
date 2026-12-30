@@ -35,6 +35,16 @@ internal fun Density.windTimeAxisHeight(): Float = max(
     WIND_TIME_LABEL_FONT_SIZE.toPx() * CAP_HEIGHT_FRACTION + WIND_TIME_LABEL_BOTTOM.toPx() + WIND_BOTTOM_ROW_GAP.toPx(),
 )
 
+/**
+ * Under every which color of the legend its speed stands: under each where the widest label leaves a quarter of a
+ * digit to the next one, else under every second or fourth. A speed left out lies between its neighbors.
+ */
+internal fun windLegendLabelStep(itemWidth: Float, widestLabel: Float, digitWidth: Float): Int =
+    WIND_LEGEND_LABEL_STEPS.firstOrNull { it * itemWidth >= widestLabel + digitWidth * CHART_LABEL_GAP_DIGITS }
+        ?: WIND_LEGEND_LABEL_STEPS.last()
+
+private val WIND_LEGEND_LABEL_STEPS = listOf(1, 2, 4)
+
 internal val WIND_TIME_LABEL_FONT_SIZE = 11.sp
 
 /** From the bottom of the chart to the baseline of the hour labels. */

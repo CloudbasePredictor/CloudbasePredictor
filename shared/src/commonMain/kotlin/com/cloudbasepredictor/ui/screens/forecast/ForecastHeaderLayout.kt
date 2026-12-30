@@ -120,9 +120,21 @@ private fun ForecastHeaderWidths.twoRows(): ForecastHeaderArrangement {
 
 /**
  * The model block alone in a row that leaves it [room] dp, beside a strip of views or a short name: in full
- * where it fits, with "by" where that fits too.
+ * where it fits, with "by" where that fits too. The source line grows with the font only where it stays whole.
  */
 internal fun ForecastHeaderWidths.modelBlockArrangement(room: Float): ForecastHeaderArrangement {
+    if (maxOf(caption, age) > room) {
+        val label = smallestModelLabel()
+        return ForecastHeaderArrangement(
+            isOneRow = true,
+            isNameOnOwnLine = false,
+            isHelpInHeader = false,
+            modelLabel = label,
+            viewLabels = ForecastViewLabels.UNDER,
+            showsBy = maxOf(modelButton.getValue(label), fixedCaptionWithBy, age) <= room,
+            captionScales = false,
+        )
+    }
     val label = listOf(ForecastModelLabel.FULL, ForecastModelLabel.SHORT).firstOrNull { block(it) <= room }
         ?: smallestModelLabel()
     return ForecastHeaderArrangement(
