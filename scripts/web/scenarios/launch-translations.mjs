@@ -7,9 +7,12 @@ const STORAGE_KEY = "cbp.kmp.launch-text-translations";
 const TRANSLATED = "Cable of the cable car on the left.\nForbidden in winter.";
 const ORIGINAL = "Câble du téléphérique à gauche.\nInterdit en hiver.";
 
+/** A launch of the fixture whose only text is a French description. */
+const DESCRIBED_SITE = "Lenggries Sud";
+
 /**
  * The card of a launch site switches its French texts to their machine translations and back, closed and open. The
- * choice holds after a reload, and damaged storage gives the originals. An app in another language gets the English
+ * choice holds after a reload, another tab can change it, and damaged storage gives the originals. An app in another language gets the English
  * translation, which then says so, and a French one no button.
  */
 export async function exerciseLaunchTranslations(client, appUrl) {
@@ -52,13 +55,37 @@ export async function exerciseLaunchTranslations(client, appUrl) {
     reloaded.warning === TRANSLATED && reloaded.button === "Original",
     JSON.stringify(reloaded),
   );
+  const choice = await evaluate(client, `localStorage.getItem(${JSON.stringify(STORAGE_KEY)})`);
   const back = await press(client, "Translation");
   check("the originals come back", back.warning === ORIGINAL && back.marks.length === 0, JSON.stringify(back));
+
+  await evaluate(client, `(() => {
+    const key = ${JSON.stringify(STORAGE_KEY)};
+    localStorage.setItem(key, ${JSON.stringify(choice)});
+    window.dispatchEvent(new StorageEvent("storage", { key }));
+  })()`);
+  const fromOtherTab = await waitForButton(client, "Original");
+  check("the choice of another tab switches the card", fromOtherTab.warning === TRANSLATED, JSON.stringify(fromOtherTab));
 
   await evaluate(client, `localStorage.setItem(${JSON.stringify(STORAGE_KEY)}, "{damaged")`);
   await reloadCurrentPage(client);
   const damaged = await openCard(client, "damaged storage");
   check("damaged storage gives the originals", damaged.warning === ORIGINAL, JSON.stringify(damaged));
+
+  const phone = await openIn("ENGLISH", { width: 360, height: 740 });
+  const phoneTranslated = await press(client, "Original");
+  check(
+    "both buttons of a closed card stand whole between its texts and the credits on a phone",
+    [phone, phoneTranslated].every((card) => card.isOneLine && card.isInView && card.isAboveCredits && card.isBelowTexts),
+    JSON.stringify([phone, phoneTranslated]),
+  );
+  const described = await openCard(client, "description", DESCRIBED_SITE);
+  check(
+    "the closed card shows a translated description with its mark",
+    described.summary === "Grassy slope facing south." && described.warning === null &&
+      described.marks.join() === "French · machine translation",
+    JSON.stringify(described),
+  );
 
   const german = await openIn("GERMAN", { width: 320, height: 568 });
   check("the German card offers a translation", german.button === "Übersetzung", JSON.stringify(german));
@@ -83,17 +110,19 @@ export async function exerciseLaunchTranslations(client, appUrl) {
   );
 }
 
-async function openCard(client, label) {
+async function openCard(client, label, site = "Brauneck Nordhang") {
+  const marker = JSON.stringify(`.cloudbase-launch-marker[title="${site}"]`);
   await waitForExpression(
     client,
-    `document.querySelector(".cloudbase-launch-marker") !== null`,
+    `document.querySelector(${marker}) !== null`,
     config.browser.mapMountTimeoutMillis,
     `launch-site marker, ${label}`,
   );
-  await evaluate(client, `document.querySelector(".cloudbase-launch-marker").click()`);
+  await evaluate(client, `document.querySelector(${marker}).click()`);
   await waitForExpression(
     client,
-    `document.querySelector(".cloudbase-launch-more")?.getClientRects().length > 0`,
+    `document.querySelector(".cloudbase-launch-more")?.getClientRects().length > 0 &&
+      document.querySelector(".cloudbase-map-selection-label").textContent === ${JSON.stringify(site)}`,
     config.browser.interactionTimeoutMillis,
     `launch-site card, ${label}`,
   );
@@ -107,11 +136,15 @@ async function press(client, next) {
     button.focus();
     button.click();
   })()`);
+  return waitForButton(client, next);
+}
+
+async function waitForButton(client, label) {
   await waitForExpression(
     client,
-    `document.querySelector(".cloudbase-launch-translation")?.textContent === ${JSON.stringify(next)}`,
+    `document.querySelector(".cloudbase-launch-translation")?.textContent === ${JSON.stringify(label)}`,
     config.browser.interactionTimeoutMillis,
-    `button ${next}`,
+    `button ${label}`,
   );
   return readCard(client);
 }
@@ -123,15 +156,20 @@ async function readCard(client) {
     const warning = card.querySelector(".cloudbase-launch-warning .cloudbase-launch-clamp");
     const button = card.querySelector(".cloudbase-launch-translation");
     const more = card.querySelector(".cloudbase-launch-more").getBoundingClientRect();
+    const summary = card.querySelector(".cloudbase-launch-small.cloudbase-launch-clamp");
+    const credits = card.querySelector(".cloudbase-map-selection-source").getBoundingClientRect();
     const place = button?.getBoundingClientRect();
     return {
       warning: warning?.textContent ?? null,
       warningLanguage: warning?.lang ?? null,
+      summary: summary?.textContent ?? null,
       button: button?.textContent ?? null,
       hasFocus: button !== null && document.activeElement === button,
       isOneLine: place !== undefined && place.top === more.top && place.left >= more.right && place.right <= area.right,
       isInView: [more, place].every((rect) => rect !== undefined && [rect.top + 4, rect.bottom - 4].every((y) =>
         document.elementFromPoint(rect.left + 4, y)?.matches(".cloudbase-launch-more, .cloudbase-launch-translation"))),
+      isAboveCredits: [more, place].every((rect) => rect !== undefined && rect.bottom <= credits.top),
+      isBelowTexts: summary !== null && summary.getBoundingClientRect().bottom <= more.top,
       marks: [...card.querySelectorAll(".cloudbase-launch-origin")].map((mark) => mark.textContent),
       texts: [...card.querySelectorAll("p")].map((text) => text.textContent),
     };

@@ -121,6 +121,16 @@ class LaunchSiteCardTest {
     }
 
     @Test
+    fun theClosedCard_showsATranslatedDescriptionWithItsMark() {
+        translations.choose(LaunchSitePreviewData.frenchToEnglish, isTranslated = true)
+        val description = LaunchSitePreviewData.translatable.texts.last { it.topic == LaunchSiteTopic.DESCRIPTION }
+        show(LaunchSitePreviewData.translatable.copy(texts = listOf(description)))
+
+        composeRule.onNodeWithText("Large grassy launch near the station.").assertIsDisplayed()
+        composeRule.onNodeWithText("French · machine translation").assertIsDisplayed()
+    }
+
+    @Test
     fun aStoredChoice_opensTheCardTranslated() {
         translations.choose(LaunchSitePreviewData.frenchToEnglish, isTranslated = true)
         show(LaunchSitePreviewData.translatable)
