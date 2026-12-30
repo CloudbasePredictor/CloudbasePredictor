@@ -19,6 +19,9 @@ import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.UiDevice
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.testutil.shell
@@ -33,6 +36,7 @@ import org.junit.FixMethodOrder
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runners.MethodSorters
+import java.util.regex.Pattern
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -56,6 +60,9 @@ class MapLocationPermissionTest {
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
+
+    /** The prompt is a window of the system, which Compose does not see. */
+    private val device = UiDevice.getInstance(instrumentation)
     private val settingsMonitor = Instrumentation.ActivityMonitor(
         IntentFilter(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply { addDataScheme("package") },
         Instrumentation.ActivityResult(Activity.RESULT_OK, null),
@@ -93,9 +100,8 @@ class MapLocationPermissionTest {
 
         composeRule.onNodeWithTag(MapTestTags.NEAR_ME_BUTTON).performClick()
         // The prompt covers the map, whose card says meanwhile that the location is asked for.
-        waitUntil { isPermissionPromptShown() }
-        // Back on the prompt refuses.
-        shell("input keyevent KEYCODE_BACK")
+        waitUntil { device.hasObject(DENY_BUTTON) }
+        device.findObject(DENY_BUTTON).click()
 
         waitForText(context.getString(R.string.action_open_settings))
         composeRule.onNodeWithText(context.getString(R.string.map_location_permission_denied)).assertIsDisplayed()
@@ -190,14 +196,6 @@ class MapLocationPermissionTest {
         context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED
     }
 
-    /**
-     * The prompt is an activity of the system over this one, which then no longer is in front. A key reaches it only
-     * once its window has the focus.
-     */
-    private fun isPermissionPromptShown(): Boolean =
-        composeRule.activity.lifecycle.currentState == Lifecycle.State.STARTED &&
-            shell("dumpsys window").lineSequence().any { "mCurrentFocus" in it && "GrantPermissionsActivity" in it }
-
     private fun waitForText(text: String) = waitUntil {
         composeRule.onAllNodes(hasText(text)).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
     }
@@ -209,6 +207,8 @@ class MapLocationPermissionTest {
             Manifest.permission.ACCESS_FINE_LOCATION,
             Manifest.permission.ACCESS_COARSE_LOCATION,
         )
+        val DENY_BUTTON: BySelector =
+            By.res(Pattern.compile("com\\.android\\.permissioncontroller:id/permission_deny.*button"))
         val PROVIDERS = listOf("gps", "network", "fused")
         val SHORT_TIMEOUT: Duration = 2.seconds
         const val LATITUDE = 47.5
