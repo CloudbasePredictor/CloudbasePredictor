@@ -23,6 +23,7 @@ import { exerciseKeyboardFocus } from "./keyboard-focus.mjs";
 import { exerciseKeyboardRefresh } from "./keyboard-refresh.mjs";
 import { exerciseLanguage } from "./language.mjs";
 import { exerciseLaunchSites } from "./launch-sites.mjs";
+import { exerciseLaunchTranslations } from "./launch-translations.mjs";
 import { exerciseLicenseDialog } from "./licenses.mjs";
 import { exerciseLowMapPanes } from "./low-map-panes.mjs";
 import { exerciseMapChipsFit } from "./map-chips.mjs";
@@ -107,6 +108,7 @@ export const SCENARIOS = Object.freeze([
     bundledLaunchSites: true,
     run: ({ client, appUrl, apiMocks }) => exerciseLaunchSites(client, appUrl, apiMocks),
   },
+  { name: "launch-translations", seconds: 10, run: ({ client, appUrl }) => exerciseLaunchTranslations(client, appUrl) },
   {
     name: "places-sheets",
     seconds: 16,

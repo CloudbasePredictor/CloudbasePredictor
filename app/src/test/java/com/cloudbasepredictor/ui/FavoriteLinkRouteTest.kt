@@ -20,6 +20,7 @@ import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.forecast.InMemoryForecastModeRepository
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
+import com.cloudbasepredictor.data.launch.LaunchTextTranslationStore
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapCameraStore
 import com.cloudbasepredictor.data.place.DeviceLocationState
@@ -156,6 +157,7 @@ class FavoriteLinkRouteTest {
         },
         sharedFavoritesInbox = SharedFavoritesInbox(),
         recentPlacesStore = RecentPlacesStore(InMemoryKeyValueStorage()) { NOW },
+        launchTextTranslations = LaunchTextTranslationStore(InMemoryKeyValueStorage()),
         deviceLocationState = DeviceLocationState(),
         placeSearch = object : PlaceSearch {
             override fun results(queries: Flow<String>, origin: () -> SearchOrigin?) = emptyFlow<PlaceSearchState>()

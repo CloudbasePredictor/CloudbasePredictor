@@ -9,6 +9,7 @@ import com.cloudbasepredictor.data.forecast.ForecastCacheStore
 import com.cloudbasepredictor.data.forecast.ForecastChartViewportStore
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.StuveHourStore
+import com.cloudbasepredictor.data.launch.LaunchTextTranslationStore
 import com.cloudbasepredictor.data.launch.PUBLISHED_LAUNCH_SITES_URL
 import com.cloudbasepredictor.data.launch.StaticLaunchSiteRepository
 import com.cloudbasepredictor.data.place.RecentPlacesStore
@@ -76,11 +77,15 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
         storage = BrowserLocalStorageKeyValueStorage(RECENT_PLACES_STORAGE_KEY, legacySettingsKey = null),
         nowMillis = ::browserCurrentTimeMillis,
     )
+    val launchTextTranslations = LaunchTextTranslationStore(
+        BrowserLocalStorageKeyValueStorage(LAUNCH_TRANSLATIONS_STORAGE_KEY, legacySettingsKey = null),
+    )
     // What another tab has changed; without a key it has cleared everything.
     val onStorageEvent: (Event) -> Unit = { event ->
         val key = (event as StorageEvent).key
         favoritePlaceStore.onStorageChanged(key)
         if (key == null || key == RECENT_PLACES_STORAGE_KEY) recentPlaces.onStorageChanged()
+        if (key == null || key == LAUNCH_TRANSLATIONS_STORAGE_KEY) launchTextTranslations.onStorageChanged()
     }
     window.addEventListener("storage", onStorageEvent)
     val isPageVisible = MutableStateFlow(isDocumentVisible())
@@ -132,6 +137,7 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
         stuveHours = StuveHourStore(
             BrowserLocalStorageKeyValueStorage(STUVE_HOURS_STORAGE_KEY, legacySettingsKey = null),
         ),
+        launchTextTranslations = launchTextTranslations,
         panePreferences = PanePreferences(keyValueStorage),
         recentPlaces = recentPlaces,
         localTimeFormat = ::BrowserLocalTimeFormat,
@@ -193,6 +199,7 @@ private const val OPEN_METEO_CALLS_STORAGE_KEY = "cbp.kmp.open-meteo-calls"
 private const val TERRAIN_HEIGHTS_STORAGE_KEY = "cbp.kmp.terrain-heights"
 private const val RECENT_PLACES_STORAGE_KEY = "cbp.kmp.recent-places"
 private const val STUVE_HOURS_STORAGE_KEY = "cbp.kmp.stuve-hours"
+private const val LAUNCH_TRANSLATIONS_STORAGE_KEY = "cbp.kmp.launch-text-translations"
 
 private fun browserCurrentTimeMillis(): Long = browserCurrentTimeMillisAsDouble().toLong()
 

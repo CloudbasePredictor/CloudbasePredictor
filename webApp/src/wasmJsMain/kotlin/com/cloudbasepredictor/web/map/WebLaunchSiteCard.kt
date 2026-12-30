@@ -7,6 +7,7 @@ import com.cloudbasepredictor.ui.places.LaunchSiteCardSection
 import com.cloudbasepredictor.ui.places.LaunchSiteCardText
 import com.cloudbasepredictor.ui.places.LaunchSiteCardTexts
 import com.cloudbasepredictor.ui.places.LaunchSiteCreditLine
+import com.cloudbasepredictor.ui.places.LaunchSiteTranslationButton
 import com.cloudbasepredictor.ui.places.WindRose
 import com.cloudbasepredictor.ui.places.WindRoseSector
 import kotlinx.browser.document
@@ -18,16 +19,11 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * Fills the body of the card of a launch site. All texts of the data go in as text nodes, never as HTML. [onToggle]
- * opens and closes the card. The texts scroll between the name and the credits, which stay in view where the map is
- * high enough (styles.css).
+ * Fills the body of the card of a launch site. All texts of the data go in as text nodes, never as HTML. The texts
+ * scroll between the name and the credits, which stay in view where the map is high enough (styles.css). [buttons]
+ * stand over all texts of the open card; under the closed one they stay in view with the credits.
  */
-internal fun HTMLElement.showLaunchSiteDetails(
-    content: LaunchSiteCardContent,
-    texts: LaunchSiteCardTexts,
-    isOpen: Boolean,
-    onToggle: () -> Unit,
-) {
+internal fun HTMLElement.showLaunchSiteDetails(content: LaunchSiteCardContent, isOpen: Boolean, buttons: HTMLElement) {
     textContent = ""
     listOfNotNull(content.originalName).plus(if (isOpen) content.otherNames else emptyList())
         .forEach { appendText("div", "cloudbase-launch-small", it) }
@@ -39,20 +35,33 @@ internal fun HTMLElement.showLaunchSiteDetails(
                     setAttribute("role", "img")
                     setAttribute("aria-label", content.sections.first { it.isWarning }.title)
                 }
-                appendSourceText("div", "cloudbase-launch-clamp", warning)
+                appendElement("div", "") { appendClosedText("cloudbase-launch-clamp", warning) }
             }
         }
-        content.summary?.let { appendSourceText("div", "cloudbase-launch-small cloudbase-launch-clamp", it) }
-    }
-    if (content.canOpen) {
-        val button = domButton(if (isOpen) texts.less else texts.more, "cloudbase-launch-more") { onToggle() }
-        button.setAttribute("aria-expanded", isOpen.toString())
-        appendChild(button)
+        content.summary?.let { appendClosedText("cloudbase-launch-small cloudbase-launch-clamp", it) }
     }
     if (isOpen) {
+        appendChild(buttons)
         appendElement("div", "cloudbase-launch-sections") {
             content.sections.forEach { appendChild(sectionElement(it)) }
         }
+    }
+}
+
+/** [onToggle] opens and closes the card, [onTranslate] switches between the originals and their translations. */
+internal fun launchSiteButtons(
+    content: LaunchSiteCardContent,
+    texts: LaunchSiteCardTexts,
+    isOpen: Boolean,
+    onToggle: () -> Unit,
+    onTranslate: (LaunchSiteTranslationButton) -> Unit,
+): HTMLElement = element("div", "") {
+    if (!content.canOpen) return@element
+    val more = domButton(if (isOpen) texts.less else texts.more, "cloudbase-launch-more") { onToggle() }
+    more.setAttribute("aria-expanded", isOpen.toString())
+    appendChild(more)
+    content.translation?.let { translation ->
+        appendChild(domButton(translation.label, TRANSLATION_BUTTON_CLASS) { onTranslate(translation) })
     }
 }
 
@@ -142,6 +151,13 @@ private fun HTMLElement.appendSourceText(tag: String, cssClass: String, text: La
     text.language?.let { element.setAttribute("lang", it) }
 }
 
+/** The start of a text on the closed card, under the mark of a translation, so that a low card never cuts the mark. */
+private fun HTMLElement.appendClosedText(cssClass: String, text: LaunchSiteCardText) {
+    text.translationMark?.let { appendText("div", "cloudbase-launch-origin", it) }
+    appendSourceText("div", cssClass, text)
+}
+
+internal const val TRANSLATION_BUTTON_CLASS = "cloudbase-launch-translation"
 private const val WARNING_SIGN = "⚠"
 private const val ROSE_RADIUS = 22
 private const val ROSE_SIZE = ROSE_RADIUS * 2

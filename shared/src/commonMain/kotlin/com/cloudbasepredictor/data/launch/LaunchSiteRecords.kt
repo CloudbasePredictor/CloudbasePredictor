@@ -49,7 +49,13 @@ class LaunchSiteRecordWind(
 )
 
 @Serializable
-class LaunchSiteRecordText(val source: String = "", val lang: String = "", val text: String = "")
+class LaunchSiteRecordText(
+    val source: String = "",
+    val lang: String = "",
+    val text: String = "",
+    /** By language. */
+    val machineTranslations: Map<String, String> = emptyMap(),
+)
 
 @Serializable
 class LaunchSiteRecordLink(val source: String = "", val url: String = "")
@@ -102,12 +108,24 @@ private fun LaunchSiteRecord.domainTexts(sources: List<LaunchSiteSnapshotSourceI
                 LaunchSiteText(
                     topic = topic,
                     sourceName = sources.nameOf(text.source),
-                    language = text.lang.trim().lowercase().takeIf { it.isNotEmpty() && it != UNDETERMINED_LANGUAGE },
+                    language = text.lang.cleanLanguage(),
                     text = cleaned,
+                    machineTranslations = text.cleanTranslations(),
                 )
             }
         }
     }
+
+private fun LaunchSiteRecordText.cleanTranslations(): Map<String, String> =
+    machineTranslations.mapNotNull { (tag, translation) ->
+        val language = tag.cleanLanguage()
+        val cleaned = translation.cleanText()
+        if (language == null || cleaned.isEmpty()) null else language to cleaned
+    }.toMap()
+
+/** The language code; null when the language is not known. */
+private fun String.cleanLanguage(): String? =
+    trim().lowercase().takeIf { it.isNotEmpty() && it != UNDETERMINED_LANGUAGE }
 
 private fun LaunchSiteRecord.credits(
     records: List<String>,

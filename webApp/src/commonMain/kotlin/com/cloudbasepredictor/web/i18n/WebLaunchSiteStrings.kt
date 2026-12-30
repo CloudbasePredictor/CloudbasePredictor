@@ -9,6 +9,7 @@ import com.cloudbasepredictor.ui.places.LaunchSiteCardTexts
 internal val englishLaunchSiteCardTexts = LaunchSiteCardTexts(
     languageTag = "en",
     french = "French",
+    english = "English",
     originalName = "Original name: %s",
     wind = "Wind: %s",
     possibleDirections = "possible %s",
@@ -37,11 +38,15 @@ internal val englishLaunchSiteCardTexts = LaunchSiteCardTexts(
     ),
     more = "More",
     less = "Less",
+    showTranslation = "Translation",
+    showOriginal = "Original",
+    machineTranslation = "machine translation",
 )
 
 internal val germanLaunchSiteCardTexts = LaunchSiteCardTexts(
     languageTag = "de",
     french = "Französisch",
+    english = "Englisch",
     originalName = "Originalname: %s",
     wind = "Wind: %s",
     possibleDirections = "möglich %s",
@@ -70,11 +75,15 @@ internal val germanLaunchSiteCardTexts = LaunchSiteCardTexts(
     ),
     more = "Mehr",
     less = "Weniger",
+    showTranslation = "Übersetzung",
+    showOriginal = "Original",
+    machineTranslation = "maschinelle Übersetzung",
 )
 
 internal val spanishLaunchSiteCardTexts = LaunchSiteCardTexts(
     languageTag = "es",
     french = "francés",
+    english = "inglés",
     originalName = "Nombre original: %s",
     wind = "Viento: %s",
     possibleDirections = "posible %s",
@@ -103,11 +112,15 @@ internal val spanishLaunchSiteCardTexts = LaunchSiteCardTexts(
     ),
     more = "Más",
     less = "Menos",
+    showTranslation = "Traducción",
+    showOriginal = "Original",
+    machineTranslation = "traducción automática",
 )
 
 internal val frenchLaunchSiteCardTexts = LaunchSiteCardTexts(
     languageTag = "fr",
     french = "français",
+    english = "anglais",
     originalName = "Nom d'origine : %s",
     wind = "Vent : %s",
     possibleDirections = "possible %s",
@@ -136,11 +149,15 @@ internal val frenchLaunchSiteCardTexts = LaunchSiteCardTexts(
     ),
     more = "Plus",
     less = "Moins",
+    showTranslation = "Traduction",
+    showOriginal = "Original",
+    machineTranslation = "traduction automatique",
 )
 
 internal val portugueseLaunchSiteCardTexts = LaunchSiteCardTexts(
     languageTag = "pt",
     french = "francês",
+    english = "inglês",
     originalName = "Nome original: %s",
     wind = "Vento: %s",
     possibleDirections = "possível %s",
@@ -169,11 +186,15 @@ internal val portugueseLaunchSiteCardTexts = LaunchSiteCardTexts(
     ),
     more = "Mais",
     less = "Menos",
+    showTranslation = "Tradução",
+    showOriginal = "Original",
+    machineTranslation = "tradução automática",
 )
 
 internal val russianLaunchSiteCardTexts = LaunchSiteCardTexts(
     languageTag = "ru",
     french = "французский",
+    english = "английский",
     originalName = "Исходное название: %s",
     wind = "Ветер: %s",
     possibleDirections = "возможно %s",
@@ -202,11 +223,15 @@ internal val russianLaunchSiteCardTexts = LaunchSiteCardTexts(
     ),
     more = "Подробнее",
     less = "Свернуть",
+    showTranslation = "Перевод",
+    showOriginal = "Оригинал",
+    machineTranslation = "машинный перевод",
 )
 
 internal val georgianLaunchSiteCardTexts = LaunchSiteCardTexts(
     languageTag = "ka",
     french = "ფრანგული",
+    english = "ინგლისური",
     originalName = "ორიგინალი სახელი: %s",
     wind = "ქარი: %s",
     possibleDirections = "შესაძლო %s",
@@ -235,11 +260,15 @@ internal val georgianLaunchSiteCardTexts = LaunchSiteCardTexts(
     ),
     more = "მეტი",
     less = "ნაკლები",
+    showTranslation = "თარგმანი",
+    showOriginal = "ორიგინალი",
+    machineTranslation = "მანქანური თარგმანი",
 )
 
 internal val thaiLaunchSiteCardTexts = LaunchSiteCardTexts(
     languageTag = "th",
     french = "ภาษาฝรั่งเศส",
+    english = "ภาษาอังกฤษ",
     originalName = "ชื่อเดิม: %s",
     wind = "ลม: %s",
     possibleDirections = "เป็นไปได้ %s",
@@ -268,11 +297,15 @@ internal val thaiLaunchSiteCardTexts = LaunchSiteCardTexts(
     ),
     more = "เพิ่มเติม",
     less = "ย่อ",
+    showTranslation = "คำแปล",
+    showOriginal = "ต้นฉบับ",
+    machineTranslation = "แปลด้วยเครื่อง",
 )
 
 internal val chineseLaunchSiteCardTexts = LaunchSiteCardTexts(
     languageTag = "zh-CN",
     french = "法语",
+    english = "英语",
     originalName = "原始名称：%s",
     wind = "风：%s",
     possibleDirections = "可行 %s",
@@ -301,6 +334,9 @@ internal val chineseLaunchSiteCardTexts = LaunchSiteCardTexts(
     ),
     more = "更多",
     less = "收起",
+    showTranslation = "译文",
+    showOriginal = "原文",
+    machineTranslation = "机器翻译",
 )
 
 private fun activitiesOf(

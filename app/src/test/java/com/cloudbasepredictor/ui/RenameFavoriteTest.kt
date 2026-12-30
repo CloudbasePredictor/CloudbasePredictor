@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
+import com.cloudbasepredictor.data.launch.LaunchTextTranslationStore
 import com.cloudbasepredictor.data.local.AppDatabase
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.local.SavedPlaceEntity
@@ -85,6 +86,7 @@ class RenameFavoriteTest {
             },
             sharedFavoritesInbox = SharedFavoritesInbox(),
             recentPlacesStore = RecentPlacesStore(InMemoryKeyValueStorage()) { NOW },
+            launchTextTranslations = LaunchTextTranslationStore(InMemoryKeyValueStorage()),
             deviceLocationState = DeviceLocationState(),
             placeSearch = object : PlaceSearch {
                 override fun results(queries: Flow<String>, origin: () -> SearchOrigin?) =

@@ -2,6 +2,7 @@ package com.cloudbasepredictor.web.preview
 
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
+import com.cloudbasepredictor.data.launch.LaunchTextTranslationStore
 import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
@@ -42,6 +43,7 @@ object WebPreviewData {
         recent = RecentPlacesStore(InMemoryKeyValueStorage()) { PlacesSheetPreviewData.NOW_MILLIS },
         timeFormat = PlacesSheetPreviewData.timeFormat,
         nowMillis = { PlacesSheetPreviewData.NOW_MILLIS },
+        launchTextTranslations = LaunchTextTranslationStore(InMemoryKeyValueStorage()),
     )
     internal val forecastScreenActions = ForecastScreenActions(
         onDateSelected = {},

@@ -6,6 +6,7 @@ import com.cloudbasepredictor.ui.places.PlaceSheetRow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -99,6 +100,7 @@ internal actual fun WebMapDestination(
     var launchSiteLocation by remember { mutableStateOf<PlaceLocation?>(null) }
     var viewportBounds by remember { mutableStateOf<LaunchSiteBounds?>(null) }
     val showLaunchSites = preferences.showLaunchSites
+    val translatedLaunchTexts by places.launchTextTranslations.translated.collectAsState()
     val launchSites = rememberLaunchSites(launchSiteRepository, viewportBounds, showLaunchSites)
     val waitingCenter = forecastLoader.waitingCenter
     val initialCamera =
@@ -138,6 +140,7 @@ internal actual fun WebMapDestination(
         layer = preferences.mapLayer,
         markers = buildMarkers(favoritePlaces, launchSites, shownLocation, sheets.numbers),
         selectedLaunchSite = shownLaunchSite,
+        translatedLaunchTexts = translatedLaunchTexts,
         newLaunchSources = LaunchSiteSources.newNames(launchSites),
         altitudeUnit = preferences.unitPreset.resolveDisplayUnits().altitude,
         showLaunchSites = showLaunchSites,
@@ -206,6 +209,7 @@ internal actual fun WebMapDestination(
                 places.onDeviceLocationChanged(location)
                 nearMe.locationChanged(location)
             },
+            onLaunchTextsTranslated = places.launchTextTranslations::choose,
             search = webMapSearchCallbacks(sheets, onPicked = showPlace),
         ),
         nearMeCallbacks = nearMeCallbacks(
@@ -415,6 +419,9 @@ private fun WebMapSurface(
                 onRecentClick = { currentSheetCallbacks.value.onRecentClick() },
                 onLaunchSitesClick = { center -> currentSheetCallbacks.value.onLaunchSitesClick(center) },
                 onDeviceLocationChanged = { currentSheetCallbacks.value.onDeviceLocationChanged(it) },
+                onLaunchTextsTranslated = { languages, isTranslated ->
+                    currentSheetCallbacks.value.onLaunchTextsTranslated(languages, isTranslated)
+                },
                 search = WebMapSearchCallbacks(
                     onTextChanged = { currentSheetCallbacks.value.search.onTextChanged(it) },
                     onOpen = { currentSheetCallbacks.value.search.onOpen() },
@@ -506,7 +513,7 @@ private class MapLibreBinding(
     private var manualCoordinatesInput: HTMLInputElement? = null
     private var manualUnderstood: WebUnderstoodCoordinates? = null
     private var manualError: HTMLDivElement? = null
-    private val selectionCard = WebMapSelectionCard(strings)
+    private val selectionCard = WebMapSelectionCard(strings, sheetCallbacks.onLaunchTextsTranslated)
     private var attributionButton: HTMLButtonElement? = null
     private var attributionDetail: HTMLDivElement? = null
     private var launchAttribution: HTMLDivElement? = null

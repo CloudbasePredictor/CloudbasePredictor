@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.di
 
 import com.cloudbasepredictor.data.forecast.StuveHourStore
+import com.cloudbasepredictor.data.launch.LaunchTextTranslationStore
 import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.data.storage.KeyValueStorage
 import com.cloudbasepredictor.ui.screens.forecast.TerrainMessages
@@ -20,6 +21,11 @@ object PlacesModule {
     @Provides
     @SingleIn(AppScope::class)
     fun provideStuveHourStore(storage: KeyValueStorage): StuveHourStore = StuveHourStore(storage)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideLaunchTextTranslationStore(storage: KeyValueStorage): LaunchTextTranslationStore =
+        LaunchTextTranslationStore(storage)
 
     @Provides
     @SingleIn(AppScope::class)

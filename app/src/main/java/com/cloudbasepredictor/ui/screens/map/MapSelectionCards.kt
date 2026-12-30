@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.units.AltitudeUnit
+import com.cloudbasepredictor.model.LaunchTextLanguages
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.components.MapTestTags
@@ -52,6 +53,8 @@ internal fun MapSelectionCards(
     onDismissSelection: () -> Unit,
     modifier: Modifier = Modifier,
     altitudeUnit: AltitudeUnit = AltitudeUnit.METERS,
+    translatedTexts: Set<LaunchTextLanguages> = emptySet(),
+    onTextsTranslated: (Set<LaunchTextLanguages>, Boolean) -> Unit = { _, _ -> },
     /** Stands above the card, or in its place without a selection. */
     message: @Composable ColumnScope.() -> Unit = {},
 ) {
@@ -72,6 +75,8 @@ internal fun MapSelectionCards(
                     onOpenForecast = onOpenForecast,
                     onDismiss = onDismissSelection,
                     modifier = Modifier.fillMaxWidth().testTag(MapTestTags.SELECTION_CARD),
+                    translatedTexts = translatedTexts,
+                    onTextsTranslated = onTextsTranslated,
                 )
             }
             selectedLaunchSite != null -> {
@@ -81,6 +86,8 @@ internal fun MapSelectionCards(
                     onOpenForecast = onOpenForecast,
                     onDismiss = onDismissSelection,
                     modifier = Modifier.fillMaxWidth().testTag(MapTestTags.SELECTION_CARD),
+                    translatedTexts = translatedTexts,
+                    onTextsTranslated = onTextsTranslated,
                 )
             }
             selectedPlace != null -> {

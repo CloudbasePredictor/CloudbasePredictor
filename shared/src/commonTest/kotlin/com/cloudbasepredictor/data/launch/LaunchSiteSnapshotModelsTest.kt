@@ -95,6 +95,25 @@ class LaunchSiteSnapshotModelsTest {
     }
 
     @Test
+    fun machineTranslationsAreCleanedLikeTheirOriginals() {
+        val launch = """{"id":"ffvl:1","name":"A","lat":1,"lon":2,"texts":{"rules":[
+            {"source":"ffvl","lang":"FR","text":"Texte","machineTranslations":
+              {" EN ":" Te\u0007xt\r\n\n\n\u202Eend ","de":" \u0007","und":"?","":"?","zh-Hant":"文"}},
+            {"source":"ffvl","lang":"fr","text":" ","machineTranslations":{"en":"No original"}}]}}"""
+
+        val texts = tile(launch).single().toDomainModel(manifest.sources)?.texts
+
+        assertEquals(
+            listOf(
+                LaunchSiteText(
+                    LaunchSiteTopic.RULES, "FFVL", "fr", "Texte", mapOf("en" to "Text\n\nend", "zh-hant" to "文"),
+                ),
+            ),
+            texts,
+        )
+    }
+
+    @Test
     fun aLinkThatIsNoWebPageLeadsToTheSource() {
         val launch = """{"id":"ffvl:1","name":"A","lat":1,"lon":2,"members":["ffvl:1"],"links":[
             {"source":"ffvl","url":"javascript:alert(1)"},{"source":"ffvl","url":"https://a b/"}]}"""

@@ -242,7 +242,11 @@
     <string name="map_launch_site_topic_comments">评论</string>
     <string name="map_launch_site_more">更多</string>
     <string name="map_launch_site_less">收起</string>
+    <string name="map_launch_site_show_translation">译文</string>
+    <string name="map_launch_site_show_original">原文</string>
+    <string name="map_launch_site_machine_translation">机器翻译</string>
     <string name="map_launch_site_text_french">法语</string>
+    <string name="map_launch_site_text_english">英语</string>
 
     <!-- Chart captions -->
     <string name="chart_cloud_high">高</string>

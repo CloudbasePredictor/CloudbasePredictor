@@ -242,7 +242,11 @@
     <string name="map_launch_site_topic_comments">ความคิดเห็น</string>
     <string name="map_launch_site_more">เพิ่มเติม</string>
     <string name="map_launch_site_less">ย่อ</string>
+    <string name="map_launch_site_show_translation">คำแปล</string>
+    <string name="map_launch_site_show_original">ต้นฉบับ</string>
+    <string name="map_launch_site_machine_translation">แปลด้วยเครื่อง</string>
     <string name="map_launch_site_text_french">ภาษาฝรั่งเศส</string>
+    <string name="map_launch_site_text_english">ภาษาอังกฤษ</string>
 
     <!-- Chart captions -->
     <string name="chart_cloud_high">สูง</string>

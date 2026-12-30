@@ -9,6 +9,7 @@ import com.cloudbasepredictor.data.forecast.ForecastChartViewportStore
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.StuveHourStore
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
+import com.cloudbasepredictor.data.launch.LaunchTextTranslationStore
 import com.cloudbasepredictor.data.map.MapCameraStore
 import com.cloudbasepredictor.data.place.RecentPlacesStore
 import com.cloudbasepredictor.data.preferences.UserPreferences
@@ -42,6 +43,8 @@ class WebAppEnvironment(
     val chartViewportStore: ForecastChartViewportStore,
     /** The hours chosen on the Stüve charts. */
     val stuveHours: StuveHourStore,
+    /** Which texts of launch sites are shown translated. */
+    val launchTextTranslations: LaunchTextTranslationStore,
     /** Which places had the message about missing terrain, until the page is loaded again. */
     val terrainMessages: TerrainMessages = TerrainMessages(),
     val panePreferences: PanePreferences,

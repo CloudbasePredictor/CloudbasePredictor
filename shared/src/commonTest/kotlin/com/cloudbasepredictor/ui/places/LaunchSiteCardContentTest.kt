@@ -78,7 +78,8 @@ class LaunchSiteCardContentTest {
             },
         )
         fun texts(languageTag: String) = launchSiteCardContent(
-            site, null, AltitudeUnit.METERS, PlacesSheetPreviewData.rowTexts, textsIn(languageTag),
+            site, null, AltitudeUnit.METERS, PlacesSheetPreviewData.rowTexts,
+            LaunchSitePreviewData.cardTexts(languageTag),
         ).sections.single().texts
         fun order(languageTag: String) = texts(languageTag).map { it.text }
 
@@ -162,12 +163,5 @@ class LaunchSiteCardContentTest {
 
         assertEquals(listOf("DHV"), LaunchSiteSources.newNames(sites))
         assertEquals(emptyList(), LaunchSiteSources.newNames(listOf(twoSources)))
-    }
-
-    private fun textsIn(languageTag: String) = with(LaunchSitePreviewData.cardTexts) {
-        LaunchSiteCardTexts(
-            languageTag, french, originalName, wind, possibleDirections, rose, roseGood, rosePossible, roseBad,
-            roseUnknown, activities, topics, more, less,
-        )
     }
 }
