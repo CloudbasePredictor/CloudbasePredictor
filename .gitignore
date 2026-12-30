@@ -6,8 +6,7 @@ private/
 /.idea/*
 /.vscode/
 .DS_Store
-/.claude/*
-!/.claude/skills
+/.claude/
 **/build/
 /node_modules/
 /captures
