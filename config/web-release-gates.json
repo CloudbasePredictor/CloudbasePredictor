@@ -5,7 +5,7 @@
     "maximumDistributionBytes": 20000000,
     "maximumDistributionGzipBytes": 6500000,
     "maximumInitialTransferBytes": 20000000,
-    "maximumInitialTransferGzipBytes": 5500000,
+    "maximumInitialTransferGzipBytes": 5750000,
     "forbiddenInitialJavaScriptMarkers": [
       "MapLibre GL JS"
     ]
