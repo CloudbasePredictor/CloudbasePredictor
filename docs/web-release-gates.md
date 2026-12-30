@@ -497,10 +497,6 @@ deploy, a broken cron, a Pages outage — so it also catches failure modes nobod
 predicted. It allows a grace window (default 90 minutes) so an in-flight deploy is
 not reported as a stale site.
 
-The same check watches the launch sites of the live site, see the next section. The site
-and the dataset are evaluated independently, including when build metadata cannot be
-fetched, and either failure makes the job fail.
-
 ## Where the launch sites come from
 
 Both apps read format 2 of [launch-sites](https://github.com/CloudbasePredictor/launch-sites),
@@ -534,19 +530,9 @@ that is not possible either. A deploy with a commit of your choice, which must b
 gh workflow run web-deploy.yml --ref master -f launch-sites-ref=<commit>
 ```
 
-New data needs no change here. launch-sites cannot start a workflow of this repository, so
-`web-freshness.yml` compares the published manifests every six hours and starts a deploy
-when launch-sites has newer data. It opens the dataset alert when
-
-- a deploy ran after newer data reached master of launch-sites and did not bring it;
-- launch-sites has other data of the same date, or went back to older data, such as after the
-  revert of a bad import. Every deploy refuses both and keeps the live data, so launch-sites
-  must raise `generatedAt`;
-- the data is older than `MAX_SNAPSHOT_AGE_DAYS` (default 45) and launch-sites does not ask
-  ParaglidingEarth: it is `paused` in its `source.json`, or the import had no scheduled run in
-  the last 14 days. While it is asked, old data passes: launch-sites has an issue of its own
-  for a source that is down or gives unusable data;
-- an answer cannot be read.
+New data reaches this copy with the next deploy; nothing starts one for it. A deploy refuses
+older data and other data of the same date, so launch-sites must raise `generatedAt` with every
+change, also with the revert of a bad import.
 
 Installed versions of the Android app read the published `data/launch-sites/` manifest and
 tiles at runtime, so the path and the
@@ -568,18 +554,11 @@ scheduled run is visible only on the Actions tab. The deploy, the freshness chec
 `ci-alert`, later failures refresh its text without adding comments, and the
 next successful run closes it. Cancelled runs leave issues unchanged.
 
-The freshness check tracks two fixed issue titles independently:
-
-- `Deployed web site is behind the default branch`: the live commit differs
-  beyond the grace window, or build metadata is unavailable or unreadable.
-- `Deployed launch-site dataset is stale`: see [Where the launch sites come
-  from](#where-the-launch-sites-come-from).
+The issue of the freshness check is `Deployed web site is behind the default branch`: the live
+commit differs beyond the grace window, or build metadata is unavailable or unreadable.
 
 When only the publish job failed, "Re-run failed jobs" is enough: each attempt uploads
 the verified files under its own artifact name.
-
-Each issue closes only when its own condition passes, even if the other
-condition keeps the workflow failing.
 
 ## Scheduled workflows and repository inactivity
 
@@ -588,13 +567,12 @@ without repository activity, and a disabled workflow does not run for pushes
 either. Both the deploy and the freshness check were switched off this way,
 which would have left the next merge undeployed and unreported.
 
-- `web-deploy.yml` has no `schedule` trigger, so GitHub never disables it. For
-  new launch sites `web-freshness.yml` starts it through `workflow_dispatch`.
+- `web-deploy.yml` has no `schedule` trigger, so GitHub never disables it.
 - On every push to the default branch the deploy enables `web-freshness.yml`, `periodic.yml`,
   `webkit-macos.yml`, `open-meteo-check.yml` and `codeql.yml` again. Repository activity
   is exactly what ends the inactivity, so this is when they should resume.
 - Do not add a keep-alive that fakes activity: it defeats a GitHub limit and is
-  not needed. In a quiet repository only the scheduled checks and new launch sites pause.
+  not needed. In a quiet repository only the scheduled checks pause.
 
 To switch a workflow back on by hand:
 
