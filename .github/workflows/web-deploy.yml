@@ -2,9 +2,7 @@ name: Deploy Web to GitHub Pages
 
 # This workflow has no `schedule` trigger on purpose. GitHub disables every workflow that has one
 # after 60 days without repository activity, and a disabled workflow ignores pushes too: that is how
-# a merge to the default branch once stopped reaching the site without anything turning red. The
-# schedule is in web-freshness.yml, which starts this workflow through `workflow_dispatch` when there
-# are newer launch sites.
+# a merge to the default branch once stopped reaching the site without anything turning red.
 on:
   push:
     branches:
