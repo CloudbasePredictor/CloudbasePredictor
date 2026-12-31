@@ -228,6 +228,7 @@ class MapViewModelNetworkReturnTest {
     ).also { viewModelStore.put("map", it) }
 
     private inner class AllOrNothing : LaunchSiteRepository {
+        override fun translations(language: String) = emptyFlow<Nothing>()
         override suspend fun getLaunchSites(bounds: LaunchSiteBounds) = loadLaunchSites(bounds).sites
 
         override suspend fun loadLaunchSites(bounds: LaunchSiteBounds): LoadedLaunchSites {

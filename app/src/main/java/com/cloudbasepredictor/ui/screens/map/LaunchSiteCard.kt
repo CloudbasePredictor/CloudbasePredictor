@@ -55,6 +55,7 @@ import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.units.AltitudeUnit
 import com.cloudbasepredictor.model.LaunchSiteActivity
 import com.cloudbasepredictor.model.LaunchSiteTopic
+import com.cloudbasepredictor.model.LaunchTextCatalog
 import com.cloudbasepredictor.model.LaunchTextLanguages
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
@@ -84,14 +85,20 @@ internal fun LaunchSiteCard(
     modifier: Modifier = Modifier,
     altitudeUnit: AltitudeUnit = AltitudeUnit.METERS,
     startsOpen: Boolean = false,
-    /** The languages whose machine translation is shown in the place of the original. */
+    /** The languages whose translation is shown in the place of the original. */
     translatedTexts: Set<LaunchTextLanguages> = emptySet(),
     onTextsTranslated: (Set<LaunchTextLanguages>, Boolean) -> Unit = { _, _ -> },
+    translationCatalog: LaunchTextCatalog? = null,
 ) {
     val rowTexts = rememberPlacesSheetStrings().rows
     val cardTexts = rememberLaunchSiteCardTexts()
-    val content = remember(launchSite, favoritePlace?.name, altitudeUnit, rowTexts, cardTexts, translatedTexts) {
-        launchSiteCardContent(launchSite, favoritePlace?.name, altitudeUnit, rowTexts, cardTexts, translatedTexts)
+    val content = remember(
+        launchSite, favoritePlace?.name, altitudeUnit, rowTexts, cardTexts, translatedTexts, translationCatalog,
+    ) {
+        launchSiteCardContent(
+            launchSite, favoritePlace?.name, altitudeUnit, rowTexts, cardTexts, translatedTexts,
+            translationCatalog ?: LaunchTextCatalog(cardTexts.languageTag),
+        )
     }
     var isOpen by rememberSaveable(launchSite.id) { mutableStateOf(startsOpen) }
 
@@ -243,7 +250,7 @@ private fun CardSection(section: LaunchSiteCardSection) {
     }
 }
 
-/** Where a text comes from, or that it is a machine translation. */
+/** Where a text comes from, or how it was translated. */
 @Composable
 private fun OriginText(text: String) {
     Text(
@@ -388,7 +395,7 @@ private fun SparseLaunchSiteCardPreview() {
 private fun TranslatedLaunchSiteCardPreview() {
     CloudbasePredictorTheme {
         LaunchSiteCard(
-            launchSite = LaunchSitePreviewData.translatable,
+            launchSite = LaunchSitePreviewData.translatedCard,
             onOpenForecast = {},
             onDismiss = {},
             translatedTexts = LaunchSitePreviewData.frenchToEnglish,

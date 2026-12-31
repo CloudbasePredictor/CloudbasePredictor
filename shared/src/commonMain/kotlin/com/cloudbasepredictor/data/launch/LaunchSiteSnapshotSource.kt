@@ -16,6 +16,15 @@ interface LaunchSiteSnapshotSource {
 
     suspend fun loadTile(tile: LaunchSiteSnapshotTile): LaunchSiteTileFile
 
+    suspend fun <T : Any> loadTranslationFile(
+        file: LaunchSiteSnapshotFile,
+        localOnly: Boolean,
+        parse: (ByteArray) -> T,
+    ): T? = null
+
+    /** Keeps the named children (or their ancestors). True when the source has a persistent cache. */
+    suspend fun pruneTranslations(directory: String, keep: Set<String>): Boolean = false
+
     /**
      * The name index that [manifest] names, parsed and checked by [LaunchSiteNameIndex.parse],
      * with the other names when available, or null when there is no index. [manifest] is null when it could not be

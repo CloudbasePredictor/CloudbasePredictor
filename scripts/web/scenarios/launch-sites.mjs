@@ -124,9 +124,11 @@ export async function exerciseLaunchSites(client, appUrl, apiMocks) {
     launchRequests.join(", "),
   );
   check(
-    "only tiles of launches are fetched, each once",
+    "the map fetches launch tiles and all English translation files once before a card opens",
     count((path) => path.startsWith("launches/")) > 0 &&
       count((path) => path.startsWith("landings")) === 0 &&
+      count((path) => path === "translations/en/index.json") === 1 &&
+      count((path) => /^translations\/en\/(ffvl|pge)\//u.test(path)) === 2 &&
       new Set(launchRequests).size === launchRequests.length,
     launchRequests.join(", "),
   );

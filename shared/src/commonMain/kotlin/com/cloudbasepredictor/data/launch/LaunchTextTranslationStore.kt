@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.Json
 
 /**
- * For which languages the user wants the machine translations of launch texts, on Android and in the browser; it
+ * For which languages the user wants the translations of launch texts, on Android and in the browser; it
  * holds for every launch. Any other pair of languages shows the original. A storage that fails keeps the choice for
  * this session. Every change starts from the stored pairs, so that two open tabs do not overwrite each other's.
  */

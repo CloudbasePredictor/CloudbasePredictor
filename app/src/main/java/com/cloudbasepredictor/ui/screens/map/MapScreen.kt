@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.cloudbasepredictor.ui.places.MapPlacesSheet
 import com.cloudbasepredictor.ui.places.MapSearchEffects
 import com.cloudbasepredictor.data.search.PlaceSearch
+import android.content.res.Resources
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -26,6 +27,8 @@ import com.cloudbasepredictor.ui.places.NearMeEffects
 import com.cloudbasepredictor.ui.places.NearMeState
 import com.cloudbasepredictor.ui.places.NearMeStatus
 import com.cloudbasepredictor.ui.places.rememberNearMeState
+import com.cloudbasepredictor.data.language.AppLanguage
+import com.cloudbasepredictor.data.language.current
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -75,6 +78,7 @@ import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.map.MapZoomLimits
 import com.cloudbasepredictor.data.map.MapZoomSteps
 import com.cloudbasepredictor.model.LaunchSiteSources
+import com.cloudbasepredictor.model.LaunchTextCatalog
 import com.cloudbasepredictor.model.LaunchTextLanguages
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
@@ -87,6 +91,7 @@ import com.cloudbasepredictor.ui.map.mapLayerAttributionRes
 import com.cloudbasepredictor.ui.preview.PreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
@@ -126,6 +131,7 @@ fun MapRoute(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val recentPlaces by viewModel.recentPlaces.collectAsStateWithLifecycle()
     val displayUnits by viewModel.displayUnits.collectAsStateWithLifecycle()
+    val translationCatalog = rememberLaunchTextCatalog(viewModel, uiState.showLaunchSites)
     val translatedLaunchTexts by viewModel.launchTextTranslations.translated.collectAsStateWithLifecycle()
 
     // The panes beside the map change what opening a forecast means, while this keeps collecting.
@@ -178,8 +184,20 @@ fun MapRoute(
             placeSearch = viewModel.placeSearch,
             translatedLaunchTexts = translatedLaunchTexts,
             onLaunchTextsTranslated = viewModel.launchTextTranslations::choose,
+            translationCatalog = translationCatalog,
         ),
     )
+}
+
+@Composable
+private fun rememberLaunchTextCatalog(viewModel: MapViewModel, showLaunchSites: Boolean): LaunchTextCatalog? {
+    val languageTag = AppLanguage.current().languageTag
+        ?: Resources.getSystem().configuration.locales[0].toLanguageTag()
+    val translationFlow = remember(viewModel, languageTag, showLaunchSites) {
+        if (showLaunchSites) viewModel.translations(languageTag) else emptyFlow()
+    }
+    val translationCatalog by translationFlow.collectAsStateWithLifecycle(initialValue = null)
+    return translationCatalog?.takeIf { showLaunchSites && it.language == languageTag }
 }
 
 /** What the Recent and Launch sites sheets and the card of a launch site show and do. */
@@ -194,10 +212,11 @@ class MapPlacesState(
     val onDeviceLocationChanged: (PlaceLocation?) -> Unit = {},
     /** The search by name; null leaves the bar of the search out. */
     val placeSearch: PlaceSearch? = null,
-    /** The languages whose machine translation the card of a launch site shows. */
+    /** The languages whose translation the card of a launch site shows. */
     val translatedLaunchTexts: Set<LaunchTextLanguages> = emptySet(),
     /** Shows the translations, or the originals, of texts in these languages from now on. */
     val onLaunchTextsTranslated: (Set<LaunchTextLanguages>, Boolean) -> Unit = { _, _ -> },
+    val translationCatalog: LaunchTextCatalog? = null,
 )
 
 @SuppressLint("MissingPermission")
@@ -591,6 +610,7 @@ fun MapScreen(
                             altitudeUnit = places.altitudeUnit,
                             translatedTexts = places.translatedLaunchTexts,
                             onTextsTranslated = places.onLaunchTextsTranslated,
+                            translationCatalog = places.translationCatalog,
                         )
                     }
                 }

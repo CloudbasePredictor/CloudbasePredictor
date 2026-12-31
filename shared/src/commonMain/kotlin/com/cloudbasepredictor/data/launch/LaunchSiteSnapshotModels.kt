@@ -1,6 +1,8 @@
 package com.cloudbasepredictor.data.launch
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlin.time.Instant
 
 /** Where the launch-sites repository publishes the combined database, in request order. */
@@ -19,8 +21,12 @@ class LaunchSiteSnapshotManifest(
     val generatedAt: String = "",
     val sources: List<LaunchSiteSnapshotSourceInfo> = emptyList(),
     val launches: LaunchSiteSnapshotSection = LaunchSiteSnapshotSection(),
+    private val translations: JsonElement? = null,
 ) {
     val publishedAt: Instant get() = Instant.parse(generatedAt)
+
+    internal val translationEntryCount: Int get() = (translations as? JsonArray)?.size ?: 0
+    internal val translationIndexes: Map<String, LaunchSiteSnapshotFile> get() = readTranslationIndexes(translations)
 
     /** Keeps the first usable tile at each path. Refuses an unsupported format or a map with no usable tiles. */
     fun requireUsable(): LaunchSiteSnapshotManifest {
@@ -35,6 +41,7 @@ class LaunchSiteSnapshotManifest(
             set = set,
             generatedAt = generatedAt,
             sources = sources,
+            translations = translations,
             launches = LaunchSiteSnapshotSection(
                 datasetId = launches.datasetId,
                 count = launches.count,

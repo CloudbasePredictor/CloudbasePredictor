@@ -9,10 +9,15 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlin.concurrent.Volatile
+import kotlin.time.TimeSource
 
 /**
  * [LaunchSiteRepository] backed by the published launch-site snapshot, shared by Android and web.
@@ -29,10 +34,15 @@ class StaticLaunchSiteRepository(
     private val source: LaunchSiteSnapshotSource,
     private val maxResults: Int = MAX_RESULTS,
     private val maxCachedTiles: Int = MAX_CACHED_TILES,
+    translationClock: () -> Long = { translationStart.elapsedNow().inWholeMilliseconds },
 ) : LaunchSiteRepository {
     @Volatile
     private var cachedManifest: LaunchSiteSnapshotManifest? = null
 
+    private val translations = LaunchSiteTranslations(source, translationClock)
+    private val mapLoads = MutableSharedFlow<LaunchSiteSnapshotManifest>(
+        replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    )
     private val tileMutex = Mutex()
     private val cachedTiles = LinkedHashMap<TileKey, List<ParaglidingLaunchSite>>()
     private val pendingTiles = HashMap<TileKey, CompletableDeferred<TileSites?>>()
@@ -41,7 +51,7 @@ class StaticLaunchSiteRepository(
         loadLaunchSites(bounds).sites
 
     override suspend fun loadLaunchSites(bounds: LaunchSiteBounds): LoadedLaunchSites {
-        val tiles = loadSites(bounds) ?: return LoadedLaunchSites(emptyList(), isComplete = false)
+        val tiles = loadSites(bounds, forMap = true) ?: return LoadedLaunchSites(emptyList(), isComplete = false)
         val sites = selectVisibleSites(bounds, tiles.flatMap(TileSites::sites))
         return LoadedLaunchSites(sites, isComplete = tiles.none(TileSites::failed))
     }
@@ -52,13 +62,17 @@ class StaticLaunchSiteRepository(
         return selectVisibleSites(bounds, tiles.flatMap(TileSites::sites))
     }
 
+    override fun translations(language: String) = mapLoads.conflate().transform { manifest ->
+        translations.load(manifest, language) { emit(it) }
+    }
+
     /** The tiles of [bounds]; null when the manifest did not load. */
-    private suspend fun loadSites(bounds: LaunchSiteBounds): List<TileSites>? {
+    private suspend fun loadSites(bounds: LaunchSiteBounds, forMap: Boolean = false): List<TileSites>? {
         val manifest = loadCurrentManifest() ?: return null
         val tiles = manifest.launches.tiles.filter { bounds.intersects(it.bounds()) }
         return coroutineScope {
             tiles.map { tile -> async { loadTileSites(TileKey(manifest, tile)) } }.awaitAll()
-        }
+        }.also { if (forMap && it.any { tile -> !tile.failed }) mapLoads.tryEmit(manifest) }
     }
 
     /**
@@ -108,7 +122,10 @@ class StaticLaunchSiteRepository(
     ): TileSites {
         while (true) {
             val (deferred, owned) = tileMutex.withLock {
-                cachedTiles[key]?.let { cached -> return TileSites(touchCache(key, cached)) }
+                cachedTiles.remove(key)?.let { cached ->
+                    cachedTiles[key] = cached
+                    return TileSites(cached)
+                }
                 pendingTiles[key]?.let { existing -> existing to false }
                     ?: CompletableDeferred<TileSites?>()
                         .also { fresh -> pendingTiles[key] = fresh }
@@ -147,15 +164,6 @@ class StaticLaunchSiteRepository(
         return sites
     }
 
-    private fun touchCache(
-        key: TileKey,
-        cached: List<ParaglidingLaunchSite>,
-    ): List<ParaglidingLaunchSite> {
-        cachedTiles.remove(key)
-        cachedTiles[key] = cached
-        return cached
-    }
-
     private fun storeInCache(key: TileKey, sites: List<ParaglidingLaunchSite>) {
         cachedTiles.remove(key)
         cachedTiles[key] = sites
@@ -183,3 +191,5 @@ private fun LaunchSiteBounds.squaredDistanceToCenter(site: ParaglidingLaunchSite
     val deltaLongitude = normalizedLongitude(site.longitude - (west + east) / 2.0)
     return deltaLatitude * deltaLatitude + deltaLongitude * deltaLongitude
 }
+
+private val translationStart = TimeSource.Monotonic.markNow()

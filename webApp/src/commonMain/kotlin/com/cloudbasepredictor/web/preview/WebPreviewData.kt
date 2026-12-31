@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.web.preview
 
+import kotlinx.coroutines.flow.emptyFlow
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.launch.LaunchTextTranslationStore
@@ -17,6 +18,7 @@ import com.cloudbasepredictor.web.preferences.WebPreferencesState
 
 object WebPreviewData {
     val launchSiteRepository: LaunchSiteRepository = object : LaunchSiteRepository {
+        override fun translations(language: String) = emptyFlow<Nothing>()
         override suspend fun getLaunchSites(bounds: LaunchSiteBounds): List<ParaglidingLaunchSite> =
             emptyList()
     }

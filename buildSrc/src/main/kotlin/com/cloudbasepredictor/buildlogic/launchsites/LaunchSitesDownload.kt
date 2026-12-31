@@ -29,32 +29,38 @@ class LaunchSitesDownload(
         KeyFactory.getInstance("Ed25519").generatePublic(X509EncodedKeySpec(Base64.getDecoder().decode(it)))
     }
 
-    fun load(): BundledLaunchSites {
+    fun load(requireTranslations: Boolean = true, warn: (String) -> Unit = {}): BundledLaunchSites {
+        var verifiedLaunches: BundledLaunchSites? = null
         val reasons = addresses.map { address ->
             try {
-                return loadFrom(address.trimEnd('/') + "/")
+                return loadFrom(address.trimEnd('/') + "/") { if (verifiedLaunches == null) verifiedLaunches = it }
             } catch (error: IOException) {
                 "$address: ${error.message ?: error}"
             } catch (error: UnusableLaunchSitesException) {
                 "$address: ${error.message}"
             }
         }
-        throw LaunchSitesUnavailableException(reasons.joinToString("; "))
+        val reason = reasons.joinToString("; ")
+        if (!requireTranslations) verifiedLaunches?.let {
+            warn("The APK gets the launch sites without English translations. $reason")
+            return it
+        }
+        throw LaunchSitesUnavailableException(reason)
     }
 
-    private fun loadFrom(address: String): BundledLaunchSites {
+    private fun loadFrom(address: String, onVerified: (BundledLaunchSites) -> Unit): BundledLaunchSites {
         try {
-            return loadOnce(address)
+            return loadOnce(address, onVerified)
         } catch (error: HttpStatusException) {
             if (!error.isTemporary) throw error
         } catch (_: IOException) {
             // Retry the whole set, including the manifest and its signature.
         }
         Thread.sleep(pauseMillis)
-        return loadOnce(address)
+        return loadOnce(address, onVerified)
     }
 
-    private fun loadOnce(address: String): BundledLaunchSites {
+    private fun loadOnce(address: String, onVerified: (BundledLaunchSites) -> Unit): BundledLaunchSites {
         val manifest = get(address + PublishedLaunchSites.MANIFEST_PATH, MAX_MANIFEST_BYTES)
         val signature = get(address + MANIFEST_SIGNATURE_PATH, SIGNATURE_BYTES)
         val verified = signature.size == SIGNATURE_BYTES && keys.any { key ->
@@ -70,13 +76,22 @@ class LaunchSitesDownload(
         }
         if (!verified) throw IOException("the manifest signature is invalid")
         val published = PublishedLaunchSites.parse(manifest)
-        val (names, otherNames, geoJson) = listOf(published.names, published.otherNames, published.geoJson).map { file ->
-            if (file.bytes > MAX_FILE_BYTES) throw UnusableLaunchSitesException("${file.path} has ${file.bytes} bytes")
-            get(address + file.path, file.bytes).also {
-                if (!file.isIn(it)) throw IOException("${file.path} is not the file that the manifest lists")
-            }
+        val (names, otherNames, geoJson) = listOf(published.names, published.otherNames, published.geoJson)
+            .map { getPublished(address, it) }
+        val bundle = published.bundle(geoJson, names, otherNames, minLaunches).also(onVerified)
+        val index = published.englishIndex() ?: return bundle
+        val english = getPublished(address, index)
+        val files = published.englishFiles(english).associate {
+            "translations/en/${it.path}" to getPublished(URI(address).resolve(index.path).toString(), it)
         }
-        return published.bundle(geoJson, names, otherNames, minLaunches)
+        return BundledLaunchSites(bundle.files + files + ("translations/en/index.json" to english), bundle.differentTiles)
+    }
+
+    private fun getPublished(address: String, file: PublishedFile): ByteArray {
+        if (file.bytes !in 0..MAX_FILE_BYTES) throw UnusableLaunchSitesException("${file.path} has ${file.bytes} bytes")
+        return get(URI(address).resolve(file.path).toString(), file.bytes).also {
+            if (!file.isIn(it)) throw IOException("${file.path} is not the file that the manifest lists")
+        }
     }
 
     private fun get(url: String, maxBytes: Int): ByteArray {

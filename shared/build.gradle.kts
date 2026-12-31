@@ -146,3 +146,12 @@ tasks.register<JavaExec>("openMeteoCheck") {
     classpath(tests.output.allOutputs, tests.runtimeDependencyFiles)
     mainClass = "com.cloudbasepredictor.data.remote.OpenMeteoCheckMainKt"
 }
+
+// Samples the live launch-site publications, so no test task depends on this check.
+tasks.register<JavaExec>("launchSitesCheck") {
+    description = "Checks the signed launch-site data and English translations at both published addresses."
+    group = "verification"
+    val tests = kotlin.jvm().compilations.getByName("test")
+    classpath(tests.output.allOutputs, tests.runtimeDependencyFiles)
+    mainClass = "com.cloudbasepredictor.data.launch.LaunchSitesCheckMainKt"
+}

@@ -9,6 +9,7 @@ import com.cloudbasepredictor.model.LaunchSiteWind
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.util.toFixedDecimalString
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
 /** A tile of the combined launch-site database: the launches of 2 by 2 degrees. */
 @Serializable
@@ -53,8 +54,7 @@ class LaunchSiteRecordText(
     val source: String = "",
     val lang: String = "",
     val text: String = "",
-    /** By language. */
-    val machineTranslations: Map<String, String> = emptyMap(),
+    val id: JsonElement? = null,
 )
 
 @Serializable
@@ -110,18 +110,11 @@ private fun LaunchSiteRecord.domainTexts(sources: List<LaunchSiteSnapshotSourceI
                     sourceName = sources.nameOf(text.source),
                     language = text.lang.cleanLanguage(),
                     text = cleaned,
-                    machineTranslations = text.cleanTranslations(),
+                    id = text.id.stringOrNull()?.takeIf(String::isNotBlank),
                 )
             }
         }
     }
-
-private fun LaunchSiteRecordText.cleanTranslations(): Map<String, String> =
-    machineTranslations.mapNotNull { (tag, translation) ->
-        val language = tag.cleanLanguage()
-        val cleaned = translation.cleanText()
-        if (language == null || cleaned.isEmpty()) null else language to cleaned
-    }.toMap()
 
 /** The language code; null when the language is not known. */
 private fun String.cleanLanguage(): String? =
@@ -160,7 +153,7 @@ private fun String.toSafeLink(): String? {
 internal fun String.cleanLine(): String = filterNot { it.isUnwanted() }.replace(WHITESPACE, " ").trim()
 
 /** Keeps the lines and at most one empty line between them. */
-private fun String.cleanText(): String = replace("\r\n", "\n")
+internal fun String.cleanText(): String = replace("\r\n", "\n")
     .replace('\r', '\n')
     .filterNot { it.isUnwanted() }
     .lineSequence()

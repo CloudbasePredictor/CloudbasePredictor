@@ -40,6 +40,21 @@ class PublishedLaunchSites private constructor(private val manifest: JsonObject)
     val names = file("names", NAMES_PATH)
     val otherNames = file("otherNames", NAMES_PATH)
 
+    fun englishIndex(): PublishedFile? = readable {
+        (manifest["translations"] as? JsonArray).orEmpty().filterIsInstance<JsonObject>()
+            .firstOrNull { it["lang"] == JsonPrimitive("en") }
+            ?.part("index")?.jsonObject?.toFile(Regex.fromLiteral("../translations/en/index.json"))
+    }
+
+    fun englishFiles(index: ByteArray): List<PublishedFile> = readable {
+        val document = Json.parseToJsonElement(index.decodeToString()).jsonObject
+        ensure(document.text("lang") == "en") { "the English translation index names another language" }
+        val sources = manifest.part("sources").jsonArray.map { it.jsonObject.text("key") }.toSet()
+        document.part("files").jsonArray.map { it.jsonObject }
+            .filter { it.text("source") in sources }.map { it.toFile(TRANSLATION_PART_PATH) }
+            .distinctBy { it.path }
+    }
+
     private fun file(name: String, allowedPath: Regex) = launches.part(name).jsonObject.toFile(allowedPath)
 
     /**
@@ -157,6 +172,7 @@ class PublishedLaunchSites private constructor(private val manifest: JsonObject)
         private val GEOJSON_PATH = Regex("""[a-z-]+\.geojson""")
         private val DATE = Regex("""\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z""")
         private val NAMES_HEAD = Regex("""#launch-site-names\t1\n#source\t\S.*\n#license\t\S.*\n""")
+        private val TRANSLATION_PART_PATH = Regex("""[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+\.json""")
         private const val MAX_LATITUDE = 90.0
         private const val MAX_LONGITUDE = 180.0
 

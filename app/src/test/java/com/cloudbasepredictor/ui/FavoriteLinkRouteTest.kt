@@ -149,6 +149,7 @@ class FavoriteLinkRouteTest {
         },
         userPreferences = preferences,
         launchSiteRepository = object : LaunchSiteRepository {
+            override fun translations(language: String) = emptyFlow<Nothing>()
             override suspend fun getLaunchSites(bounds: LaunchSiteBounds) = emptyList<ParaglidingLaunchSite>()
         },
         mapCameraStore = object : MapCameraStore {

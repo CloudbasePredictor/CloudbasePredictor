@@ -55,7 +55,7 @@ abstract class DownloadLaunchSitesTask : DefaultTask() {
         check(output.deleteRecursively() && output.mkdirs()) { "Cannot empty $output" }
         val launchSites = try {
             if (offline.get()) throw LaunchSitesUnavailableException("Gradle runs with --offline")
-            LaunchSitesDownload(addresses.get()).load()
+            LaunchSitesDownload(addresses.get()).load(required.get(), logger::warn)
         } catch (error: LaunchSitesUnavailableException) {
             if (required.get()) {
                 val message = "No launch sites for the APK, and this build requires them. ${error.message}"

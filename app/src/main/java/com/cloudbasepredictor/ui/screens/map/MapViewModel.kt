@@ -319,6 +319,8 @@ class MapViewModel @Inject constructor(
 
     fun updateDeviceLocation(location: PlaceLocation?) = deviceLocationState.update(location)
 
+    fun translations(language: String) = launchSiteRepository.translations(language)
+
     /**
      * The launch sites of the Launch sites sheet within [bounds]; none while launch sites are turned off.
      * Throws when they did not load, so that the sheet offers to try again.

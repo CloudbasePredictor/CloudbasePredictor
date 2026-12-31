@@ -112,6 +112,7 @@ internal actual fun WebMapDestination(
     var viewportBounds by remember { mutableStateOf<LaunchSiteBounds?>(null) }
     val showLaunchSites = preferences.showLaunchSites
     val translatedLaunchTexts by places.launchTextTranslations.translated.collectAsState()
+    val catalog = rememberLaunchTranslations(launchSiteRepository, showLaunchSites, preferences.language)
     val launchSites = rememberLaunchSites(launchSiteRepository, viewportBounds, showLaunchSites, networkReturns)
     val waitingCenter = forecastLoader.waitingCenter
     val initialCamera =
@@ -159,6 +160,7 @@ internal actual fun WebMapDestination(
         layer = preferences.mapLayer,
         markers = buildMarkers(favoritePlaces, launchSites, shownLocation, sheets.numbers),
         selectedLaunchSite = shownLaunchSite,
+        translationCatalog = catalog,
         launchFavoriteName = favoritePlaces.firstOrNull { it.id == favoriteAtLaunch }?.name,
         translatedLaunchTexts = translatedLaunchTexts,
         newLaunchSources = LaunchSiteSources.newNames(launchSites),

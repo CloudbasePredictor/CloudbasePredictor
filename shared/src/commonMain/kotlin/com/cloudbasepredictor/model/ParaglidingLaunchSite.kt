@@ -83,8 +83,8 @@ data class LaunchSiteText(
     /** The language code of the text, or null when the source does not tell it. */
     val language: String?,
     val text: String,
-    /** By the language code of the translation. */
-    val machineTranslations: Map<String, String> = emptyMap(),
+    val id: String? = null,
+    val translation: LaunchTextTranslation? = null,
 )
 
 /** The credit that a source of a launch asks for, with the pages of the launch at that source. */

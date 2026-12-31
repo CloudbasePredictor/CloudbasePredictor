@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.web.map
 
+import kotlinx.coroutines.flow.emptyFlow
 import androidx.compose.runtime.AbstractApplier
 import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.runtime.Composition
@@ -41,6 +42,7 @@ class WebLaunchSelectionTest {
         val requests = mutableListOf<LaunchSiteBounds>()
         val shown = mutableListOf<List<ParaglidingLaunchSite>>()
         val repository = object : LaunchSiteRepository {
+            override fun translations(language: String) = emptyFlow<Nothing>()
             override suspend fun getLaunchSites(bounds: LaunchSiteBounds) = loadLaunchSites(bounds).sites
 
             override suspend fun loadLaunchSites(bounds: LaunchSiteBounds): LoadedLaunchSites {
