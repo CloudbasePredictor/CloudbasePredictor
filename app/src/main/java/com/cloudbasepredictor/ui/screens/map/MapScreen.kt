@@ -178,6 +178,7 @@ fun MapRoute(
             placeSearch = viewModel.placeSearch,
             translatedLaunchTexts = translatedLaunchTexts,
             onLaunchTextsTranslated = viewModel.launchTextTranslations::choose,
+            loadTranslations = viewModel::loadTranslations,
         ),
     )
 }
@@ -194,10 +195,11 @@ class MapPlacesState(
     val onDeviceLocationChanged: (PlaceLocation?) -> Unit = {},
     /** The search by name; null leaves the bar of the search out. */
     val placeSearch: PlaceSearch? = null,
-    /** The languages whose machine translation the card of a launch site shows. */
+    /** The languages whose translation the card of a launch site shows. */
     val translatedLaunchTexts: Set<LaunchTextLanguages> = emptySet(),
     /** Shows the translations, or the originals, of texts in these languages from now on. */
     val onLaunchTextsTranslated: (Set<LaunchTextLanguages>, Boolean) -> Unit = { _, _ -> },
+    val loadTranslations: suspend (ParaglidingLaunchSite, String) -> ParaglidingLaunchSite = { site, _ -> site },
 )
 
 @SuppressLint("MissingPermission")
@@ -591,6 +593,7 @@ fun MapScreen(
                             altitudeUnit = places.altitudeUnit,
                             translatedTexts = places.translatedLaunchTexts,
                             onTextsTranslated = places.onLaunchTextsTranslated,
+                            loadTranslations = places.loadTranslations,
                         )
                     }
                 }

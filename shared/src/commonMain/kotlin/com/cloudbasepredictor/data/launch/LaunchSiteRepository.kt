@@ -9,6 +9,9 @@ import com.cloudbasepredictor.model.ParaglidingLaunchSite
 interface LaunchSiteRepository {
     suspend fun getLaunchSites(bounds: LaunchSiteBounds): List<ParaglidingLaunchSite>
 
+    /** Adds the available English translations for the card of [site]. */
+    suspend fun loadTranslatedSite(site: ParaglidingLaunchSite, appLanguage: String): ParaglidingLaunchSite = site
+
     /**
      * As [getLaunchSites], but throws [LaunchSitesUnavailableException] when none of the sites of [bounds]
      * could be read, so that a list can tell "none here" from "did not load".

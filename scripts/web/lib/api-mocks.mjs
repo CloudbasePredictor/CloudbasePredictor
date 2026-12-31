@@ -20,8 +20,8 @@ const MAP_STYLE_HOST = "tiles.openfreemap.org";
 const GEOCODING_HOST = "geocoding-api.open-meteo.com";
 const OTHER_MAP_HOSTS = ["tile.opentopomap.org", "gibs.earthdata.nasa.gov", "server.arcgisonline.com"];
 const LAUNCH_SITES_URLS = [
-  "https://cloudbasepredictor.github.io/launch-sites/v2/combined-by-sa/",
-  "https://openlaunches.org/v2/combined-by-sa/",
+  "https://cloudbasepredictor.github.io/launch-sites/v2/",
+  "https://openlaunches.org/v2/",
 ];
 const MOCK_LAUNCH_SITES_SIGNATURE = Buffer.alloc(64);
 
@@ -222,7 +222,7 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
     }
     body = isPreflight ? "{}" : terrainCellBody(Number(south), Number(west));
   } else if (launchSitesBase) {
-    const path = url.pathname.slice(new URL(launchSitesBase).pathname.length);
+    const path = url.pathname.slice(new URL(launchSitesBase).pathname.length).replace(/^combined-by-sa\//u, "");
     if (!isPreflight) state.launchSiteRequests.push(path);
     if (state.offline) {
       await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
@@ -230,7 +230,9 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
     }
     body = isPreflight ? "{}" : path === "manifest.json.sig"
       ? MOCK_LAUNCH_SITES_SIGNATURE
-      : readFileSync(join(launchSitesFixtureDirectory, path));
+      : readFileSync(path.startsWith("translations/en/")
+        ? join(launchSitesFixtureDirectory, "..", path)
+        : join(launchSitesFixtureDirectory, path));
   } else if (url.hostname === MAP_STYLE_HOST) {
     const isTile = url.pathname.startsWith("/styles/tile/");
     if (state.mapProvider === "style-down" || (isTile && state.mapProvider === "tiles-down")) {

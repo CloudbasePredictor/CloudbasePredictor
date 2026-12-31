@@ -25,6 +25,9 @@ class DefaultLaunchSiteRepository @Inject constructor(
         return sites.takeIf { userPreferences.showLaunchSites.value }.orEmpty()
     }
 
+    override suspend fun loadTranslatedSite(site: ParaglidingLaunchSite, appLanguage: String): ParaglidingLaunchSite =
+        withContext(ioDispatcher) { snapshotRepository.loadTranslatedSite(site, appLanguage) }
+
     override suspend fun loadLaunchSites(bounds: LaunchSiteBounds): LoadedLaunchSites {
         val hidden = LoadedLaunchSites(emptyList(), isComplete = true)
         if (!userPreferences.showLaunchSites.value) return hidden

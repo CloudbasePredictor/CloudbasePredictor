@@ -8,9 +8,10 @@ import com.cloudbasepredictor.model.LaunchSiteTopic
 import com.cloudbasepredictor.model.LaunchSiteWind
 import com.cloudbasepredictor.model.LaunchTextLanguages
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
+import com.cloudbasepredictor.model.ENGLISH
 import com.cloudbasepredictor.model.isSameLanguageAs
 import com.cloudbasepredictor.model.primaryLanguage
-import com.cloudbasepredictor.model.translationFor
+import com.cloudbasepredictor.model.translationLanguages
 
 /** The texts of the card of a launch site. Those with a `%s` say what stands there. */
 class LaunchSiteCardTexts(
@@ -208,15 +209,16 @@ private fun LaunchSiteText.toCardText(
     texts: LaunchSiteCardTexts,
     translated: Set<LaunchTextLanguages>,
 ): LaunchSiteCardText {
-    val shown = translationFor(texts.languageTag)?.takeIf { it.languages in translated }
+    val shown = englishTranslation?.takeIf { translationLanguages(texts.languageTag) in translated }
     val original = languageName(language, texts)
     val mark = shown?.let {
-        val languages = listOfNotNull(original, languageName(it.language, texts)).joinToString(" – ").ifEmpty { null }
-        listOfNotNull(languages, texts.machineTranslation).joinToString(FACT_SEPARATOR)
+        val languages = listOfNotNull(original, languageName(ENGLISH, texts)).joinToString(" – ").ifEmpty { null }
+        val label = if (it.isMachine) texts.machineTranslation else texts.showTranslation
+        listOfNotNull(languages, label).joinToString(FACT_SEPARATOR)
     }
     return LaunchSiteCardText(
         origin = listOfNotNull(sourceName, mark ?: original).joinToString(FACT_SEPARATOR),
-        language = shown?.language ?: language,
+        language = if (shown != null) ENGLISH else language,
         text = shown?.text ?: text,
         translationMark = mark,
     )
@@ -228,7 +230,7 @@ private fun translationButton(
     texts: LaunchSiteCardTexts,
     translated: Set<LaunchTextLanguages>,
 ): LaunchSiteTranslationButton? {
-    val languages = siteTexts.mapNotNull { it.translationFor(texts.languageTag)?.languages }.toSet()
+    val languages = siteTexts.mapNotNull { it.translationLanguages(texts.languageTag) }.toSet()
     if (languages.isEmpty()) return null
     val showsTranslation = !translated.containsAll(languages)
     val label = if (showsTranslation) texts.showTranslation else texts.showOriginal

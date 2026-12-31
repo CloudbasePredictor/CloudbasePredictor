@@ -6,29 +6,15 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class LaunchTextLanguages(val original: String?, val translation: String)
 
-/** The machine translation that the card can show in the place of a text. */
-internal class LaunchTextTranslation(
-    val languages: LaunchTextLanguages,
-    /** The language code of [text]. */
-    val language: String,
-    val text: String,
-)
+/** An English translation of a launch-site text. */
+data class LaunchTextTranslation(val text: String, val isMachine: Boolean)
 
-/**
- * The translation into the language of the app, or else into English; null without one, and for a text that is in the
- * language of the app already.
- */
-internal fun LaunchSiteText.translationFor(appLanguageTag: String): LaunchTextTranslation? {
-    if (language?.isSameLanguageAs(appLanguageTag) == true) return null
-    val others = machineTranslations.keys.filterNot { language?.isSameLanguageAs(it) == true }
-    return (others.closestTo(appLanguageTag) ?: others.closestTo(ENGLISH))?.let { target ->
-        LaunchTextTranslation(
-            languages = LaunchTextLanguages(original = language?.languageKey(), translation = target.languageKey()),
-            language = target,
-            text = machineTranslations.getValue(target),
-        )
-    }
-}
+internal fun LaunchSiteText.needsEnglishTranslation(appLanguageTag: String): Boolean =
+    language?.let { !it.isSameLanguageAs(ENGLISH) && !it.isSameLanguageAs(appLanguageTag) } ?: true
+
+internal fun LaunchSiteText.translationLanguages(appLanguageTag: String): LaunchTextLanguages? =
+    LaunchTextLanguages(language?.languageKey(), ENGLISH)
+        .takeIf { englishTranslation != null && needsEnglishTranslation(appLanguageTag) }
 
 /** Regions count as one language, and so do scripts unless both codes name one, as "zh-Hans" and "zh-TW" do. */
 internal fun String.isSameLanguageAs(other: String): Boolean {
@@ -39,9 +25,6 @@ internal fun String.isSameLanguageAs(other: String): Boolean {
 }
 
 internal fun String.primaryLanguage(): String = subtags().first()
-
-private fun List<String>.closestTo(tag: String): String? =
-    firstOrNull { it.languageKey() == tag.languageKey() } ?: firstOrNull { it.isSameLanguageAs(tag) }
 
 /** The language without its region, such as "fr" or "zh-hans". */
 private fun String.languageKey(): String = listOfNotNull(primaryLanguage(), script()).joinToString("-")
@@ -56,7 +39,7 @@ private fun String.script(): String? {
 
 private fun String.subtags(): List<String> = lowercase().split('-', '_')
 
-private const val ENGLISH = "en"
+internal const val ENGLISH = "en"
 private const val CHINESE = "zh"
 private const val SCRIPT_LENGTH = 4
 private val CHINESE_SCRIPTS = mapOf(

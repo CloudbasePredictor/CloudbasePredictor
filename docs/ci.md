@@ -182,6 +182,22 @@ gh workflow run open-meteo-check.yml -f request=icon_seamless
 ./gradlew :shared:openMeteoCheck --args=foehn-lugano-zurich
 ```
 
+## Published launch-site data (`.github/workflows/launch-sites-check.yml`)
+
+Runs daily and on demand. The check reads each published address independently through the shared app
+code. It verifies the manifest signature and the hashes of up to three launch tiles, the name index, the
+English translation index and one English area file. It checks that those documents contain usable entries.
+Pull requests and normal test runs make no live requests for this check.
+
+Incompatible data fails the run and opens the issue `Published launch-site data does not fit the apps`.
+A passing check at both addresses closes the issue. Connection failures and temporary server errors leave
+the issue alone. Only runs on the default branch can change the issue.
+
+```bash
+gh workflow run launch-sites-check.yml
+./gradlew :shared:launchSitesCheck
+```
+
 ## Release (`.github/workflows/release.yml`)
 
 A `v*` tag runs `android-verify.yml` and `web-verify.yml` again on the tagged commit, checks the
@@ -239,8 +255,8 @@ nothing, and one that changes a build file starts empty, as there is no fallback
 jobs only restore: `static-analysis` the entry of `release-rehearsal`, which resolves lint as well (it
 adds a few MB of its own), the emulator checks and `codeql-kotlin` of `periodic.yml` the entry of
 `unit-tests`, `release-smoke` that of `release-rehearsal`, and `build` of `web-verify.yml` and
-`open-meteo-check.yml` that of `tests`, which adds the Binaryen archive for `build` before it saves; an
-entry of its own for `build` would take another GB.
+`open-meteo-check.yml` and `launch-sites-check.yml` that of `tests`, which adds the Binaryen archive for
+`build` before it saves. An entry of its own for `build` would take another GB.
 The signed release build restores nothing. A push to `master` runs `web-verify.yml` twice
 (`ci.yml` and `web-deploy.yml`); after a build file change the second one to finish cannot save the
 same key and logs a warning that can be ignored.
@@ -345,4 +361,5 @@ when a job reads a secret without naming an environment.
   vulnerability reporting are on.
 - GitHub disables a workflow with a `schedule` trigger after 60 days without repository activity.
   `web-deploy.yml` enables `web-freshness.yml`, `periodic.yml`,
-  `webkit-macos.yml`, `open-meteo-check.yml` and `codeql.yml` again on every push to the default branch.
+  `webkit-macos.yml`, `open-meteo-check.yml`, `launch-sites-check.yml` and `codeql.yml` again on every push
+  to the default branch.

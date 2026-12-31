@@ -59,7 +59,7 @@ class CachingLaunchSiteSnapshotSource(
         publishedManifest = ::loadManifest,
         refreshScope = refreshScope,
     )
-    private val tileWriteMutex = Mutex()
+    private val files = LaunchSiteSnapshotDiskCache(download, cacheDir, bundled)
     private val bundledManifestMutex = Mutex()
     private var bundledManifestLoaded = false
     private var bundledManifest: LaunchSiteSnapshotManifest? = null
@@ -73,21 +73,26 @@ class CachingLaunchSiteSnapshotSource(
                 ?: throw error
             Timber.w(error, "Using the local launch-site manifest")
             fallback
-        }
+        }.also { files.setTranslationIndex(it.englishTranslationIndex) }
     }
 
     override suspend fun isManifestCurrent(manifest: LaunchSiteSnapshotManifest): Boolean =
         download.isManifestCurrent(manifest)
 
-    override suspend fun loadTile(tile: LaunchSiteSnapshotTile): LaunchSiteTileFile {
-        require(LaunchSiteSnapshotTile.PATH_PATTERN.matches(tile.path)) { "Unexpected launch-site tile path." }
-        return loadSnapshotFile(
-            path = tile.path,
-            sha256 = tile.sha256,
-            bundledSha256 = { loadBundledManifest()?.launches?.tiles?.firstOrNull { it.path == tile.path }?.sha256 },
-            parse = { json.decodeOrNull(LaunchSiteTileFile.serializer(), it) },
-        )
-    }
+    override suspend fun loadTile(tile: LaunchSiteSnapshotTile): LaunchSiteTileFile = files.loadTile(
+        tile = tile,
+        bundledSha256 = { loadBundledManifest()?.launches?.tiles?.firstOrNull { it.path == tile.path }?.sha256 },
+        parse = { json.decodeOrNull(LaunchSiteTileFile.serializer(), it) },
+    )
+
+    override suspend fun <T : Any> loadTranslationFile(
+        index: LaunchSiteSnapshotFile,
+        file: LaunchSiteSnapshotFile,
+        parse: (ByteArray) -> T,
+    ): T = files.loadTranslationFile(index, file, parse)
+
+    override suspend fun retainTranslationFiles(index: LaunchSiteSnapshotFile, paths: Set<String>) =
+        files.retainTranslations(index, paths)
 
     /** See [LaunchSiteNameIndexCache.load]. */
     override suspend fun loadNameIndex(manifest: LaunchSiteSnapshotManifest?): LaunchSiteNameIndex? =
@@ -95,37 +100,6 @@ class CachingLaunchSiteSnapshotSource(
 
     /** See [LaunchSiteNameIndexCache.loadLocal]. */
     override suspend fun loadLocalNameIndex(): LaunchSiteNameIndex? = nameIndexCache.loadLocal()
-
-    private suspend fun <T : Any> loadSnapshotFile(
-        path: String,
-        sha256: String,
-        bundledSha256: suspend () -> String?,
-        parse: (ByteArray) -> T?,
-    ): T {
-        val storedFile = File(cacheDir, path)
-        val stored = readOrNull(storedFile)
-        val current = stored?.takeIf { sha256(it) == sha256 }?.let(parse)
-            ?: if (bundledSha256() == sha256) bundled.read(path)?.let(parse) else null
-        return current ?: downloadFile(path, sha256, storedFile, stored, parse)
-    }
-
-    private suspend fun <T : Any> downloadFile(
-        path: String,
-        sha256: String,
-        storedFile: File,
-        stored: ByteArray?,
-        parse: (ByteArray) -> T?,
-    ): T = runCatching {
-        val bytes = download.loadFile(path, LaunchSiteSnapshotTile.PATH_PATTERN, sha256)
-        val parsed = requireNotNull(parse(bytes)) { "Launch-site snapshot file $path is unreadable." }
-        tileWriteMutex.withLock { writeAtomically(storedFile, bytes) }
-        parsed
-    }.rethrowError().getOrElse { error ->
-        if (error is CancellationException) throw error
-        val fallback = stored?.let(parse) ?: bundled.read(path)?.let(parse) ?: throw error
-        Timber.w(error, "Using a local launch-site snapshot file")
-        fallback
-    }
 
     private suspend fun fetchManifest(previous: LaunchSiteSnapshotManifest?): LaunchSiteSnapshotManifest {
         val storedBytes = readOrNull(manifestFile)

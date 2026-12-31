@@ -11,16 +11,17 @@ const ORIGINAL = "Câble du téléphérique à gauche.\nInterdit en hiver.";
 const DESCRIBED_SITE = "Lenggries Sud";
 
 /**
- * The card of a launch site switches its French texts to their machine translations and back, closed and open. The
- * choice holds after a reload, another tab can change it, and damaged storage gives the originals. An app in another language gets the English
- * translation, which then says so, and a French one no button.
+ * The launch card switches French originals to English translations and back, closed and open. It distinguishes
+ * human and machine translations. The choice holds after a reload, another tab can change it, and damaged storage
+ * gives the originals. The German card names both languages. The French card has no translation button.
  */
 export async function exerciseLaunchTranslations(client, appUrl) {
   const url = `${appUrl}#/map?${new URLSearchParams({ lat: MOCK_LOCATION.latitude, lon: MOCK_LOCATION.longitude })}`;
   const openIn = async (language, size) => {
     const userState = { schemaVersion: 1, strings: { app_language: language }, booleans: {}, floats: {} };
     await openWithFavorites(client, url, size, undefined, userState);
-    return openCard(client, language);
+    const card = await openCard(client, language);
+    return language === "FRENCH" ? card : waitForButton(client, language === "GERMAN" ? "Übersetzung" : "Translation");
   };
 
   const first = await openIn("ENGLISH", { width: 390, height: 700 });
@@ -49,7 +50,8 @@ export async function exerciseLaunchTranslations(client, appUrl) {
   );
 
   await reloadCurrentPage(client);
-  const reloaded = await openCard(client, "reload");
+  await openCard(client, "reload");
+  const reloaded = await waitForButton(client, "Original");
   check(
     "the choice of the translations survives a reload",
     reloaded.warning === TRANSLATED && reloaded.button === "Original",
@@ -69,7 +71,8 @@ export async function exerciseLaunchTranslations(client, appUrl) {
 
   await evaluate(client, `localStorage.setItem(${JSON.stringify(STORAGE_KEY)}, "{damaged")`);
   await reloadCurrentPage(client);
-  const damaged = await openCard(client, "damaged storage");
+  await openCard(client, "damaged storage");
+  const damaged = await waitForButton(client, "Translation");
   check("damaged storage gives the originals", damaged.warning === ORIGINAL, JSON.stringify(damaged));
 
   const phone = await openIn("ENGLISH", { width: 360, height: 740 });
@@ -79,11 +82,12 @@ export async function exerciseLaunchTranslations(client, appUrl) {
     [phone, phoneTranslated].every((card) => card.isOneLine && card.isInView && card.isAboveCredits && card.isBelowTexts),
     JSON.stringify([phone, phoneTranslated]),
   );
-  const described = await openCard(client, "description", DESCRIBED_SITE);
+  await openCard(client, "description", DESCRIBED_SITE);
+  const described = await waitForButton(client, "Original");
   check(
-    "the closed card shows a translated description with its mark",
+    "the closed card shows a human translation with the translation label",
     described.summary === "Grassy slope facing south." && described.warning === null &&
-      described.marks.join() === "French · machine translation",
+      described.marks.join() === "French · Translation",
     JSON.stringify(described),
   );
 

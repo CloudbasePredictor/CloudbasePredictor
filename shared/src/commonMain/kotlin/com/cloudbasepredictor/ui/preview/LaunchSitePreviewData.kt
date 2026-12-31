@@ -13,6 +13,7 @@ import com.cloudbasepredictor.model.LaunchSiteText
 import com.cloudbasepredictor.model.LaunchSiteTopic
 import com.cloudbasepredictor.model.LaunchSiteWind
 import com.cloudbasepredictor.model.LaunchTextLanguages
+import com.cloudbasepredictor.model.LaunchTextTranslation
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.ui.places.LaunchSiteCardTexts
 import com.cloudbasepredictor.ui.places.LaunchSiteStatusLabel
@@ -148,9 +149,15 @@ object LaunchSitePreviewData {
     val translatable = twoSources.copy(
         texts = twoSources.texts.map { text ->
             val translation = TRANSLATIONS[text.text]
-            if (translation == null) text else text.copy(machineTranslations = mapOf("en" to translation))
+            val english = translation?.let { LaunchTextTranslation(it, isMachine = true) }
+            text.copy(englishTranslation = english)
         },
     )
+
+    val translatedCard = translatable.copy(texts = translatable.texts.map { text ->
+        val humanWarning = text.englishTranslation?.takeIf { text.topic == LaunchSiteTopic.WARNINGS }
+        text.copy(englishTranslation = humanWarning?.copy(isMachine = false) ?: text.englishTranslation)
+    })
 
     /** The choice that shows the translations of [translatable]. */
     val frenchToEnglish = setOf(LaunchTextLanguages(original = "fr", translation = "en"))

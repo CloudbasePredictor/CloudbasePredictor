@@ -126,7 +126,7 @@ export async function exerciseLaunchSites(client, appUrl, apiMocks) {
   check(
     "only tiles of launches are fetched, each once",
     count((path) => path.startsWith("launches/")) > 0 &&
-      count((path) => path.startsWith("landings")) === 0 &&
+      count((path) => path.startsWith("landings") || path.startsWith("translations/")) === 0 &&
       new Set(launchRequests).size === launchRequests.length,
     launchRequests.join(", "),
   );

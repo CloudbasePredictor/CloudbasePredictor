@@ -133,7 +133,11 @@ class LaunchSiteSnapshotDownload(
             configure: HttpRequestBuilder.() -> Unit = {},
         ): SnapshotResponse {
             if (path == MANIFEST_PATH) manifestStateMutex.withLock { lastManifestRequest = nowMillis() }
-            val url = address + path
+            val url = if (LAUNCH_TRANSLATION_PATH_PATTERN.matches(path)) {
+                address.trimEnd('/').substringBeforeLast('/') + "/" + path.removePrefix("../")
+            } else {
+                address + path
+            }
             val request = client.prepareGet(url) {
                 if (path == MANIFEST_PATH || path == MANIFEST_SIGNATURE_PATH || afterMismatch) revalidate()
                 configure()
@@ -191,11 +195,9 @@ class LaunchSiteSnapshotDownload(
         }.onFailure {
             if (mismatches > 0 && it !is CancellationException && !it.isFatalRuntimeError()) {
                 manifestStateMutex.withLock {
-                    val launches = cachedManifest?.launches
-                    val listedTile = launches?.tiles?.any { it.path == path && it.sha256 == hash } == true
-                    val listedName = listOfNotNull(launches?.names, launches?.otherNames)
-                        .any { it.path == path && it.sha256 == hash }
-                    if (listedTile || listedName || launches == null) {
+                    if (LAUNCH_TRANSLATION_PATH_PATTERN.matches(path)) {
+                        refreshRequested = true
+                    } else if (cachedManifest.listsFile(path, hash)) {
                         refreshRequested = true
                         if (mismatches == addresses.size && addresses.size > 1) mismatchedFiles += key
                     }
@@ -213,6 +215,12 @@ class LaunchSiteSnapshotDownload(
         private const val MANIFEST_REFRESH_MILLIS = 300_000L
         private const val MIRROR_PREFERENCE_MILLIS = 600_000L
     }
+}
+
+private fun LaunchSiteSnapshotManifest?.listsFile(path: String, hash: String): Boolean {
+    val launches = this?.launches ?: return true
+    return launches.tiles.any { it.path == path && it.sha256 == hash } ||
+        listOfNotNull(launches.names, launches.otherNames).any { it.path == path && it.sha256 == hash }
 }
 
 class SnapshotResponse(val status: HttpStatusCode, val headers: Headers, private val bytes: ByteArray) {

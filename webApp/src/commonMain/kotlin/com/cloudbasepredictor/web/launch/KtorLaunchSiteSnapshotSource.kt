@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.web.launch
 
+import com.cloudbasepredictor.data.launch.LAUNCH_TRANSLATION_PATH_PATTERN
 import com.cloudbasepredictor.data.launch.LaunchSiteNameIndex
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotDownload
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotDownload.Companion.MANIFEST_PATH
@@ -34,6 +35,12 @@ class KtorLaunchSiteSnapshotSource(
         json.decodeFromString(
             download.loadFile(tile.path, LaunchSiteSnapshotTile.PATH_PATTERN, tile.sha256).decodeToString(),
         )
+
+    override suspend fun <T : Any> loadTranslationFile(
+        index: LaunchSiteSnapshotFile,
+        file: LaunchSiteSnapshotFile,
+        parse: (ByteArray) -> T,
+    ): T = parse(download.loadFile(file.path, LAUNCH_TRANSLATION_PATH_PATTERN, file.sha256))
 
     /** Only the first search needs the name files; a missing other-names file leaves verified primary names usable. */
     override suspend fun loadNameIndex(manifest: LaunchSiteSnapshotManifest?): LaunchSiteNameIndex? {

@@ -37,9 +37,12 @@ internal fun openMeteoCheckOutputs(request: OpenMeteoCheckRequest, verdict: Open
         is OpenMeteoVerdict.Unreachable -> "unreachable"
     }
     val details = (verdict as? OpenMeteoVerdict.Changed)?.let { issueText(request, it) }.orEmpty()
+    return ciAlertOutputs("Open-Meteo answer does not fit the app: ${request.name}", status, details)
+}
+
+internal fun ciAlertOutputs(title: String, status: String, details: String): String {
     val end = "end-${UUID.randomUUID()}"
-    return "title=Open-Meteo answer does not fit the app: ${request.name}\n" +
-        "status=$status\ndetails<<$end\n$details\n$end\n"
+    return "title=$title\nstatus=$status\ndetails<<$end\n$details\n$end\n"
 }
 
 private fun issueText(request: OpenMeteoCheckRequest, verdict: OpenMeteoVerdict.Changed): String = """

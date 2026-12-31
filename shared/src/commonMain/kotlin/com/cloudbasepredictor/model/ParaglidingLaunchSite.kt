@@ -25,6 +25,7 @@ data class ParaglidingLaunchSite(
     val texts: List<LaunchSiteText> = emptyList(),
     /** One for each source of this launch, in the order of [members]. */
     val credits: List<LaunchSiteCredit> = emptyList(),
+    val translationArea: String? = null,
 ) {
     fun toPlaceLocation(): PlaceLocation {
         return PlaceLocation(
@@ -83,8 +84,8 @@ data class LaunchSiteText(
     /** The language code of the text, or null when the source does not tell it. */
     val language: String?,
     val text: String,
-    /** By the language code of the translation. */
-    val machineTranslations: Map<String, String> = emptyMap(),
+    val id: String? = null,
+    val englishTranslation: LaunchTextTranslation? = null,
 )
 
 /** The credit that a source of a launch asks for, with the pages of the launch at that source. */

@@ -31,6 +31,7 @@ import com.cloudbasepredictor.ui.places.NearMeState
 import com.cloudbasepredictor.ui.places.NearMeStatus
 import com.cloudbasepredictor.ui.places.kind
 import com.cloudbasepredictor.ui.places.rememberNearMeState
+import com.cloudbasepredictor.ui.places.rememberLaunchSiteCardTranslations
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraPosition
@@ -158,7 +159,9 @@ internal actual fun WebMapDestination(
         initialCamera = initialCamera,
         layer = preferences.mapLayer,
         markers = buildMarkers(favoritePlaces, launchSites, shownLocation, sheets.numbers),
-        selectedLaunchSite = shownLaunchSite,
+        selectedLaunchSite = rememberLaunchSiteCardTranslations(
+            shownLaunchSite, strings.launchSiteCard.languageTag, launchSiteRepository::loadTranslatedSite,
+        ),
         launchFavoriteName = favoritePlaces.firstOrNull { it.id == favoriteAtLaunch }?.name,
         translatedLaunchTexts = translatedLaunchTexts,
         newLaunchSources = LaunchSiteSources.newNames(launchSites),

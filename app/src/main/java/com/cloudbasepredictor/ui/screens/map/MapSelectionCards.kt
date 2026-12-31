@@ -55,6 +55,7 @@ internal fun MapSelectionCards(
     altitudeUnit: AltitudeUnit = AltitudeUnit.METERS,
     translatedTexts: Set<LaunchTextLanguages> = emptySet(),
     onTextsTranslated: (Set<LaunchTextLanguages>, Boolean) -> Unit = { _, _ -> },
+    loadTranslations: suspend (ParaglidingLaunchSite, String) -> ParaglidingLaunchSite = { site, _ -> site },
     /** Stands above the card, or in its place without a selection. */
     message: @Composable ColumnScope.() -> Unit = {},
 ) {
@@ -77,6 +78,7 @@ internal fun MapSelectionCards(
                     modifier = Modifier.fillMaxWidth().testTag(MapTestTags.SELECTION_CARD),
                     translatedTexts = translatedTexts,
                     onTextsTranslated = onTextsTranslated,
+                    loadTranslations = loadTranslations,
                 )
             }
             selectedLaunchSite != null -> {
@@ -88,6 +90,7 @@ internal fun MapSelectionCards(
                     modifier = Modifier.fillMaxWidth().testTag(MapTestTags.SELECTION_CARD),
                     translatedTexts = translatedTexts,
                     onTextsTranslated = onTextsTranslated,
+                    loadTranslations = loadTranslations,
                 )
             }
             selectedPlace != null -> {

@@ -16,6 +16,16 @@ interface LaunchSiteSnapshotSource {
 
     suspend fun loadTile(tile: LaunchSiteSnapshotTile): LaunchSiteTileFile
 
+    /** Reads a verified English index or area file from the same snapshot addresses as the tiles. */
+    suspend fun <T : Any> loadTranslationFile(
+        index: LaunchSiteSnapshotFile,
+        file: LaunchSiteSnapshotFile,
+        parse: (ByteArray) -> T,
+    ): T = error("This launch-site source has no translation files.")
+
+    /** Keeps only files listed by the verified English index, including the index itself. */
+    suspend fun retainTranslationFiles(index: LaunchSiteSnapshotFile, paths: Set<String>) = Unit
+
     /**
      * The name index that [manifest] names, parsed and checked by [LaunchSiteNameIndex.parse],
      * with the other names when available, or null when there is no index. [manifest] is null when it could not be

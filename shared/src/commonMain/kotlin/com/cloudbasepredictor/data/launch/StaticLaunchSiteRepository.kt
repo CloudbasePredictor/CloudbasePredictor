@@ -2,6 +2,7 @@ package com.cloudbasepredictor.data.launch
 
 import com.cloudbasepredictor.data.forecast.isFatalRuntimeError
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
+import com.cloudbasepredictor.model.needsEnglishTranslation
 import com.cloudbasepredictor.model.normalizedLongitude
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -33,6 +34,7 @@ class StaticLaunchSiteRepository(
     @Volatile
     private var cachedManifest: LaunchSiteSnapshotManifest? = null
 
+    private val translations = LaunchSiteTranslations(source)
     private val tileMutex = Mutex()
     private val cachedTiles = LinkedHashMap<TileKey, List<ParaglidingLaunchSite>>()
     private val pendingTiles = HashMap<TileKey, CompletableDeferred<TileSites?>>()
@@ -50,6 +52,21 @@ class StaticLaunchSiteRepository(
         val tiles = loadSites(bounds) ?: throw LaunchSitesUnavailableException()
         if (tiles.isNotEmpty() && tiles.all(TileSites::failed)) throw LaunchSitesUnavailableException()
         return selectVisibleSites(bounds, tiles.flatMap(TileSites::sites))
+    }
+
+    override suspend fun loadTranslatedSite(site: ParaglidingLaunchSite, appLanguage: String): ParaglidingLaunchSite {
+        val area = site.translationArea?.takeIf {
+            site.texts.any { text -> text.id != null && text.needsEnglishTranslation(appLanguage) }
+        }
+        val manifest = area?.let { loadCurrentManifest() }
+        if (area == null || manifest == null) return site
+        val translated = runCatching { translations.load(manifest, area) }
+            .onFailure { if (it is CancellationException || it.isFatalRuntimeError()) throw it }
+            .getOrNull().orEmpty()
+        return site.copy(texts = site.texts.map { text ->
+            val translation = translated[text.id]?.takeIf { text.needsEnglishTranslation(appLanguage) }
+            translation?.let { text.copy(englishTranslation = it) } ?: text
+        })
     }
 
     /** The tiles of [bounds]; null when the manifest did not load. */
@@ -108,7 +125,10 @@ class StaticLaunchSiteRepository(
     ): TileSites {
         while (true) {
             val (deferred, owned) = tileMutex.withLock {
-                cachedTiles[key]?.let { cached -> return TileSites(touchCache(key, cached)) }
+                cachedTiles.remove(key)?.let { cached ->
+                    cachedTiles[key] = cached
+                    return TileSites(cached)
+                }
                 pendingTiles[key]?.let { existing -> existing to false }
                     ?: CompletableDeferred<TileSites?>()
                         .also { fresh -> pendingTiles[key] = fresh }
@@ -127,7 +147,8 @@ class StaticLaunchSiteRepository(
         deferred: CompletableDeferred<TileSites?>,
     ): TileSites {
         val result = runCatching {
-            source.loadTile(key.tile).launches.mapNotNull { it.toDomainModel(key.manifest.sources) }
+            val area = key.tile.translationArea
+            source.loadTile(key.tile).launches.mapNotNull { it.toDomainModel(key.manifest.sources, area) }
         }
         val failure = result.exceptionOrNull()
         if (failure is CancellationException || failure?.isFatalRuntimeError() == true) {
@@ -145,15 +166,6 @@ class StaticLaunchSiteRepository(
         }
         deferred.complete(sites)
         return sites
-    }
-
-    private fun touchCache(
-        key: TileKey,
-        cached: List<ParaglidingLaunchSite>,
-    ): List<ParaglidingLaunchSite> {
-        cachedTiles.remove(key)
-        cachedTiles[key] = cached
-        return cached
     }
 
     private fun storeInCache(key: TileKey, sites: List<ParaglidingLaunchSite>) {

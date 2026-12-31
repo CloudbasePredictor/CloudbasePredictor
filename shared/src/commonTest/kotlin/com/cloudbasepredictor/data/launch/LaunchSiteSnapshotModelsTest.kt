@@ -141,22 +141,17 @@ class LaunchSiteSnapshotModelsTest {
     }
 
     @Test
-    fun machineTranslationsAreCleanedLikeTheirOriginals() {
-        val launch = """{"id":"ffvl:1","name":"A","lat":1,"lon":2,"texts":{"rules":[
-            {"source":"ffvl","lang":"FR","text":"Texte","machineTranslations":
-              {" EN ":" Te\u0007xt\r\n\n\n\u202Eend ","de":" \u0007","und":"?","":"?","zh-Hant":"文"}},
-            {"source":"ffvl","lang":"fr","text":" ","machineTranslations":{"en":"No original"}}]}}"""
+    fun oldEmbeddedTranslationsAreIgnoredWhateverTheirShape() {
+        for (oldField in listOf("", ""","machineTranslations":null""", ""","machineTranslations":"invalid" """,
+            ""","machineTranslations":{"en":"Ignored"}""")) {
+            val launch = """{"id":"ffvl:1","name":"A","lat":1,"lon":2,"texts":{"rules":[
+                {"source":"ffvl","lang":"FR","text":"Texte"$oldField}]}}"""
 
-        val texts = tile(launch).single().toDomainModel(manifest.sources)?.texts
-
-        assertEquals(
-            listOf(
-                LaunchSiteText(
-                    LaunchSiteTopic.RULES, "FFVL", "fr", "Texte", mapOf("en" to "Text\n\nend", "zh-hant" to "文"),
-                ),
-            ),
-            texts,
-        )
+            assertEquals(
+                LaunchSiteText(LaunchSiteTopic.RULES, "FFVL", "fr", "Texte"),
+                tile(launch).single().toDomainModel(manifest.sources)?.texts?.single(),
+            )
+        }
     }
 
     @Test
