@@ -40,17 +40,27 @@ internal class LaunchSiteSnapshotDiskCache(
     }
 
     suspend fun <T : Any> loadTranslationFile(
-        index: LaunchSiteSnapshotFile,
+        index: LaunchSiteSnapshotFile?,
         file: LaunchSiteSnapshotFile,
         parse: (ByteArray) -> T,
-    ): T {
+    ): LaunchSiteTranslationRead<T> {
         require(LAUNCH_TRANSLATION_PATH_PATTERN.matches(file.path)) { "Unexpected launch-site translation path." }
         val stored = readOrNull(File(cacheDir, file.path.removePrefix("../")))
-        val current = stored?.takeIf { sha256(it) == file.sha256 }?.let {
-            runCatching { parse(it) }.rethrowError().getOrNull()
-        }
-        return current ?: loadVerified(file, LAUNCH_TRANSLATION_PATH_PATTERN, parse) {
-            translationIndexHash == index.sha256
+        fun parseStored() = stored?.let { runCatching { parse(it) }.rethrowError().getOrNull() }
+        return if (index == null) {
+            val local = requireNotNull(parseStored()) { "No stored area file for the local index." }
+            LaunchSiteTranslationRead(local, isCurrent = false)
+        } else {
+            val verified = stored?.takeIf { sha256(it) == file.sha256 }?.let { parseStored() }
+            verified?.let { LaunchSiteTranslationRead(it) } ?: runCatching {
+                val value = loadVerified(file, LAUNCH_TRANSLATION_PATH_PATTERN, parse) {
+                    translationIndexHash == index.sha256
+                }
+                LaunchSiteTranslationRead(value)
+            }.rethrowError().getOrElse { error ->
+                if (error is CancellationException) throw error
+                LaunchSiteTranslationRead(parseStored() ?: throw error, isCurrent = false)
+            }
         }
     }
 

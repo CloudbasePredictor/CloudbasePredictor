@@ -10,11 +10,12 @@ import kotlin.test.assertNull
 class LaunchSiteTranslationsTest {
     @Test
     fun onlyFilesForTheTilesAreaAndManifestSourcesAreRead_andHumanWinsAcrossFiles() = runTest {
-        val ffvl = entry("ffvl")
+        val ffvl = entry("ffvl").replace("ffvl/area.json", "renamed/english-17.json")
         val unrelated = entry("pge", area = "other")
         val foreign = entry("other")
         val source = fixture(index = """{"lang":"en","files":[${entry("pge")},$ffvl,$unrelated,$foreign]}""")
-        source.files["../translations/en/ffvl/area.json"] = part(human = """{"id":" English\u202e by a person "}""")
+        source.files["../translations/en/renamed/english-17.json"] =
+            part(human = """{"id":" English\u202e by a person "}""")
         val repository = StaticLaunchSiteRepository(source)
         val site = repository.getLaunchSites(BOUNDS).single()
 
@@ -25,7 +26,7 @@ class LaunchSiteTranslationsTest {
             assertEquals(LaunchTextTranslation("English by a person", isMachine = false), text)
         }
         assertEquals(
-            listOf(INDEX, FILE, "../translations/en/ffvl/area.json"),
+            listOf(INDEX, FILE, "../translations/en/renamed/english-17.json"),
             source.reads,
         )
     }
@@ -108,12 +109,12 @@ private class TranslationFixture(manifest: String, tile: String, val files: Muta
     override suspend fun loadTile(tile: LaunchSiteSnapshotTile) = this.tile
     override suspend fun loadNameIndex(manifest: LaunchSiteSnapshotManifest?) = null
     override suspend fun <T : Any> loadTranslationFile(
-        index: LaunchSiteSnapshotFile,
+        index: LaunchSiteSnapshotFile?,
         file: LaunchSiteSnapshotFile,
         parse: (ByteArray) -> T,
-    ): T {
+    ): LaunchSiteTranslationRead<T> {
         reads += file.path
-        return parse(files.getValue(file.path).encodeToByteArray())
+        return LaunchSiteTranslationRead(parse(files.getValue(file.path).encodeToByteArray()))
     }
 }
 

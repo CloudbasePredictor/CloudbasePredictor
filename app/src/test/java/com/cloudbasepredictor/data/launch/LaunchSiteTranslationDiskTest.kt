@@ -21,8 +21,10 @@ class LaunchSiteTranslationDiskTest {
 
     private val translationRequests = mutableListOf<String>()
     private var offline = false
+    private var areaUnavailable = false
     private var manifest = manifest()
     private var index = INDEX
+    private var part = PART
     private val json = Json { ignoreUnknownKeys = true }
 
     @Test
@@ -67,6 +69,47 @@ class LaunchSiteTranslationDiskTest {
         assertFalse(storedIndex.exists())
     }
 
+    @Test
+    fun aRenewedManifestKeepsOldTranslationsOfflineAndFetchesNewOnesWhenOnline() = runBlocking {
+        val first = repository(this)
+        val oldSite = first.getLaunchSites(BOUNDS).single()
+        assertEquals("From a person", first.loadTranslatedSite(oldSite, "de").texts.single().englishTranslation?.text)
+        renewPublication()
+        repository(this).getLaunchSites(BOUNDS).single()
+        assertEquals(listOf(INDEX_PATH, PART_PATH), translationRequests)
+
+        offline = true
+        val restarted = repository(this)
+        val site = restarted.getLaunchSites(BOUNDS).single()
+        assertEquals("From a person", restarted.loadTranslatedSite(site, "de").texts.single().englishTranslation?.text)
+        assertEquals(listOf(INDEX_PATH, PART_PATH, INDEX_PATH, INDEX_PATH), translationRequests)
+
+        offline = false
+        val translated = restarted.loadTranslatedSite(site, "de")
+        assertEquals("New English text", translated.texts.single().englishTranslation?.text)
+    }
+
+    @Test
+    fun aNewIndexKeepsOldTranslationsWhenItsAreaFileIsUnavailable() = runBlocking {
+        val first = repository(this)
+        val oldSite = first.getLaunchSites(BOUNDS).single()
+        assertEquals("From a person", first.loadTranslatedSite(oldSite, "de").texts.single().englishTranslation?.text)
+        renewPublication()
+        val updated = repository(this)
+        val site = updated.getLaunchSites(BOUNDS).single()
+
+        areaUnavailable = true
+        assertEquals("From a person", updated.loadTranslatedSite(site, "de").texts.single().englishTranslation?.text)
+        areaUnavailable = false
+        assertEquals("New English text", updated.loadTranslatedSite(site, "de").texts.single().englishTranslation?.text)
+    }
+
+    private fun renewPublication() {
+        part = PART.replace("From a person", "New English text")
+        index = indexFor(part)
+        manifest = manifest(index = index, date = "2026-02-02")
+    }
+
     private fun repository(scope: CoroutineScope): StaticLaunchSiteRepository {
         val engine = MockEngine { request ->
             val path = request.url.encodedPath
@@ -76,7 +119,7 @@ class LaunchSiteTranslationDiskTest {
                 "/v2/combined/manifest.json.sig" -> respond(ByteArray(64))
                 "/v2/combined/launches/1/1.json" -> respond(TILE)
                 INDEX_PATH -> respond(index)
-                PART_PATH -> respond(PART)
+                PART_PATH -> if (areaUnavailable) respond("", HttpStatusCode.ServiceUnavailable) else respond(part)
                 else -> respond("", HttpStatusCode.NotFound)
             }
         }
@@ -95,7 +138,8 @@ class LaunchSiteTranslationDiskTest {
         }
         return """{"schemaVersion":2,"set":"combined-by-sa","generatedAt":"${date}T00:00:00Z",
             "translations":$ref,"sources":[{"key":"pge"}],"launches":{"tiles":[
-            {"path":"launches/1/1.json","sha256":"${hash(TILE)}","area":"area","north":2,"south":0,"east":2,"west":0}]}}"""
+            {"path":"launches/1/1.json","sha256":"${hash(TILE)}","area":"area",
+             "north":2,"south":0,"east":2,"west":0}]}}"""
     }
 
     private companion object {
@@ -105,8 +149,10 @@ class LaunchSiteTranslationDiskTest {
             "texts":{"description":[{"id":"text","lang":"fr","text":"Original"}]}}]}"""
         const val PART = """{"lang":"en","translations":{"text":"From a person"},
             "machineTranslations":{"text":"Machine"}}"""
-        val INDEX = """{"lang":"en","files":[{"source":"pge","area":"area","path":"pge/area.json",
-            "sha256":"${hash(PART)}"}]}"""
+        val INDEX = indexFor(PART)
+
+        fun indexFor(part: String) = """{"lang":"en","files":[{"source":"pge","area":"area","path":"pge/area.json",
+            "sha256":"${hash(part)}"}]}"""
         val BOUNDS = LaunchSiteBounds(north = 2.0, south = 0.0, west = 0.0, east = 2.0)
 
         fun hash(value: String) = sha256(value.encodeToByteArray())

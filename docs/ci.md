@@ -189,7 +189,8 @@ code. It verifies the manifest signature and the hashes of up to three launch ti
 English translation index and one English area file. It checks that those documents contain usable entries.
 Pull requests and normal test runs make no live requests for this check.
 
-Incompatible data fails the run and opens the issue `Published launch-site data does not fit the apps`.
+If either address fails, the check waits 11 minutes for publication caches to expire and retries
+each failing address once. Incompatible data then fails the run and opens the issue `Published launch-site data does not fit the apps`.
 A passing check at both addresses closes the issue. Connection failures and temporary server errors leave
 the issue alone. Only runs on the default branch can change the issue.
 

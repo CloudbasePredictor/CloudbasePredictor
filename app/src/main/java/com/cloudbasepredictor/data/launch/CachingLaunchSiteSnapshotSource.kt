@@ -86,10 +86,10 @@ class CachingLaunchSiteSnapshotSource(
     )
 
     override suspend fun <T : Any> loadTranslationFile(
-        index: LaunchSiteSnapshotFile,
+        index: LaunchSiteSnapshotFile?,
         file: LaunchSiteSnapshotFile,
         parse: (ByteArray) -> T,
-    ): T = files.loadTranslationFile(index, file, parse)
+    ): LaunchSiteTranslationRead<T> = files.loadTranslationFile(index, file, parse)
 
     override suspend fun retainTranslationFiles(index: LaunchSiteSnapshotFile, paths: Set<String>) =
         files.retainTranslations(index, paths)

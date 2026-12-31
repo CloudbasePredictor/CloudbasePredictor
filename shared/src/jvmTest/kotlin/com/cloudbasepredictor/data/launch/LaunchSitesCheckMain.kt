@@ -9,10 +9,12 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.request.header
 import io.ktor.http.HttpHeaders
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.IOException
+import java.nio.charset.CharacterCodingException
 import java.security.KeyFactory
 import java.security.MessageDigest
 import java.security.Signature
@@ -20,17 +22,17 @@ import java.security.SignatureException
 import java.security.spec.X509EncodedKeySpec
 import kotlin.io.encoding.Base64
 import kotlin.system.exitProcess
+import kotlin.time.Duration.Companion.minutes
 
 /** Samples each published address independently, with the same signature, hashes and parsers as the apps. */
 fun main() {
     val verdicts = runBlocking {
         createCloudbaseHttpClient(OkHttp.create(), checkJson).use { client ->
-            PUBLISHED_LAUNCH_SITES_URLS.mapIndexed { index, address ->
-                checkLaunchSites(client, address).also {
-                    println("Published launch sites, address ${index + 1}: ${it.status} (${it.details}).")
-                }
-            }
+            checkLaunchSitesWithRetry(PUBLISHED_LAUNCH_SITES_URLS) { checkLaunchSites(client, it) }
         }
+    }
+    verdicts.forEachIndexed { index, verdict ->
+        println("Published launch sites, address ${index + 1}: ${verdict.status} (${verdict.details}).")
     }
     val status = when {
         verdicts.any { it.status == "failure" } -> "failure"
@@ -46,6 +48,19 @@ fun main() {
 }
 
 internal data class LaunchSitesVerdict(val status: String, val details: String)
+
+internal suspend fun checkLaunchSitesWithRetry(
+    addresses: List<String>,
+    wait: suspend () -> Unit = { delay(PUBLICATION_SETTLE_TIME) },
+    check: suspend (String) -> LaunchSitesVerdict,
+): List<LaunchSitesVerdict> {
+    val first = addresses.map { check(it) }
+    if (first.all { it.status == "success" }) return first
+    wait()
+    return first.mapIndexed { index, verdict ->
+        if (verdict.status == "success") verdict else check(addresses[index])
+    }
+}
 
 internal suspend fun checkLaunchSites(
     client: HttpClient,
@@ -66,6 +81,8 @@ internal suspend fun checkLaunchSites(
             "failure"
         }
         LaunchSitesVerdict(status, "Request returned HTTP ${exception.statusCode}")
+    } catch (_: CharacterCodingException) {
+        LaunchSitesVerdict("failure", "A translation document contains invalid UTF-8")
     } catch (_: IOException) {
         LaunchSitesVerdict("unreachable", "Could not reach the publication")
     } catch (_: SignatureException) {
@@ -130,6 +147,8 @@ private fun verifySignature(manifest: ByteArray, signature: ByteArray): Boolean 
 private fun checkSha256(data: ByteArray): String =
     MessageDigest.getInstance("SHA-256").digest(data).joinToString("") { "%02x".format(it) }
 
+// A publication can serve cached English indexes for ten minutes.
+private val PUBLICATION_SETTLE_TIME = 11.minutes
 private val TEMPORARY_HTTP_CODES = setOf(408, 429)
 private const val SERVER_ERROR = 500
 private const val MAX_DETAIL = 200

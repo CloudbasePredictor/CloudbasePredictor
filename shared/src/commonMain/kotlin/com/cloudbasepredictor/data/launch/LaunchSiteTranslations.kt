@@ -12,10 +12,11 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-private const val INDEX_PATH = "../translations/en/index.json"
+private val INDEX_PATH = Regex.fromLiteral("../translations/en/index.json")
 internal val TRANSLATION_SEGMENT = Regex("[a-zA-Z0-9_-]+")
+private val PART_PATH = Regex("""${TRANSLATION_SEGMENT.pattern}/${TRANSLATION_SEGMENT.pattern}\.json""")
 private val SHA256_PATTERN = Regex("[0-9a-f]{64}")
-val LAUNCH_TRANSLATION_PATH_PATTERN = Regex("""\.\./translations/en/(?:index|[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+)\.json""")
+val LAUNCH_TRANSLATION_PATH_PATTERN = Regex("""\.\./translations/en/(?:index\.json|${PART_PATH.pattern})""")
 
 internal fun JsonElement?.stringOrNull(): String? =
     (this as? JsonPrimitive)?.takeIf { it.isString }?.content
@@ -40,17 +41,17 @@ internal fun parseEnglishTranslationIndex(bytes: ByteArray): List<LaunchSiteTran
         val source = objectEntry["source"].stringOrNull()?.takeIf(TRANSLATION_SEGMENT::matches)
             ?: return@mapNotNull null
         val area = objectEntry["area"].stringOrNull()?.takeIf(TRANSLATION_SEGMENT::matches) ?: return@mapNotNull null
-        objectEntry.asFile("$source/$area.json")?.let {
+        objectEntry.asFile(PART_PATH)?.let {
             LaunchSiteTranslationPart(source, area, LaunchSiteSnapshotFile("../translations/en/${it.path}", it.sha256))
         }
     }
 }
 
-private fun JsonElement?.asFile(expectedPath: String): LaunchSiteSnapshotFile? {
+private fun JsonElement?.asFile(pathPattern: Regex): LaunchSiteSnapshotFile? {
     val file = this as? JsonObject ?: return null
-    val hash = file["sha256"].stringOrNull()
-    return hash?.takeIf(SHA256_PATTERN::matches)?.takeIf { file["path"].stringOrNull() == expectedPath }
-        ?.let { LaunchSiteSnapshotFile(expectedPath, it) }
+    val path = file["path"].stringOrNull()?.takeIf(pathPattern::matches)
+    val hash = file["sha256"].stringOrNull()?.takeIf(SHA256_PATTERN::matches)
+    return if (path != null && hash != null) LaunchSiteSnapshotFile(path, hash) else null
 }
 
 internal fun parseEnglishTranslations(bytes: ByteArray): Map<String, LaunchTextTranslation> {
@@ -84,28 +85,40 @@ internal class LaunchSiteTranslations(private val source: LaunchSiteSnapshotSour
     suspend fun load(manifest: LaunchSiteSnapshotManifest, area: String): Map<String, LaunchTextTranslation> {
         val index = manifest.englishTranslationIndex ?: return emptyMap()
         return mutex.withLock {
-            if (indexHash != index.sha256) {
-                val fresh = source.loadTranslationFile(index, index, ::parseEnglishTranslationIndex)
-                val listed = fresh.map { it.file.path to it.file.sha256 }.toSet()
-                loaded.keys.retainAll(listed)
-                source.retainTranslationFiles(index, fresh.map { it.file.path }.toSet() + index.path)
-                parts = fresh
-                indexHash = index.sha256
-            }
+            val read = loadIndex(index)
+            val currentIndex = index.takeIf { read.isCurrent }
             val sources = manifest.sources.map { it.key }.toSet()
             val translations = mutableMapOf<String, LaunchTextTranslation>()
-            parts.filter { it.area == area && it.source in sources }.forEach { part ->
+            read.value.filter { it.area == area && it.source in sources }.forEach { part ->
                 val key = part.file.path to part.file.sha256
                 val texts = loaded[key] ?: runCatching {
-                    source.loadTranslationFile(index, part.file, ::parseEnglishTranslations)
+                    source.loadTranslationFile(currentIndex, part.file, ::parseEnglishTranslations)
                 }.onFailure { if (it is CancellationException || it.isFatalRuntimeError()) throw it }
-                    .getOrNull()?.also { loaded[key] = it }.orEmpty()
+                    .getOrNull()?.let { result ->
+                        result.value.also { if (result.isCurrent) loaded[key] = it }
+                    }.orEmpty()
                 texts.forEach { (id, text) ->
                     val existing = translations[id]
                     if (existing == null || existing.isMachine && !text.isMachine) translations[id] = text
                 }
             }
             translations
+        }
+    }
+
+    private suspend fun loadIndex(
+        index: LaunchSiteSnapshotFile,
+    ): LaunchSiteTranslationRead<List<LaunchSiteTranslationPart>> {
+        if (indexHash == index.sha256) return LaunchSiteTranslationRead(parts)
+        return source.loadTranslationFile(index, index, ::parseEnglishTranslationIndex).also { read ->
+            if (read.isCurrent) {
+                val fresh = read.value
+                val listed = fresh.map { it.file.path to it.file.sha256 }.toSet()
+                loaded.keys.retainAll(listed)
+                source.retainTranslationFiles(index, fresh.map { it.file.path }.toSet() + index.path)
+                parts = fresh
+                indexHash = index.sha256
+            }
         }
     }
 }

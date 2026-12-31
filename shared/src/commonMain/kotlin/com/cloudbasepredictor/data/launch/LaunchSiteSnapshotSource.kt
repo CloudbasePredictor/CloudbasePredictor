@@ -16,12 +16,12 @@ interface LaunchSiteSnapshotSource {
 
     suspend fun loadTile(tile: LaunchSiteSnapshotTile): LaunchSiteTileFile
 
-    /** Reads a verified English index or area file from the same snapshot addresses as the tiles. */
+    /** Reads an English index or area file. A null [index] restricts the read to the stored area file. */
     suspend fun <T : Any> loadTranslationFile(
-        index: LaunchSiteSnapshotFile,
+        index: LaunchSiteSnapshotFile?,
         file: LaunchSiteSnapshotFile,
         parse: (ByteArray) -> T,
-    ): T = error("This launch-site source has no translation files.")
+    ): LaunchSiteTranslationRead<T> = error("This launch-site source has no translation files.")
 
     /** Keeps only files listed by the verified English index, including the index itself. */
     suspend fun retainTranslationFiles(index: LaunchSiteSnapshotFile, paths: Set<String>) = Unit
@@ -40,3 +40,6 @@ interface LaunchSiteSnapshotSource {
      */
     suspend fun loadLocalNameIndex(): LaunchSiteNameIndex? = null
 }
+
+/** A translation document read from the current publication or a locally stored fallback. */
+class LaunchSiteTranslationRead<T : Any>(val value: T, val isCurrent: Boolean = true)
