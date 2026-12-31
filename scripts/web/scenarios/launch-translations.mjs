@@ -93,7 +93,7 @@ export async function exerciseLaunchTranslations(client, appUrl) {
   check(
     "an English translation in the German app names both languages",
     germanTranslated.warning === TRANSLATED &&
-      germanTranslated.marks.join() === "Französisch → Englisch · maschinelle Übersetzung",
+      germanTranslated.marks.join() === "Französisch – Englisch · maschinelle Übersetzung",
     JSON.stringify(germanTranslated),
   );
   check(

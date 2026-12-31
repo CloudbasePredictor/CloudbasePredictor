@@ -86,7 +86,7 @@ data class LaunchSiteCardText(
     /** The code of the language for screen readers; null when it is not known. */
     val language: String?,
     val text: String,
-    /** Only for a translation, e.g. "French → English · machine translation": the closed card has no [origin]. */
+    /** Only for a translation, e.g. "French – English · machine translation": the closed card has no [origin]. */
     val translationMark: String? = null,
 )
 
@@ -211,8 +211,7 @@ private fun LaunchSiteText.toCardText(
     val shown = translationFor(texts.languageTag)?.takeIf { it.languages in translated }
     val original = languageName(language, texts)
     val mark = shown?.let {
-        val target = languageName(it.language, texts)?.let { name -> "→ $name" }
-        val languages = listOfNotNull(original, target).joinToString(" ").ifEmpty { null }
+        val languages = listOfNotNull(original, languageName(it.language, texts)).joinToString(" – ").ifEmpty { null }
         listOfNotNull(languages, texts.machineTranslation).joinToString(FACT_SEPARATOR)
     }
     return LaunchSiteCardText(

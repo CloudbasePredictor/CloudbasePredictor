@@ -100,12 +100,12 @@ class LaunchTextTranslationTest {
             return card(app, setOf(pair), text(original, target)).sections.single().texts.single().origin
         }
 
-        assertEquals("FFVL · French → English · machine translation", origin("de", "fr", "en"))
+        assertEquals("FFVL · French – English · machine translation", origin("de", "fr", "en"))
         assertEquals("FFVL · French · machine translation", origin("de", "fr", "de"))
         assertEquals("FFVL · English · machine translation", origin("de", "en", "de"))
-        assertEquals("FFVL · IT → English · machine translation", origin("de", "it", "en"))
+        assertEquals("FFVL · IT – English · machine translation", origin("de", "it", "en"))
         assertEquals("FFVL · machine translation", origin("en", null, "en"))
-        assertEquals("FFVL · → English · machine translation", origin("de", null, "en"))
+        assertEquals("FFVL · English · machine translation", origin("de", null, "en"))
         assertEquals("FFVL · ZH · machine translation", origin("zh-CN", "zh-hant", "zh-hans"))
     }
 
