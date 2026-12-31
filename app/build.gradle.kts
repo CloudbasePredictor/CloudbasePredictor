@@ -98,13 +98,15 @@ android {
         }
     }
 
-    // Room's exported schemas, read by the database migration test.
+    // Room's exported schemas, read by the MigrationTestHelper of Room.
     sourceSets.getByName("androidTest").assets.directories.add("$projectDir/schemas")
     // Screen tests that run both on the host (Robolectric) and on a device.
     listOf("test", "androidTest").forEach { name ->
         sourceSets.getByName(name).kotlin.directories.add("$projectDir/src/sharedTest/java")
         // The recorded day the tests pin their numbers to (src/fixtures/simulated/README.md), not shipped.
         sourceSets.getByName(name).resources.directories.add("$projectDir/src/fixtures")
+        // Room's exported schemas, read by DatabaseMigrationTest.
+        sourceSets.getByName(name).resources.directories.add("$projectDir/schemas")
     }
     // Unit-tests the MapLibre shader patch and the download of the launch sites that the build applies (buildSrc).
     listOf("maplibre", "launchsites").forEach { name ->

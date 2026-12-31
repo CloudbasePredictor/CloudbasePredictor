@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Proves that an update keeps what a pilot has saved. For each earlier release it installs the
-# published APK (signed again with the key of the candidate), fills it through its own screens,
-# installs the candidate over it and checks the data:
+# Proves that an update and a restored backup keep what a pilot has saved. For each earlier release it
+# installs the published APK (signed again with the key of the candidate), fills it through its own
+# screens, installs the candidate over it and checks the data:
 # - two favorites are there by name and open their forecast;
-# - the units, the theme and the weather model are as chosen;
+# - the units, the theme, the map layer, the start without the favorites and the weather model are as chosen;
 # - the saved forecast shows with the network off, in every view;
 # - the app shows no database message, does not crash and logs no linkage error.
 # The favorites and settings also live in preferences and come back from there when the database is
@@ -12,6 +12,12 @@
 # Releases before 1.10.0 kept an encrypted database that the app deletes after the update
 # (LegacyDatabaseCleanup). It promises the favorites and settings but not the saved forecast, so
 # there the check expects the first two and that the old database is gone.
+#
+# Before the update the system backs up the earlier release (backup-device.sh). After the check the app is
+# uninstalled and the candidate installed: the system restores the backup, and the first start without
+# network must show the favorites and settings, the forecast and the weather model not being part of a
+# backup. The same is done with a backup of the candidate, as to the cloud and as to a new phone; to a
+# cloud without encryption nothing may go.
 #
 # Only real data is ever saved, so a local stand-in answers for Open-Meteo (open-meteo-stand-in.mjs).
 # The candidate downloads one forecast from it too: that runs Ktor, OkHttp and the decoding in the
@@ -34,6 +40,8 @@ mkdir -p "$OUT"
 . "$HERE/app-walk.sh"
 # shellcheck source=scripts/ci/stand-in-device.sh
 . "$HERE/stand-in-device.sh"
+# shellcheck source=scripts/ci/backup-device.sh
+. "$HERE/backup-device.sh"
 
 # What the steps look for: texts or content descriptions. They are the same in every release so far;
 # when a screen changes, add its new label here with "|" and keep the old one for earlier releases.
@@ -49,6 +57,10 @@ UNITS_BEFORE="Metric (km/h)|Metric (m/s)"
 UNITS="Imperial (mph, ft)"
 THEME_BEFORE="Auto (system)"
 THEME="Dark"
+START="Start with favorites"
+LAYER="Topo|OpenTopoMap"
+# How the line at the bottom of the map begins with that layer.
+LAYER_CREDIT="© OpenTopoMap"
 MODEL_BEFORE="ICON Seamless"
 MODEL="GFS Seamless"
 VIEWS="Stuve Wind Cloud Thermic"
@@ -89,7 +101,7 @@ network() {
 undo_device() {
   local left=""
   if [ -n "$changed" ]; then
-    left="$(undo_stand_in)"
+    left="$(undo_backup)$(undo_stand_in)"
     [ -n "$was_offline" ] || network on || left="$left network"
     [ -n "$was_root" ] || { adb unroot >/dev/null; adb wait-for-device; }
   fi
@@ -135,7 +147,7 @@ has_file() { [ "$(adb shell "[ -e /data/data/$PKG/$1 ] && echo yes" | tr -d '\r'
 start_app() { adb shell am start -W -n "$PKG/.MainActivity" >/dev/null; }
 
 no_database_message() {
-  ! grep -qE "text=\"($DATABASE_MESSAGES)\"" "$OUT/ui.xml" || fail "after the update from v$1 the app shows a database message; see last.png"
+  ! grep -qE "text=\"($DATABASE_MESSAGES)\"" "$OUT/ui.xml" || fail "after $1 the app shows a database message; see last.png"
 }
 
 # Presses Back once and waits until the list of places is gone: a second Back would leave the app.
@@ -194,6 +206,57 @@ wait_saved() {
   done
 }
 
+# Prints "x y true|false" of the switch in the same row as the label.
+find_switch() {
+  python3 -I - "$OUT/ui.xml" "$1" <<'PY'
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+try:
+    nodes = [(n, *map(int, re.findall(r"\d+", n.get("bounds", "")))) for n in ET.parse(sys.argv[1]).iter("node")]
+except ET.ParseError:
+    sys.exit(1)
+for label, _, y1, _, y2 in nodes:
+    if label.get("text") != sys.argv[2]:
+        continue
+    for node, left, top, right, bottom in nodes:
+        if node.get("checkable") == "true" and top <= (y1 + y2) // 2 <= bottom:
+            print((left + right) // 2, (top + bottom) // 2, node.get("checked"))
+            sys.exit(0)
+sys.exit(1)
+PY
+}
+
+turn_off() {
+  local deadline=$((SECONDS + 30)) found
+  until found="" && dump && found="$(find_switch "$1")" && [ "${found##* }" = false ]; do
+    [ "$SECONDS" -lt "$deadline" ] || fail "the switch \"$1\" did not go off"
+    # shellcheck disable=SC2086 # "x y"
+    [ -z "$found" ] || adb shell input tap ${found% *}
+    sleep 1
+  done
+  echo "turned off $1"
+}
+
+# The button moves while the lines below it change, so this looks again after every tap.
+choose_layer() {
+  local deadline=$((SECONDS + 90)) xy
+  until dump && grep -q "text=\"$LAYER_CREDIT" "$OUT/ui.xml"; do
+    [ "$SECONDS" -lt "$deadline" ] || fail "the map layer was not chosen (\"$MAP\", \"$LAYER\")"
+    if find_node label "$ADD_FAVORITE" >/dev/null; then
+      close_favorites
+    elif xy="$(find_node label "$LAYER")" || xy="$(find_node label "$MAP")"; then
+      # shellcheck disable=SC2086 # "x y"
+      adb shell input tap $xy
+    else
+      dismiss_foreign_anr || true
+    fi
+    sleep 1
+  done
+  echo "chose the map layer"
+}
+
 add_favorite() {
   open_favorites
   step tap label "$ADD_FAVORITE"
@@ -208,15 +271,22 @@ choose() {
   step see label "$2"
 }
 
-fill() {
-  local version="$1"
+# What an update and a backup both keep.
+fill_saved() {
   start_app
   open_settings
   choose "$THEME_BEFORE" "$THEME"
   choose "$UNITS_BEFORE" "$UNITS"
+  turn_off "$START"
   step tap label "$BACK"
+  choose_layer
   add_favorite "$FIRST" "$FIRST_AT"
   add_favorite "$SECOND" "$SECOND_AT"
+}
+
+fill() {
+  local version="$1"
+  fill_saved
   open_favorites
   step tap label "$FIRST"
   wait_served "$FIRST_AT" "$version"
@@ -225,6 +295,85 @@ fill() {
   wait_served "$FIRST_AT gfs_seamless" "$version"
   forecast_ready "$MODEL"
   adb exec-out screencap -p > "$OUT/before.png"
+}
+
+# Starts the candidate and looks for all of fill_saved; the argument says what may have lost it.
+check_saved() {
+  local cause="$1" deadline
+  start_app
+  open_settings
+  no_database_message "$cause"
+  step see label "$THEME" 30 "$cause lost the theme: Settings does not show \"$THEME\""
+  step see label "$UNITS" 30 "$cause lost the units: Settings does not show \"$UNITS\""
+  case "$(find_switch "$START")" in
+    *false) echo "see $START off" ;;
+    *) fail "$cause lost the choice \"$START\": it is not off" ;;
+  esac
+  step tap label "$BACK"
+  deadline=$((SECONDS + 30))
+  until dump && grep -q "text=\"$LAYER_CREDIT" "$OUT/ui.xml"; do
+    [ "$SECONDS" -lt "$deadline" ] || fail "$cause lost the map layer: the map does not name \"$LAYER_CREDIT\""
+    sleep 1
+  done
+  open_favorites
+  step see label "$SECOND" 30 "$cause lost the favorite $SECOND"
+  step see label "$FIRST" 30 "$cause lost the favorite $FIRST"
+  no_database_message "$cause"
+}
+
+# Leaving the app first lets it write its preferences, as before any update from a store.
+leave_app() {
+  adb shell input keyevent KEYCODE_HOME
+  sleep 2
+}
+
+# back_up_as KIND WHOSE
+back_up_as() {
+  local result
+  result="$(back_up "$1")"
+  [ "$result" = Success ] || fail "the system made no backup ($1) of $2: ${result:-no result}"
+  echo "backed up $2 ($1)"
+}
+
+# Installs the candidate on a phone without the app; the system restores the backup by itself.
+check_restore() {
+  local cause="the restored backup of $1" deadline
+  adb uninstall "$PKG" >/dev/null
+  adb logcat -c
+  adb logcat -b crash -c
+  adb install --no-incremental "$APK" >/dev/null
+  deadline=$((SECONDS + 20))
+  until has_file shared_prefs/favorite_places_backup.xml; do
+    [ "$SECONDS" -lt "$deadline" ] || fail "the system restored nothing from the backup of $1"
+    sleep 1
+  done
+  check_saved "$cause"
+  adb exec-out screencap -p > "$OUT/restored.png"
+  drop_backup
+  app_is_healthy || finish 1
+  echo "The backup of $1 is restored"
+}
+
+check_candidate_backup() {
+  local result
+  OUT="$REPORTS/backup-v$CANDIDATE"
+  mkdir -p "$OUT"
+  echo "== backups of the candidate"
+  adb uninstall "$PKG" >/dev/null 2>&1 || true
+  adb install --no-incremental "$APK" >/dev/null
+  set_proxy :0
+  fill_saved
+  leave_app
+  result="$(back_up unencrypted)"
+  case "$result" in
+    "Transport rejected package"*) echo "nothing goes to a cloud without encryption" ;;
+    *) fail "a backup without encryption was not refused: ${result:-no result}" ;;
+  esac
+  back_up_as cloud "the candidate"
+  check_restore "the candidate (cloud)"
+  leave_app
+  back_up_as transfer "the candidate"
+  check_restore "the candidate (transfer to a new phone)"
 }
 
 check_from() {
@@ -240,9 +389,7 @@ check_from() {
   adb install --no-incremental "$apk" >/dev/null
   set_proxy "127.0.0.1:$STAND_IN_PORT"
   fill "$version"
-  # Leaving the app first lets it write its preferences, as before any update from a store.
-  adb shell input keyevent KEYCODE_HOME
-  sleep 2
+  leave_app
   if has_file databases/cloudbase_predictor.db; then
     encrypted=1
     before="encrypted database"
@@ -251,6 +398,7 @@ check_from() {
     before="$DATABASE"
   fi
   echo "before: $before"
+  back_up_as cloud "v$version"
 
   # The update, and the first start with the network off.
   set_proxy :0
@@ -258,16 +406,7 @@ check_from() {
   adb logcat -b crash -c
   adb install -r --no-incremental "$APK" >/dev/null
   served="$(grep -c '^served ' "$SERVED" || true)"
-  start_app
-  open_settings
-  no_database_message "$version"
-  step see label "$THEME" 30 "the update from v$version lost the theme: Settings does not show \"$THEME\""
-  step see label "$UNITS" 30 "the update from v$version lost the units: Settings does not show \"$UNITS\""
-  step tap label "$BACK"
-  open_favorites
-  step see label "$SECOND" 30 "the update from v$version lost the favorite $SECOND"
-  step see label "$FIRST" 30 "the update from v$version lost the favorite $FIRST"
-  no_database_message "$version"
+  check_saved "the update from v$version"
 
   if [ -n "$encrypted" ]; then
     ! has_file databases/cloudbase_predictor.db || fail "the encrypted database of v$version is still there after the update"
@@ -299,9 +438,12 @@ check_from() {
   wait_served "$SECOND_AT" "$CANDIDATE"
   step see label "$SECOND"
   forecast_ready "downloaded"
-  no_database_message "$version"
+  no_database_message "the update from v$version"
   app_is_healthy || finish 1
   echo "Update from v$version keeps the data"
+
+  set_proxy :0
+  check_restore "v$version"
 }
 
 prepare_device
@@ -315,6 +457,7 @@ work=/tmp/cloudbase-update-check
 changed=1
 root_adb
 network off || fail "the network of the emulator did not go off"
+prepare_backup
 trust_stand_in -days 2
 start_stand_in "$HERE/../../app/src/main/assets/simulated/brauneck_showcase.json" "$work/requests.log"
 CANDIDATE="$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' "$HERE/../../app/build.gradle.kts")"
@@ -326,5 +469,8 @@ while IFS=$'\t' read -r version schema apk _ <&3; do
   echo "v$version took $((SECONDS - started)) s"
 done 3< "$RELEASES"
 [ "$checked" -gt 0 ] || fail "no earlier release was checked"
-echo "Checked the update from $checked earlier releases"
+started=$SECONDS
+check_candidate_backup
+echo "the backups of the candidate took $((SECONDS - started)) s"
+echo "Checked the update and the backup from $checked earlier releases and the backups of the candidate"
 finish 0

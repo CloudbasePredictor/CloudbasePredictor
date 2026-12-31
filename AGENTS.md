@@ -25,7 +25,7 @@ Compile-check instrumentation tests without running:
 
 Where a UI test belongs (details in `docs/ci.md`, "Screen tests on the host"):
 - `app/src/sharedTest`: a new test of a single screen or view, also with its view model and an in-memory database. It runs with the unit tests and again in the instrumented suite.
-- `app/src/androidTest`: only what needs a device: the real map, permissions, system bars, the keyboard, system gestures, database files (migrations, damage, row size), the whole app.
+- `app/src/androidTest`: only what needs a device: the real map, permissions, system bars, the keyboard, system gestures, database files (damage, row size), the whole app.
 
 Recommended regular order:
 - unit tests

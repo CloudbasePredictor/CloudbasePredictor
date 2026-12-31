@@ -98,6 +98,16 @@ jobs:
       - name: Run unit tests
         run: ./gradlew :app:testDebugUnitTest
 
+      # The build exports the schema of the database. A changed one that is not committed would hide from
+      # check-schemas.sh and from the next migration test.
+      - name: Check that the exported database schemas are committed
+        run: |
+          changed="$(git status --porcelain -- app/schemas)"
+          if [ -n "$changed" ]; then
+            printf '::error::the build exports other database schemas than the committed ones:\n%s\n' "$changed"
+            exit 1
+          fi
+
       - name: Run engine tests (JVM, Android host and Wasm)
         run: ./gradlew :engine:allTests
 

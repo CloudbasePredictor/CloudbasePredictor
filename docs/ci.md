@@ -10,7 +10,7 @@ pull request cancels its unfinished run.
 
 | Job | What it checks |
 |---|---|
-| `Repository` | forbidden files, the 1.5 MiB file limit and no JVM toolchain request in the Gradle build (`scripts/ci/check-repo.sh`); secrets in the whole history and the tree (`scripts/ci/check-secrets.sh`, gitleaks); workflows and shell scripts (`scripts/ci/lint-workflows.sh`: actionlint, zizmor, shellcheck); release version consistency; a report of the texts that only the Android or only the web catalog has (`scripts/i18n/compare-catalogs.mjs`, listed in the job summary, never failing for a difference) |
+| `Repository` | forbidden files, the 1.5 MiB file limit and no JVM toolchain request in the Gradle build (`scripts/ci/check-repo.sh`); the database schemas of releases (`scripts/ci/check-schemas.sh`); secrets in the whole history and the tree (`scripts/ci/check-secrets.sh`, gitleaks); workflows and shell scripts (`scripts/ci/lint-workflows.sh`: actionlint, zizmor, shellcheck); release version consistency; a report of the texts that only the Android or only the web catalog has (`scripts/i18n/compare-catalogs.mjs`, listed in the job summary, never failing for a difference) |
 | `Android` | `android-verify.yml`: detekt, Android Lint (`lintDebug`, `lintRelease`), unit tests (the screen tests of `app/src/sharedTest` among them), engine tests (JVM, Android host, Wasm), androidTest compilation, and a release rehearsal: the minified APK and app bundle signed with a throwaway key, signature check, R8 mapping, 16 KB page alignment (`scripts/android/check-16kb.sh`) and the release permission snapshot (`scripts/android/check-permissions.sh`) |
 | `Web` | `web-verify.yml`, side by side: `tests` (the tests of the repository scripts (`npm test`), shared tests (JVM, Android host, browser Wasm), web tests, static analysis) and `build` (the production bundle); after `build`, on its artifact, the browser release gate in two shards and the mobile WebKit input gate (Linux, in the official Playwright image of the locked version) |
 | `F-Droid scanner` | `fdroid-scan.yml`: F-Droid's `fdroid scanner` over the committed source (`scripts/ci/fdroid-scan.sh`), which refuses non-free dependencies, bundled binaries and archives. It downloads fdroidserver from PyPI and the current signatures from GitLab Pages (three attempts); when a download fails the job fails without a scan, so re-run it. F-Droid's build is not part of it: see `fdroid` below |
@@ -70,7 +70,7 @@ scheduled run opens the issue `Periodic checks are failing`; the next passing ru
 | `live-backend` | manual only: live backend tests (real Open-Meteo API), `:app:connectedLiveBackendTest` |
 | `screenshots` | `:app:connectedScreenshotTest`: the phone screens and, in `LargeScreenScreenshotCaptureTest`, the real app shell in a phone on its side, a foldable and a tablet both ways (the panes in every view, each pane alone, Settings and About), named `<screen>__<window>.png`; the images are uploaded as the `screenshots` artifact. A report compares them with the newest `master` run that has the same artifact (`scripts/ci/screenshot-baseline.sh`, `scripts/ci/compare-screenshots.mjs`): the job summary lists every image that is not byte-identical, and the `screenshots-report` artifact holds a contact sheet (`index.html`) grouped by window with before, after and the difference. The one image with the real map, `map_selected_point.png`, is shown but not compared, since its tiles arrive at different times. The report never fails the job |
 | `design-screenshots` | `:app:connectedDesignSystemScreenshotTest`, the broad design-system set; uploaded as the `design-screenshots` artifact, with the same report as `design-screenshots-report` |
-| `release-smoke` | the minified release APK, built as the release rehearsal builds it and signed with a throwaway key, installed on an API 34 emulator and walked through by `scripts/ci/release-smoke.sh`: map, Settings (simulated data), a favorite added by coordinates and every forecast view. Fails when the app dies, logs a linkage error, or a forecast view does not load (the release build strips logging and the forecast screen catches a missing serializer into its error state), which is how an R8 break shows. Then the update check (below) installs it over earlier releases. Screenshots, logs and the R8 mapping are uploaded as `release-smoke-reports`. Required before a release tag (`RELEASE.md`, step 4); ignores `tests` |
+| `release-smoke` | the minified release APK, built as the release rehearsal builds it and signed with a throwaway key, installed on an API 34 emulator and walked through by `scripts/ci/release-smoke.sh`: map, Settings (simulated data), a favorite added by coordinates and every forecast view. Fails when the app dies, logs a linkage error, or a forecast view does not load (the release build strips logging and the forecast screen catches a missing serializer into its error state), which is how an R8 break shows. Then the update check (below) installs it over earlier releases and restores backups into it. Screenshots, logs and the R8 mapping are uploaded as `release-smoke-reports`. Required before a release tag (`RELEASE.md`, step 4); ignores `tests` |
 | `fdroid` | the F-Droid scanner of every pull request (`fdroid-scan.yml`) again, with the signatures of the day, and F-Droid's `fdroid build` of this commit (`scripts/ci/fdroid-build.sh`, see below). Required before a release tag (`RELEASE.md`, step 4) |
 | `codeql-kotlin` | CodeQL `java-kotlin` analysis of a debug build |
 
@@ -80,16 +80,34 @@ The update check of `release-smoke` (`scripts/ci/update-check.sh`) proves that a
   with an older database schema and one several releases back, downloads their published APKs and signs
   them with the key of the run. It fails when the newest one has no usable APK; for the other two the next
   older release takes the place of one without.
-- Each one is filled through its own screens: two favorites, theme, units, weather model and a downloaded
-  forecast. After the update the favorites and settings must be there, and the saved forecast must show
-  with the network off in every view. Releases before 1.10.0 had an encrypted database, which the app
-  deletes: from those the favorites and settings must survive, not the saved forecast.
+- Each one is filled through its own screens: two favorites, theme, units, map layer, "Start with favorites"
+  off, weather model and a downloaded forecast. After the update the favorites and settings must be there,
+  and the saved forecast must show with the network off in every view. Releases before 1.10.0 had an
+  encrypted database, which the app deletes: from those the favorites and settings must survive, not the
+  saved forecast.
+- It also makes real backups with the system's backup manager and its local test transport
+  (`scripts/ci/backup-device.sh`): one of each earlier release before its update and, of the candidate, one as to
+  the cloud and one as to a new phone. After each, the app is uninstalled, the candidate is installed, the
+  system restores by itself, and the first start without network must show the favorites, theme, units, map
+  layer and "Start with favorites". The weather model and the saved forecast are not in the backup. A backup
+  to a cloud without client-side encryption must be refused. Not covered: Google's own transport and the
+  rules for Android 11 and older (`res/xml/backup_rules.xml`), since the emulator runs Android 14; a unit
+  test checks that those name the right file. The backup settings of the emulator are put back at the end.
 - Only real data is saved, so `scripts/ci/open-meteo-stand-in.mjs` answers for Open-Meteo with the bundled
   recording, moved to today. It is the HTTP proxy of an emulator without network and refuses every other
   host. A CA made for the run is added to the emulator's trust store and removed at the end; if the check
   reports that something was not undone, reboot the emulator. `scripts/ci/stand-in-device.sh` holds this
   part; the store pictures use it too (`docs/store/README.md`).
 - When a screen changes, add its new label to the table at the top of `update-check.sh` and keep the old one.
+
+Changes of the database are checked in every pull request, so that no phone loses its saved data in silence:
+
+- `DatabaseMigrationTest` (`app/src/sharedTest`) makes a database of every earlier version from the exported
+  schemas in `app/schemas`, with a row in each table, and opens it as the app does. A version without a
+  migration fails it. The versions come from the database itself.
+- `scripts/ci/check-schemas.sh` fails when a schema that the newest release has was changed or deleted: raise
+  the version and add a migration instead.
+- The `Unit Tests` job fails when the build exports a schema that is not committed.
 
 When tests fail, the job summary lists them with the first line of their message
 (`scripts/ci/failed-tests.mjs`, from the result XML).
@@ -175,8 +193,8 @@ sets the Android version and the screen, a small phone.
 
 A new test of a single screen or view goes there, with `@RunWith(AndroidJUnit4::class)`. `app/src/androidTest`
 is for what needs a device: the real map, permissions, system bars, the keyboard, system gestures, database
-files (migrations, damage, the size limit of a row) and the whole app. Room in memory works on the host. A class
-that needs both is split. On the host:
+files (damage, the size limit of a row) and the whole app. Room works on the host, in memory and with the
+files of `DatabaseMigrationTest`. A class that needs both is split. On the host:
 
 - There is no native map: wrap the content in `LocalInspectionMode provides true`, which leaves the map out.
 - The test is the main thread: a `waitUntil` that only reads a view model never lets a load finish. Call
@@ -231,6 +249,7 @@ repository.
 ```bash
 bash scripts/ci/check-repo.sh
 bash scripts/ci/check-secrets.sh
+bash scripts/ci/check-schemas.sh         # needs the version tags
 bash scripts/ci/lint-workflows.sh        # needs shellcheck; zizmor runs offline without GH_TOKEN
 node scripts/release/verify-version.mjs --remote-tags
 npm test
