@@ -101,11 +101,11 @@ class MapLocationPermissionTest {
 
         composeRule.onNodeWithTag(MapTestTags.NEAR_ME_BUTTON).performClick()
         // The prompt covers the map, whose card says meanwhile that the location is asked for.
+        waitUntil { device.hasObject(DENY_BUTTON) }
         // The system drops a touch while the prompt still opens, so a button that stays is pressed again.
         waitUntil {
-            val button = device.findObject(DENY_BUTTON)
-            button?.click()
-            button != null && device.wait(Until.gone(DENY_BUTTON), PROMPT_CLOSE_MILLIS)
+            device.findObject(DENY_BUTTON)?.click()
+            device.wait(Until.gone(DENY_BUTTON), PROMPT_CLOSE_MILLIS)
         }
 
         waitForText(context.getString(R.string.action_open_settings))
