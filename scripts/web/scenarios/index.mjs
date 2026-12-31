@@ -82,9 +82,9 @@ export const SCENARIOS = Object.freeze([
   {
     name: "forecast-views",
     seconds: 16,
-    run: async ({ client, appUrl }) => {
+    run: async ({ client, appUrl, apiMocks }) => {
       await openSharedForecast(client, appUrl);
-      const forecastModes = await exerciseForecastModes(client);
+      const forecastModes = await exerciseForecastModes(client, apiMocks);
       await exerciseModelSheet(client);
       return { forecastModes };
     },

@@ -15,12 +15,15 @@ import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.screens.forecast.ForecastChartCache
 import com.cloudbasepredictor.web.i18n.englishWebForecastStrings
 import com.cloudbasepredictor.web.i18n.russianWebForecastStrings
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotSame
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class WebForecastPresentationTest {
@@ -99,6 +102,61 @@ class WebForecastPresentationTest {
         assertTrue(state.thermicChart.timeSlots.isNotEmpty())
         assertTrue(state.windChart.hours.isNotEmpty())
         assertTrue(state.cloudChart.hours.isNotEmpty())
+    }
+
+    @Test
+    fun changingTheHourAfterMidnightOnlyRebuildsStuve() {
+        val chartCache = ForecastChartCache()
+        val input = presentationInput(twoDaysOfHourlyData())
+        val today = buildWebForecastReadyState(input, chartCache)
+        val afterMidnight = input.copy(nowMillis = NOW_MILLIS + 12 * 3_600_000L)
+        val firstHour = buildWebForecastReadyState(afterMidnight, chartCache)
+        val secondHour = buildWebForecastReadyState(afterMidnight.copy(hour = 16), chartCache)
+
+        assertEquals("2026-07-12", firstHour.dayChips.single().date)
+        assertEquals(16, secondHour.stuveChart.selectedHour)
+        assertEquals(19f, firstHour.stuveChart.temperatureProfile.first().temperatureC)
+        assertNotSame(today.thermicChart, firstHour.thermicChart)
+        assertNotSame(today.stuveChart, firstHour.stuveChart)
+        assertNotSame(today.windChart, firstHour.windChart)
+        assertNotSame(today.cloudChart, firstHour.cloudChart)
+        assertSame(firstHour.thermicChart, secondHour.thermicChart)
+        assertNotSame(firstHour.stuveChart, secondHour.stuveChart)
+        assertSame(firstHour.windChart, secondHour.windChart)
+        assertSame(firstHour.cloudChart, secondHour.cloudChart)
+    }
+
+    @Test
+    fun anotherDayAndAnotherForecastReplaceAllFourChartModels() {
+        val chartCache = ForecastChartCache()
+        val twoDays = twoDaysOfHourlyData()
+        val input = presentationInput(twoDays)
+        val first = buildWebForecastReadyState(input, chartCache)
+        val secondDay = input.copy(dayIndex = 1)
+        val second = buildWebForecastReadyState(secondDay, chartCache)
+        val refreshedInput =
+            secondDay.copy(result = input.result.copy(hourlyData = twoDays.copy(), fetchedAtMillis = NOW_MILLIS + 1))
+        val refreshed = buildWebForecastReadyState(refreshedInput, chartCache)
+        val localized = buildWebForecastReadyState(
+            refreshedInput.copy(forecastStrings = russianWebForecastStrings, unitPreset = UnitPreset.IMPERIAL),
+            chartCache,
+        )
+
+        assertEquals("2026-07-12", second.dayChips[second.selectedDayIndex].date)
+        assertNotSame(first.thermicChart, second.thermicChart)
+        assertNotSame(first.stuveChart, second.stuveChart)
+        assertNotSame(first.windChart, second.windChart)
+        assertNotSame(first.cloudChart, second.cloudChart)
+        assertNotSame(second.thermicChart, refreshed.thermicChart)
+        assertNotSame(second.stuveChart, refreshed.stuveChart)
+        assertNotSame(second.windChart, refreshed.windChart)
+        assertNotSame(second.cloudChart, refreshed.cloudChart)
+        assertEquals(UnitPreset.IMPERIAL, localized.unitPreset)
+        assertTrue(refreshed.forecastText != localized.forecastText)
+        assertSame(refreshed.thermicChart, localized.thermicChart)
+        assertSame(refreshed.stuveChart, localized.stuveChart)
+        assertSame(refreshed.windChart, localized.windChart)
+        assertSame(refreshed.cloudChart, localized.cloudChart)
     }
 
     @Test
@@ -268,6 +326,16 @@ class WebForecastPresentationTest {
         forecastStrings = englishWebForecastStrings,
         nowMillis = NOW_MILLIS,
     )
+
+    private fun twoDaysOfHourlyData(): HourlyForecastData {
+        val data = sampleHourlyData()
+        val tomorrow = "2026-07-12"
+        val tomorrowPoints = data.hourlyPoints.map { it.copy(date = tomorrow, temperature2mC = 19.0) }
+        return data.copy(
+            dailyForecasts = data.dailyForecasts + data.dailyForecasts.single().copy(date = tomorrow),
+            hourlyPoints = data.hourlyPoints + tomorrowPoints,
+        )
+    }
 
     private fun sampleHourlyData(): HourlyForecastData {
         val pressureLevels = listOf(

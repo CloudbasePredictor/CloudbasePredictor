@@ -67,6 +67,7 @@ size, prevents MapLibre from being linked into a script loaded directly by
 `index.html`, and requires the privacy policy page. `check-browser-release.mjs` serves the production files with
 gzip, starts headless Chromium at a mobile viewport, and uses the Chrome
 DevTools Protocol (CDP) to measure startup and exercise the release build.
+The job summary shows web startup and forecast-ready times when available.
 
 Chromium uses a disposable profile with `--password-store=basic` so startup does
 not depend on a desktop keyring. On a headless Linux host, opening the cookie

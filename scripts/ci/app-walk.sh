@@ -79,6 +79,18 @@ prepare_device() {
   adb shell settings put global hide_error_dialogs 1
 }
 
+start_app() {
+  local launch status=0 total
+  launch="$(adb shell am start -W -n "$PKG/.MainActivity")" || status=$?
+  printf '%s\n' "$launch"
+  [ "$status" -eq 0 ] || return "$status"
+  [ -n "${GITHUB_STEP_SUMMARY:-}" ] || return 0
+  total="$(awk '/^TotalTime:[[:space:]]+[0-9]+[[:space:]]*$/ { print $2 + 0; exit }' <<< "$launch")"
+  if [ -n "$total" ]; then
+    printf '\n- Android app start: %s ms\n' "$total" 2>/dev/null >> "$GITHUB_STEP_SUMMARY" || true
+  fi
+}
+
 # Dumps the screen to $OUT/ui.xml. A failed dump ("could not get idle state" while the map redraws)
 # leaves the file empty, so nothing is ever matched against the previous screen; callers retry.
 dump() {

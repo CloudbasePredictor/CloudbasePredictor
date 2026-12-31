@@ -6,9 +6,17 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cloudbasepredictor.data.forecast.ForecastCacheRecord
 import com.cloudbasepredictor.data.forecast.KeyModel
 import com.cloudbasepredictor.data.forecast.ModelRun
+import com.cloudbasepredictor.data.places.ForecastSummary
+import com.cloudbasepredictor.data.places.ForecastSummaryStore
+import com.cloudbasepredictor.data.places.PLACES_SUMMARY_VERSION
+import com.cloudbasepredictor.model.ForecastModel
+import com.cloudbasepredictor.model.SavedPlace
+import java.util.Collections
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -17,8 +25,15 @@ import org.junit.runner.RunWith
 /** The saved forecasts in the real database, in memory. `ForecastCacheRowSizeTest` covers the limit of rows. */
 @RunWith(AndroidJUnit4::class)
 class RoomForecastCacheStoreTest {
+    private val forecastQueries = Collections.synchronizedList(mutableListOf<String>())
     private val database =
-        Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java).build()
+        Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java)
+            .setQueryCallback({ sql, _ ->
+                if (sql.trimStart().startsWith("SELECT", ignoreCase = true) && "forecast_cache" in sql) {
+                    forecastQueries.add(sql)
+                }
+            }, { it.run() })
+            .build()
     private val dao = database.forecastCacheDao()
     private val store = RoomForecastCacheStore(dao)
 
@@ -93,6 +108,25 @@ class RoomForecastCacheStoreTest {
         }
         assertNull(summaries.getValue("wallberg").summaryJson)
         assertNull(store.readSummaries(listOf("brauneck"), "icon_d2").single().summaryJson)
+    }
+
+    @Test
+    fun placesWithCurrentSummariesUseOneQueryWithoutReadingTheHourlyForecasts() = runBlocking {
+        val places = listOf(
+            SavedPlace("brauneck", "Brauneck", 47.66, 11.52, isFavorite = true),
+            SavedPlace("wallberg", "Wallberg", 47.66, 11.77, isFavorite = true),
+        )
+        val summary = ForecastSummary(PLACES_SUMMARY_VERSION, terrainKnown = false, days = emptyList())
+        val summaryJson = Json.encodeToString(ForecastSummary.serializer(), summary)
+        places.forEach { store.upsert(RECORD.copy(placeId = it.id, summaryJson = summaryJson)) }
+        forecastQueries.clear()
+
+        val shown = ForecastSummaryStore(store, Json) { _, _ -> null }.saved(places, ForecastModel.BEST_MATCH)
+
+        assertEquals(places.associate { it.id to summary }, shown.mapValues { it.value.summary })
+        assertEquals(1, forecastQueries.size)
+        val query = forecastQueries.single()
+        assertFalse("Read hourly data: $query", "hourlyDataJson" in query || '*' in query)
     }
 
     @Test

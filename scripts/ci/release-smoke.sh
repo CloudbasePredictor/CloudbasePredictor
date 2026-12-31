@@ -31,7 +31,7 @@ adb install -r "$APK"
 adb logcat -c
 adb logcat -b crash -c
 
-adb shell am start -W -n "$PKG/.MainActivity"
+start_app
 
 # Settings: the data source labels are not translated (SettingsScreen).
 step tap content-desc Settings 60

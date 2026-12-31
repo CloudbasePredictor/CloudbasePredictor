@@ -51,40 +51,39 @@ data class ForecastRenderInput(
 )
 
 /** Builds a validated ready-state, or throws [IncompleteForecastDataException]. */
-fun buildForecastReadyUiState(input: ForecastRenderInput): ForecastReadyUiState =
-    buildForecastReadyUiStateOrNull(input) ?: throw IncompleteForecastDataException()
+fun buildForecastReadyUiState(
+    input: ForecastRenderInput,
+    chartCache: ForecastChartCache = ForecastChartCache(),
+): ForecastReadyUiState =
+    buildForecastReadyUiStateOrNull(input, chartCache) ?: throw IncompleteForecastDataException()
 
 /**
- * Builds all four charts only when the selected daily date has their required hourly inputs.
+ * Prepares all four charts when the selected daily date has their required hourly inputs.
  *
  * Shells may supply localized labels, including progressive day chips whose data has not loaded
  * yet. Selecting such a day returns null; hourly data from another date is never substituted.
  */
-fun buildForecastReadyUiStateOrNull(input: ForecastRenderInput): ForecastReadyUiState? {
+fun buildForecastReadyUiStateOrNull(
+    input: ForecastRenderInput,
+    chartCache: ForecastChartCache = ForecastChartCache(),
+): ForecastReadyUiState? {
     val resolvedDayChips = input.dayChips
         ?: buildForecastDayChips(input.hourlyData.dailyForecasts, input.today, EnglishForecastTexts)
     if (resolvedDayChips.isEmpty()) return null
     val safeDayIndex = input.selectedDayIndex.coerceIn(0, resolvedDayChips.lastIndex)
     val selection = input.hourlyData.validatedSelection(safeDayIndex, input.stuveHour) ?: return null
     val foehn = buildForecastFoehn(input.foehn, resolvedDayChips, safeDayIndex)
+    val charts = chartCache.chartsFor(input.hourlyData, selection.hourlyDayIndex)
 
     return ForecastReadyUiState(
         selectedPlace = input.place,
         selectedForecastMode = input.selectedForecastMode,
         selectedDayIndex = safeDayIndex,
         chartViewport = input.chartViewport,
-        thermicChart = buildThermicChartFromData(input.hourlyData, dayIndex = selection.hourlyDayIndex),
-        stuveChart = buildStuveChartFromData(
-            hourlyData = input.hourlyData,
-            dayIndex = selection.hourlyDayIndex,
-            hour = selection.stuveHour,
-        ),
-        windChart = buildWindChartFromData(
-            hourlyData = input.hourlyData,
-            dayIndex = selection.hourlyDayIndex,
-            maxAltitudeKm = input.chartViewport.visibleTopAltitudeKm,
-        ),
-        cloudChart = buildCloudChartFromData(input.hourlyData, dayIndex = selection.hourlyDayIndex),
+        thermicChart = charts.thermic,
+        stuveChart = charts.stuve(selection.stuveHour),
+        windChart = charts.wind(input.chartViewport.visibleTopAltitudeKm),
+        cloudChart = charts.cloud,
         dayChips = foehn?.dayChips ?: resolvedDayChips,
         forecastText = input.forecastText ?: buildForecastSummary(
             texts = EnglishForecastTexts,

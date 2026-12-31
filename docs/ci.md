@@ -74,6 +74,8 @@ scheduled run opens the issue `Periodic checks are failing`; the next passing ru
 | `fdroid` | the F-Droid scanner of every pull request (`fdroid-scan.yml`) again, with the signatures of the day, and F-Droid's `fdroid build` of this commit (`scripts/ci/fdroid-build.sh`, see below). Required before a release tag (`RELEASE.md`, step 4) |
 | `codeql-kotlin` | CodeQL `java-kotlin` analysis of a debug build |
 
+The release smoke job summary shows the Android start time from `am start -W` when available.
+
 The update check of `release-smoke` (`scripts/ci/update-check.sh`) proves that an update keeps saved data:
 
 - `scripts/ci/earlier-releases.mjs` picks the newest release up to the candidate's version, the newest one

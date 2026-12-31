@@ -10,6 +10,7 @@ import com.cloudbasepredictor.data.forecast.refreshAtMillis
 import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.remote.RemoteApiException
 import com.cloudbasepredictor.data.time.AppClock
+import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.ForecastSnapshot
 import com.cloudbasepredictor.model.PlaceLocation
@@ -48,7 +49,9 @@ import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -87,6 +90,45 @@ class ForecastLoadViewModelTest {
             assertEquals(model.name, 1, repository.requests.size)
             screen.close()
         }
+    }
+
+    @Test
+    fun allFourModesReuseTheChartsWithoutRequestingTheForecastAgain() = runTest {
+        val repository = LoadRepository(clock())
+        val screen = Screen(this, repository = repository)
+        screen.viewModel.setPlaceLocation(LOCATION)
+        runCurrent()
+        val initial = screen.ready()
+
+        for (mode in ForecastMode.entries.drop(1) + ForecastMode.THERMIC) {
+            screen.viewModel.selectForecastMode(mode)
+            runCurrent()
+            val shown = screen.ready()
+            assertEquals(mode, shown.selectedForecastMode)
+            assertSame(initial.thermicChart, shown.thermicChart)
+            assertSame(initial.stuveChart, shown.stuveChart)
+            assertSame(initial.windChart, shown.windChart)
+            assertSame(initial.cloudChart, shown.cloudChart)
+        }
+        assertEquals(listOf(Request(LOCATION, MODEL, MODEL.forecastHorizonDays)), repository.requests)
+    }
+
+    @Test
+    fun changingTheChartHeightOnlyRebuildsTheWindChart() = runTest {
+        val screen = Screen(this, repository = LoadRepository(clock()))
+        screen.viewModel.setPlaceLocation(LOCATION)
+        runCurrent()
+        val initial = screen.ready()
+
+        screen.viewModel.updateChartTopAltitude(5f)
+        runCurrent()
+
+        val zoomed = screen.ready()
+        assertEquals(5f, zoomed.chartViewport.visibleTopAltitudeKm)
+        assertSame(initial.thermicChart, zoomed.thermicChart)
+        assertSame(initial.stuveChart, zoomed.stuveChart)
+        assertNotSame(initial.windChart, zoomed.windChart)
+        assertSame(initial.cloudChart, zoomed.cloudChart)
     }
 
     @Test
