@@ -5,7 +5,10 @@ package com.cloudbasepredictor.data.launch
  * The apps use authenticated snapshots of that database.
  */
 interface LaunchSiteSnapshotSource {
-    /** The manifest, checked by [LaunchSiteSnapshotManifest.requireUsable]. */
+    /**
+     * The manifest, checked by [LaunchSiteSnapshotManifest.requireUsable]. Calls may overlap: one of them asks the
+     * network, and while it refreshes a manifest the others get the current one.
+     */
     suspend fun loadManifest(): LaunchSiteSnapshotManifest
 
     /** Whether the repository can reuse this manifest on its next load. */

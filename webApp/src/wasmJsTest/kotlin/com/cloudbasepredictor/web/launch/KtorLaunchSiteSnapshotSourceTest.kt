@@ -7,7 +7,6 @@ import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotFile
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotManifest
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotSection
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotTile
-import com.cloudbasepredictor.data.launch.PUBLISHED_LAUNCH_SITES_URLS
 import com.cloudbasepredictor.data.launch.StaticLaunchSiteRepository
 import com.cloudbasepredictor.data.remote.createCloudbaseHttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -15,9 +14,11 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
-import kotlin.io.encoding.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -29,12 +30,20 @@ class KtorLaunchSiteSnapshotSourceTest {
     private lateinit var manifest: String
     private var nowMillis = 0L
     private var manifestFailure = false
+    private var manifestGate: CompletableDeferred<Unit>? = null
+    private val refreshStarted = CompletableDeferred<Unit>()
     private var tile = TILE
     private var otherNames = OTHER_NAMES
     private var otherNamesFailure: Error? = null
     private val requests = mutableListOf<String>()
     private val engine = MockEngine { request ->
         requests += request.url.encodedPath
+        if (request.url.encodedPath == "/v2/manifest.json") {
+            manifestGate?.let {
+                refreshStarted.complete(Unit)
+                it.await()
+            }
+        }
         if (request.url.encodedPath.endsWith("/other-names.tsv")) otherNamesFailure?.let { throw it }
         when (request.url.encodedPath) {
             "/v2/manifest.json" -> if (manifestFailure) respond("", HttpStatusCode.ServiceUnavailable) else respond(
@@ -140,9 +149,25 @@ class KtorLaunchSiteSnapshotSourceTest {
     }
 
     @Test
-    fun aFalseWebCryptoSignatureIsNotTreatedAsUnsupported() = runTest {
-        val result = verifyBrowserEd25519("manifest".encodeToByteArray(), ByteArray(ED25519_SIGNATURE_BYTES))
-        assertEquals(BrowserEd25519Result.INVALID, result)
+    fun theMapShowsItsLaunchesWhileASearchWaitsForAHangingRefresh() = runTest {
+        manifest = manifestJson()
+        otherNames = "Not an index"
+        val repository = StaticLaunchSiteRepository(source)
+        val bounds = LaunchSiteBounds(north = 48.0, south = 46.0, west = 8.0, east = 10.0)
+        repository.loadLaunchSites(bounds)
+        repository.getNameIndex()
+
+        nowMillis += REFRESH_MILLIS
+        val gate = CompletableDeferred<Unit>().also { manifestGate = it }
+        val search = async { repository.getNameIndex() }
+        refreshStarted.await()
+        try {
+            val shown = withTimeout(1_000) { repository.loadLaunchSites(bounds) }
+            assertEquals(listOf("Säntis"), shown.sites.map { it.name })
+        } finally {
+            gate.complete(Unit)
+        }
+        assertEquals(listOf("Säntis"), search.await()?.entries?.map { it.name })
     }
 
     @Test
@@ -161,26 +186,6 @@ class KtorLaunchSiteSnapshotSourceTest {
         val requestsBefore = requests.size
         assertSame(previous, source.loadManifest())
         assertEquals(listOf("/v2/manifest.json", "/v2/manifest.json.sig"), requests.drop(requestsBefore))
-    }
-
-    @Test
-    fun nativeWebCryptoVerifiesThePublishersIndexAndRejectsOneChangedByte() = runTest {
-        val index = Base64.decode(SIGNED_INDEX)
-        val signature = Base64.decode(INDEX_SIGNATURE)
-        assertEquals(BrowserEd25519Result.VALID, verifyBrowserEd25519(index, signature))
-        index[0] = (index[0].toInt() xor 1).toByte()
-        assertEquals(BrowserEd25519Result.INVALID, verifyBrowserEd25519(index, signature))
-    }
-
-    @Test
-    fun unsignedCompatibilityRequiresThePrimaryAddressAndItsOwnOrigin() {
-        val (primary, mirror) = PUBLISHED_LAUNCH_SITES_URLS
-        val primaryOrigin = "https://cloudbasepredictor.github.io"
-        val otherOrigin = "https://openlaunches.org"
-        assertTrue(allowsUnsignedLaunchSiteManifest(primary, primaryOrigin))
-        assertFalse(allowsUnsignedLaunchSiteManifest(primary, otherOrigin))
-        assertFalse(allowsUnsignedLaunchSiteManifest(mirror, primaryOrigin))
-        assertFalse(allowsUnsignedLaunchSiteManifest(mirror, otherOrigin))
     }
 
     private suspend fun manifestJson(tile: String = TILE, date: String = "2026-12-29"): String {

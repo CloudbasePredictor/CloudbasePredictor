@@ -12,6 +12,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlin.concurrent.Volatile
 
 /**
  * [LaunchSiteRepository] backed by the published launch-site snapshot, shared by Android and web.
@@ -19,7 +20,7 @@ import kotlinx.coroutines.withContext
  * [LaunchSiteBounds] in parallel, uses [toDomainModel] to convert records, and returns the closest
  * results in the viewport.
  *
- * All state is guarded so overlapping viewport requests do not fetch the same tile twice; a single
+ * The tiles are guarded so overlapping viewport requests do not fetch the same tile twice; a single
  * failing tile degrades to a partial result instead of failing the whole map.
  *
  * [getNameIndex] reads the snapshot's name index, for search by name.
@@ -29,7 +30,7 @@ class StaticLaunchSiteRepository(
     private val maxResults: Int = MAX_RESULTS,
     private val maxCachedTiles: Int = MAX_CACHED_TILES,
 ) : LaunchSiteRepository {
-    private val manifestMutex = Mutex()
+    @Volatile
     private var cachedManifest: LaunchSiteSnapshotManifest? = null
 
     private val tileMutex = Mutex()
@@ -90,14 +91,12 @@ class StaticLaunchSiteRepository(
     }
 
     private suspend fun loadCurrentManifest(): LaunchSiteSnapshotManifest? {
-        return manifestMutex.withLock {
-            cachedManifest?.takeIf { source.isManifestCurrent(it) }?.let { return@withLock it }
-            cachedManifest = null
-            runCatching { source.loadManifest() }
-                .onFailure { if (it is CancellationException || it.isFatalRuntimeError()) throw it }
-                .getOrNull()
-                ?.also { cachedManifest = it }
-        }
+        cachedManifest?.takeIf { source.isManifestCurrent(it) }?.let { return it }
+        // No lock here: the source lets one caller refresh the manifest and answers the others with the current one.
+        return runCatching { source.loadManifest() }
+            .onFailure { if (it is CancellationException || it.isFatalRuntimeError()) throw it }
+            .getOrNull()
+            ?.also { cachedManifest = it }
     }
 
     // A pending load completes with null when its owner was cancelled (the map moved on) or hit a
