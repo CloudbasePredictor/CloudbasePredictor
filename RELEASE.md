@@ -68,8 +68,10 @@ Store the keystore securely. **Never commit it to the repository.**
 ### GitHub Secrets
 
 The signing secrets are secrets of the `release` environment (**Settings → Environments →
-release**), which only `v*` tags can deploy to. Only the release jobs that name this environment can
-read them; do not add them as repository secrets.
+release**). Only `v*` tags can deploy to it, and only after its required reviewer approves
+([Approve the release](#7-approve-the-release)). One job, `publish-release`, names this environment and can
+read them; do not add them as repository secrets, and do not name the environment in a second job, which
+would ask for a second approval.
 
 | Secret | Description |
 |--------|-------------|
@@ -96,7 +98,7 @@ The release key also serves as the Play upload key. Enrol Play App Signing by up
 
 ### Google Play publishing
 
-The `publish-google-play` job of the Release workflow uploads the AAB of the GitHub Release to a
+The `publish-release` job of the Release workflow uploads the AAB of the GitHub Release to a
 Google Play track of `com.cloudbasepredictor` and commits it as a completed release.
 
 - **Authentication:** Workload Identity Federation, without a service account key. In the
@@ -106,18 +108,18 @@ Google Play track of `com.cloudbasepredictor` and commits it as a completed rele
   `cloudbase-publisher@heyvasily-studio.iam.gserviceaccount.com`, which accepts only this
   repository's `release` environment.
 - **Upload:** `scripts/release/play-publish.sh` uploads the bundle, whose SHA-256 the job checks
-  against the digest the build job recorded, requires Play's digest of the received bundle to
+  against the digest it recorded after signing, requires Play's digest of the received bundle to
   match, sets the track release with the `en-US` notes and commits the edit. An uncommitted edit
   is deleted after a failure.
 - **Release notes:** the store changelog of the version (step 2); the job summary shows it.
 - **Track:** the `release` environment variable `GOOGLE_PLAY_TRACK`, `alpha` (closed testing,
   the default) or `production`. Set it to `production` once Play grants production access.
-- **Gate:** the job publishes only when the `release` environment variable `GOOGLE_PLAY_ENABLED`
+- **Gate:** the job uploads only when the `release` environment variable `GOOGLE_PLAY_ENABLED`
   is `true`; otherwise it shows a notice and passes. Until Google approved the first release
   the app is a draft and the API creates only draft releases, so upload the first AAB of a Release
   run by hand to closed testing and set the variable after that release is approved.
-- **Re-run:** the job runs after the GitHub Release, so a Play failure leaves the release in place.
-  Re-run it only while the version is not on the track: once the edit was committed, the
+- **Re-run:** the upload comes after the GitHub Release, so a Play failure leaves the release in place.
+  Re-run the job only while the version is not on the track: once the edit was committed, the
   version code is used and the upload fails.
 
 ## Release Process
@@ -299,11 +301,13 @@ Pushing the tag triggers the **Release** workflow (`.github/workflows/release.ym
    changelog and F-Droid metadata agree with it
 2. Runs the Android gates (`android-verify.yml`) and the F-Droid scanner
    (`fdroid-scan.yml`) of every pull request on the tagged commit
-3. In the `release` environment, without any build cache, builds signed ABI
-   APKs and AAB, and verifies that all of them are signed by one certificate
-   (the expected one, when `RELEASE_CERT_SHA256` is set)
-4. Creates a GitHub Release with the APKs, the AAB and the R8 mapping file attached
-5. Publishes the AAB to the Google Play track (see [Google Play publishing](#google-play-publishing))
+3. Builds the unsigned APKs and AAB without secrets and without any build cache, and records their digests
+4. Waits for the approval of the `release` environment ([step 7](#7-approve-the-release)); one approval
+   covers the rest, which is one job
+5. Checks the digests, signs the APKs and the AAB (`scripts/release/sign.sh`), and verifies that all of them
+   are signed by one certificate (the expected one, when `RELEASE_CERT_SHA256` is set)
+6. Creates a GitHub Release with the APKs, the AAB and the R8 mapping file attached
+7. Publishes the AAB to the Google Play track (see [Google Play publishing](#google-play-publishing))
 
 The workflow also runs the shared web release gates on the tagged commit. They
 report on that commit but do not hold back the Android artifacts: a tag
@@ -313,13 +317,39 @@ default branch.
 #### If the release run fails
 
 A failing run opens an issue titled `Release v<version> failed` with a link to
-the run. Fix the cause and use **Re-run failed jobs** on that run; the tag does
-not need to be moved or recreated. The issue closes when the GitHub Release has
-been published. The R8 mapping file attached to each release
+the run. Fix the cause and use **Re-run failed jobs** on that run, not **Re-run all jobs**; the tag
+does not need to be moved or recreated. A re-run of `publish-release` asks for the approval again.
+The issue closes when the run has succeeded. The R8 mapping file attached to each release
 (`CloudbasePredictor_v<version>_mapping.txt`) is what turns a stack trace from
 that build back into readable names.
 
-### 7. Promote on Google Play
+What a re-run of `publish-release` does depends on the GitHub Release of the tag:
+
+- **None:** it signs the same unsigned files and publishes.
+- **Published:** it changes nothing there and only uploads its AAB to Google Play, after checking the AAB
+  against the digest recorded when it was signed.
+- **A draft**, left when the job was interrupted while uploading: it refuses. Delete the draft, not the tag,
+  and re-run.
+- **Published with other files:** it refuses. Release files are never added or replaced.
+
+A run can be re-run for 30 days after it started. After that, release the next version.
+
+### 7. Approve the release
+
+The run waits at **Sign and publish**. The approval lets this one job use the signing key, publish the GitHub
+Release and upload to Google Play. Open the run on the
+[Release workflow page](https://github.com/CloudbasePredictor/CloudbasePredictor/actions/workflows/release.yml):
+
+1. Take the commit from the header of the run, which GitHub writes. The job summary also names the commit,
+   the version and the file digests, but the run itself writes it, so it proves nothing.
+2. Open `https://github.com/CloudbasePredictor/CloudbasePredictor/compare/master...<commit>`. It must show no
+   commits and no changes: the tag then holds only code that is merged to `master`.
+3. Choose **Review deployments**, select `release`, then **Approve and deploy**.
+
+Reject a run that differs; nothing is signed or published. The rejected run opens the failure issue: close it by
+hand. GitHub ends a run that waits longer than 30 days.
+
+### 8. Promote on Google Play
 
 While `GOOGLE_PLAY_TRACK` is `alpha`, promote the release in Google Play Console when it should reach more users.
 
