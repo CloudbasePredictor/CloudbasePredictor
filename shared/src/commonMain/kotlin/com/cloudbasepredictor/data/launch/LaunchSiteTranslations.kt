@@ -87,16 +87,17 @@ internal class LaunchSiteTranslations(
         if (source.pruneTranslations("translations", wanted)) results.keys.retainAll(wanted)
         val sources = manifest.sources.map { it.key }.toSet()
         val texts = wanted.associateWith { results[it]?.texts.orEmpty() }.toMutableMap()
-        for (language in wanted) {
-            val index = indexes.getValue(language)
-            val previous = results[language]
-            val result = previous?.takeIf {
-                it.hash == index.sha256 && it.sources == sources && nowMillis() < it.retryAt
-            } ?: loadLanguage(language, index, sources, previous).also { results[language] = it }
+        val due = wanted.filterNot { language ->
+            results[language]?.isCurrent(indexes.getValue(language).sha256, sources, nowMillis()) == true
+        }
+        // What is held already does not wait for a load.
+        if (due.isEmpty() || texts.values.any { it.isNotEmpty() }) publish(LaunchTextCatalog(preferred, texts.toMap()))
+        for (language in due) {
+            val result = loadLanguage(language, indexes.getValue(language), sources, results[language])
+            results[language] = result
             texts[language] = result.texts
             publish(LaunchTextCatalog(preferred, texts.toMap()))
         }
-        if (wanted.isEmpty()) publish(LaunchTextCatalog(preferred))
     }
 
     private suspend fun loadLanguage(
@@ -144,6 +145,9 @@ internal class LaunchSiteTranslations(
         val retryAt: Long,
     ) {
         val texts = buildMap { files.values.forEach { mergeTranslations(it.texts) } }
+
+        fun isCurrent(hash: String, sources: Set<String>, now: Long): Boolean =
+            this.hash == hash && this.sources == sources && now < retryAt
     }
 
     private class FileTexts(val hash: String?, val texts: Map<String, LaunchTextTranslation>)

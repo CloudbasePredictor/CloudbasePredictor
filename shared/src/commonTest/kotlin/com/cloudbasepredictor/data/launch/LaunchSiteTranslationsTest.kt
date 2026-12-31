@@ -66,7 +66,8 @@ class LaunchSiteTranslationsTest {
 
         now++
         repository.loadLaunchSites(BOUNDS)
-        assertEquals("From a person", offer(repository.translations("en").first()))
+        val refreshed = repository.translations("en").take(2).toList()
+        assertEquals(listOf("English by machine", "From a person"), refreshed.map(::offer))
         assertEquals(2, source.reads.count { it == missing })
         assertEquals(1, source.reads.count { it == FILE })
     }

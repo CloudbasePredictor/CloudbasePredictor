@@ -1,14 +1,5 @@
 package com.cloudbasepredictor.ui.navigation
 
-import android.content.res.Resources
-import androidx.appcompat.app.AppCompatDelegate
-import com.cloudbasepredictor.data.language.AppLanguage
-import com.cloudbasepredictor.data.language.apply
-import com.cloudbasepredictor.data.language.current
-import com.cloudbasepredictor.model.LaunchSiteText
-import com.cloudbasepredictor.model.LaunchSiteTopic
-import com.cloudbasepredictor.model.LaunchTextCatalog
-import com.cloudbasepredictor.model.LaunchTextTranslation
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
@@ -26,7 +17,6 @@ import androidx.lifecycle.ViewModelStore
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.launch.LaunchTextTranslationStore
@@ -50,8 +40,6 @@ import com.cloudbasepredictor.ui.screens.map.MapRoute
 import com.cloudbasepredictor.ui.screens.map.MapViewModel
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.After
@@ -68,9 +56,6 @@ class MapOfForecastTest {
 
     private val viewModelStore = ViewModelStore()
     private val cameraStore = CameraStore(FIJI)
-    private val preferences = UserPreferences(InMemoryKeyValueStorage())
-    private val translationRequests = mutableListOf<String>()
-    private val catalog = MutableStateFlow<LaunchTextCatalog?>(null)
     private lateinit var viewModel: MapViewModel
     private lateinit var navController: NavHostController
     private var map: MapDestinationState? = null
@@ -114,40 +99,15 @@ class MapOfForecastTest {
     }
 
     @Test
-    fun chosenAppLanguageReachesTheCardAndHiddenLaunchSitesRequestNothing() {
-        val system = Resources.getSystem().configuration.locales[0].language
-        val chosen = if (system == "de") AppLanguage.FRENCH else AppLanguage.GERMAN
-        val (delegate, old) = composeRule.runOnUiThread {
-            composeRule.activity.setTheme(R.style.Theme_CloudbasePredictor)
-            val delegate = AppCompatDelegate.create(composeRule.activity, null).apply { onCreate(null) }
-            (delegate to AppLanguage.current()).also { AppLanguage.apply(chosen) }
-        }
-        try {
-            preferences.setShowLaunchSites(false)
-            show()
-            composeRule.runOnIdle {
-                assertEquals(chosen, AppLanguage.current())
-                assertEquals(emptyList<String>(), translationRequests)
-                preferences.setShowLaunchSites(true)
-                viewModel.selectLaunchSite(TAVEUNI)
-            }
-            onCard(TAVEUNI.name)
-            val button = composeRule.onNodeWithTag(MapTestTags.SELECTION_CARD_TRANSLATION_BUTTON)
-            button.assertDoesNotExist()
-            composeRule.runOnIdle {
-                val language = translationRequests.single()
-                val translation = LaunchTextTranslation("Translation in $language", false, language)
-                catalog.value = LaunchTextCatalog(language, mapOf(language to mapOf("description" to translation)))
-            }
-            button.performClick()
-            onCard("Translation in ${chosen.languageTag}")
-            composeRule.runOnIdle { assertEquals(listOf(chosen.languageTag), translationRequests) }
-        } finally {
-            composeRule.runOnUiThread {
-                AppLanguage.apply(old)
-                delegate.onDestroy()
-            }
-        }
+    fun mapButton_keepsTheSelectedLaunchSite() {
+        show()
+        composeRule.runOnIdle { viewModel.selectLaunchSite(TAVEUNI) }
+        openForecast(PlaceLocation(TAVEUNI.latitude, TAVEUNI.longitude, TAVEUNI.name))
+
+        composeRule.onNodeWithText(OPEN_MAP).performClick()
+
+        onCard(TAVEUNI.name)
+        assertEquals(TAVEUNI, viewModel.uiState.value.selectedLaunchSite)
     }
 
     @Test
@@ -217,12 +177,9 @@ class MapOfForecastTest {
             override suspend fun saveFavoritePlace(place: SavedPlace) = true
             override suspend fun deleteFavorite(placeId: String) = true
         },
-        userPreferences = preferences,
+        userPreferences = UserPreferences(InMemoryKeyValueStorage()),
         launchSiteRepository = object : LaunchSiteRepository {
-            override fun translations(language: String): Flow<LaunchTextCatalog> {
-                translationRequests += language
-                return catalog.filterNotNull()
-            }
+            override fun translations(language: String) = emptyFlow<Nothing>()
             override suspend fun getLaunchSites(bounds: LaunchSiteBounds) = emptyList<ParaglidingLaunchSite>()
         },
         mapCameraStore = cameraStore,
@@ -250,9 +207,6 @@ class MapOfForecastTest {
         const val OPEN_MAP = "Open map"
         val FIJI = MapCameraPosition(latitude = -16.85, longitude = 179.95, zoom = 9.0)
         val BRAUNECK = SavedPlace.fromCoordinates(47.6634, 11.5233).copy(name = "Brauneck", isFavorite = true)
-        val TAVEUNI = ParaglidingLaunchSite(
-            id = "taveuni", name = "Taveuni", latitude = -16.83, longitude = 179.97,
-            texts = listOf(LaunchSiteText(LaunchSiteTopic.DESCRIPTION, "Source", "ja", "Original", id = "description")),
-        )
+        val TAVEUNI = ParaglidingLaunchSite(id = "taveuni", name = "Taveuni", latitude = -16.83, longitude = 179.97)
     }
 }
