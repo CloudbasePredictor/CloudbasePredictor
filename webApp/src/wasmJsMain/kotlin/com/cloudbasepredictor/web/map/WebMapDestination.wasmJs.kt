@@ -107,7 +107,7 @@ internal actual fun WebMapDestination(
     var selectedMergedFavorite by remember { mutableStateOf(false) }
     var pendingSearch by remember { mutableStateOf<Job?>(null) }
     val searchScope = rememberMapSearchScope(
-        addressOpens, pane?.openings, routeState.location, launchSiteLocation, pendingSearch,
+        addressOpens, forecastLoader.loads.openings, routeState.location, launchSiteLocation, pendingSearch,
     )
     var viewportBounds by remember { mutableStateOf<LaunchSiteBounds?>(null) }
     val showLaunchSites = preferences.showLaunchSites
@@ -261,12 +261,12 @@ internal actual fun WebMapDestination(
 @Composable
 internal fun rememberMapSearchScope(
     addressOpens: Int,
-    forecastOpenings: Int?,
+    forecastOpenings: Int,
     location: PlaceLocation?,
     searchTarget: PlaceLocation?,
     pendingSearch: Job?,
 ): CoroutineScope {
-    LaunchedEffect(location) {
+    LaunchedEffect(location?.toMapLocation()) {
         val stillAtTarget = location != null && searchTarget != null &&
             forecastMapDistanceMeters(location.toMapLocation(), searchTarget.toMapLocation()) <
             FORECAST_MAP_LOCATION_UPDATE_MIN_DISTANCE_METERS
