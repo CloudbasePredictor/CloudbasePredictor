@@ -42,6 +42,8 @@ class CloudbasePredictorApplication : Application() {
                 },
             )
 
+        // Back up stored chart heights even if no forecast is opened in this session.
+        appGraph.forecastChartViewportStore
         appGraph.legacyDatabaseCleanup.schedule()
     }
 

@@ -1,11 +1,13 @@
 package com.cloudbasepredictor.data.place
 
 import android.content.SharedPreferences
+import com.cloudbasepredictor.data.forecast.clampTopAltitudeKm
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.preferences.UserPreferencesBackup
 import com.cloudbasepredictor.data.theme.ThemePreference
 import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.di.FavoritePlacesBackupPreferences
+import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.SavedPlace
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
@@ -20,12 +22,14 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.floatOrNull
 
 object FavoritePlacesBackupContract {
     const val PREFS_NAME = "favorite_places_backup"
     const val PREFS_FILE_NAME = "$PREFS_NAME.xml"
 }
 
+@Suppress("TooManyFunctions")
 @SingleIn(AppScope::class)
 class FavoritePlacesBackupStore @Inject constructor(
     @param:FavoritePlacesBackupPreferences private val prefs: SharedPreferences,
@@ -65,6 +69,7 @@ class FavoritePlacesBackupStore @Inject constructor(
     override fun readThemePreference(): ThemePreference? {
         val themeName = (readPayload()?.themePreference as? JsonPrimitive)?.contentOrNull ?: return null
         return runCatching { ThemePreference.valueOf(themeName) }.getOrNull()
+            ?.takeUnless { it == ThemePreference.AUTO }
     }
 
     /**
@@ -86,15 +91,56 @@ class FavoritePlacesBackupStore @Inject constructor(
         updatePayload { it.copy(startWithFavorites = JsonPrimitive(startWithFavorites)) }
     }
 
+    override fun readForecastModel(): ForecastModel? =
+        (readPayload()?.forecastModel as? JsonPrimitive)?.contentOrNull?.let(ForecastModel::fromApiName)
+
+    override fun saveForecastModel(model: ForecastModel) {
+        updatePayload { it.copy(forecastModel = JsonPrimitive(model.apiName)) }
+    }
+
+    override fun readShowLaunchSites(): Boolean? = readPayload()?.showLaunchSites.asBoolean()
+
+    override fun saveShowLaunchSites(show: Boolean) {
+        updatePayload { it.copy(showLaunchSites = JsonPrimitive(show)) }
+    }
+
+    override fun readShowFoehn(): Boolean? = readPayload()?.showFoehn.asBoolean()
+
+    override fun saveShowFoehn(show: Boolean) {
+        updatePayload { it.copy(showFoehn = JsonPrimitive(show)) }
+    }
+
+    override fun readTopAltitudeKm(): Float? = readPayload()?.topAltitudeKm.asAltitude()
+
+    override fun saveTopAltitudeKm(value: Float) {
+        clampTopAltitudeKm(value)?.let { height -> updatePayload { it.copy(topAltitudeKm = JsonPrimitive(height)) } }
+    }
+
+    override fun readStuveTopAltitudeKm(): Float? = readPayload()?.stuveTopAltitudeKm.asAltitude()
+
+    override fun saveStuveTopAltitudeKm(value: Float) {
+        clampTopAltitudeKm(value)?.let { height ->
+            updatePayload { it.copy(stuveTopAltitudeKm = JsonPrimitive(height)) }
+        }
+    }
+
+    private fun JsonElement?.asBoolean(): Boolean? =
+        (this as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull
+
+    private fun JsonElement?.asAltitude(): Float? =
+        (this as? JsonPrimitive)?.takeUnless { it.isString }?.floatOrNull?.let(::clampTopAltitudeKm)
+
     /**
-     * Every write rewrites the whole payload, and callers run on the main and I/O
+     * Writes replace the whole payload, and callers run on the main and I/O
      * dispatchers; the lock keeps one read-modify-write from dropping another's field.
      * `apply()` updates the in-memory preferences before it returns, so the next writer
      * inside the lock reads the new payload.
      */
     private fun updatePayload(transform: (FavoritePlacesBackupPayload) -> FavoritePlacesBackupPayload) {
         synchronized(writeLock) {
-            savePayload(transform(readPayload() ?: FavoritePlacesBackupPayload()))
+            val current = readPayload() ?: FavoritePlacesBackupPayload()
+            val updated = transform(current)
+            if (updated != current) savePayload(updated)
         }
     }
 
@@ -149,7 +195,7 @@ class FavoritePlacesBackupStore @Inject constructor(
     }
 }
 
-private const val BACKUP_SCHEMA_VERSION = 4
+private const val BACKUP_SCHEMA_VERSION = 5
 
 @Serializable
 @OptIn(ExperimentalSerializationApi::class)
@@ -161,6 +207,11 @@ private data class FavoritePlacesBackupPayload(
     val mapLayer: JsonElement? = null,
     val themePreference: JsonElement? = null,
     val startWithFavorites: JsonElement? = null,
+    val forecastModel: JsonElement? = null,
+    val showLaunchSites: JsonElement? = null,
+    val showFoehn: JsonElement? = null,
+    val topAltitudeKm: JsonElement? = null,
+    val stuveTopAltitudeKm: JsonElement? = null,
 )
 
 @Serializable

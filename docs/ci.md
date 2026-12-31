@@ -89,8 +89,10 @@ The update check of `release-smoke` (`scripts/ci/update-check.sh`) proves that a
   (`scripts/ci/backup-device.sh`): one of each earlier release before its update and, of the candidate, one as to
   the cloud and one as to a new phone. After each, the app is uninstalled, the candidate is installed, the
   system restores by itself, and the first start without network must show the favorites, theme, units, map
-  layer and "Start with favorites". The weather model and the saved forecast are not in the backup. A backup
-  to a cloud without client-side encryption must be refused. Not covered: Google's own transport and the
+  layer and "Start with favorites". The candidate's own backups must also restore the weather model and
+  the choices to hide launch sites and foehn in the Alps. Unit tests cover the two chart heights because
+  the scripted UI walk cannot reliably set or read a pinch zoom. The saved forecast stays outside the backup.
+  A backup to a cloud without client-side encryption must be refused. Not covered: Google's own transport and the
   rules for Android 11 and older (`res/xml/backup_rules.xml`), since the emulator runs Android 14; a unit
   test checks that those hold only the right file. The backup settings of the emulator are put back at the end.
 - `update-check.sh` is for a disposable emulator: it removes the app and empties the local backup transport.
