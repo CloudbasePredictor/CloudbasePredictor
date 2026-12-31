@@ -9,7 +9,10 @@ internal fun shell(command: String): String {
     return ParcelFileDescriptor.AutoCloseInputStream(output).bufferedReader().use { it.readText() }
 }
 
-/** Copies a file of the app to where only the shell may write; throws when it does not arrive. */
+/**
+ * Copies a file of the app to a shared directory; throws when it does not arrive. The shell does it, for the app
+ * itself may not replace a picture there that an earlier installation of it left.
+ */
 internal fun copyAsShell(from: String, toDirectory: String) {
     shell("mkdir -p $toDirectory")
     shell("cp $from $toDirectory/")

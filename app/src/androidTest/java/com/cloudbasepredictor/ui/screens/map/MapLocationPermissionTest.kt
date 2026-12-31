@@ -5,7 +5,11 @@ import android.app.Activity
 import android.app.Instrumentation
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationManager
+import android.location.provider.ProviderProperties
 import android.os.Build
+import android.os.SystemClock
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +26,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.testutil.shell
@@ -60,6 +65,7 @@ class MapLocationPermissionTest {
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
+    private val locationManager = context.getSystemService(LocationManager::class.java)
 
     /** The prompt is a window of the system, which Compose does not see. */
     private val device = UiDevice.getInstance(instrumentation)
@@ -75,11 +81,12 @@ class MapLocationPermissionTest {
     @Before
     fun setUp() {
         instrumentation.addMonitor(settingsMonitor)
-        shell("appops set com.android.shell android:mock_location allow")
+        // No public API: only the user picks the mock location app and switches the location on.
+        shell("appops set ${context.packageName} android:mock_location allow")
         shell("cmd location set-location-enabled true")
         PROVIDERS.forEach {
-            shell("cmd location providers add-test-provider $it")
-            shell("cmd location providers set-test-provider-enabled $it true")
+            locationManager.addTestProvider(it, ProviderProperties.Builder().build())
+            locationManager.setTestProviderEnabled(it, true)
         }
     }
 
@@ -87,8 +94,8 @@ class MapLocationPermissionTest {
     @After
     fun restore() {
         instrumentation.removeMonitor(settingsMonitor)
-        shell("cmd location set-location-enabled true")
-        PROVIDERS.forEach { shell("cmd location providers remove-test-provider $it") }
+        PROVIDERS.forEach { locationManager.removeTestProvider(it) }
+        // No public API lets the system ask again after a refusal.
         PERMISSIONS.forEach { shell("pm clear-permission-flags ${context.packageName} $it user-set user-fixed") }
         context.revokeSelfPermissionsOnKill(PERMISSIONS)
     }
@@ -98,19 +105,16 @@ class MapLocationPermissionTest {
         assumeFalse("the location was allowed earlier in this process", isGranted())
         showMap()
 
-        composeRule.onNodeWithTag(MapTestTags.NEAR_ME_BUTTON).performClick()
-        // The prompt covers the map, whose card says meanwhile that the location is asked for.
-        waitUntil { device.hasObject(DENY_BUTTON) }
-        device.findObject(DENY_BUTTON).click()
+        refuseLocation()
 
-        waitForText(context.getString(R.string.action_open_settings))
         composeRule.onNodeWithText(context.getString(R.string.map_location_permission_denied)).assertIsDisplayed()
     }
 
     @Test
     fun b_deniedForGood_leadsToTheSettings_andShowsMyLocationAfterwards() {
-        PERMISSIONS.forEach { shell("pm set-permission-flags ${context.packageName} $it user-set user-fixed") }
         showMap()
+        // Android asks twice and then no more.
+        repeat(2) { refuseLocation() }
 
         composeRule.onNodeWithTag(MapTestTags.NEAR_ME_BUTTON).performClick()
         val action = context.getString(R.string.action_open_settings)
@@ -126,7 +130,7 @@ class MapLocationPermissionTest {
         scenario.moveToState(Lifecycle.State.RESUMED)
         repeat(LOCATION_UPDATES) {
             PROVIDERS.forEach {
-                shell("cmd location providers set-test-provider-location $it --location $LATITUDE,$LONGITUDE")
+                locationManager.setTestProviderLocation(it, testLocation(it))
             }
             composeRule.waitForIdle()
             Thread.sleep(LOCATION_INTERVAL_MILLIS)
@@ -192,6 +196,27 @@ class MapLocationPermissionTest {
         }
     }
 
+    /** Taps Near me, refuses in the prompt and waits until the app has the answer. */
+    private fun refuseLocation() {
+        composeRule.onNodeWithTag(MapTestTags.NEAR_ME_BUTTON).performClick()
+        // The prompt covers the map, whose card says meanwhile that the location is asked for.
+        waitUntil { device.hasObject(DENY_BUTTON) }
+        // A touch is lost while the prompt still opens. It has to be gone before Near me may ask again.
+        waitUntil {
+            device.findObject(DENY_BUTTON)?.click()
+            device.wait(Until.gone(DENY_BUTTON), PROMPT_CLOSE_MILLIS)
+        }
+        waitForText(context.getString(R.string.action_open_settings))
+    }
+
+    private fun testLocation(provider: String) = Location(provider).apply {
+        latitude = LATITUDE
+        longitude = LONGITUDE
+        accuracy = ACCURACY_METERS
+        time = System.currentTimeMillis()
+        elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
+    }
+
     private fun isGranted(): Boolean = PERMISSIONS.any {
         context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED
     }
@@ -209,14 +234,17 @@ class MapLocationPermissionTest {
         )
         val DENY_BUTTON: BySelector =
             By.res(Pattern.compile("com\\.android\\.permissioncontroller:id/permission_deny.*button"))
-        val PROVIDERS = listOf("gps", "network", "fused")
+        val PROVIDERS =
+            listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.FUSED_PROVIDER)
         val SHORT_TIMEOUT: Duration = 2.seconds
         const val LATITUDE = 47.5
         const val LONGITUDE = 11.5
+        const val ACCURACY_METERS = 10f
         const val CAMERA_TOLERANCE_DEGREES = 0.01
         const val LOCATION_UPDATES = 8
         const val LOCATION_INTERVAL_MILLIS = 1_000L
         const val TIMEOUT_MILLIS = 15_000L
+        const val PROMPT_CLOSE_MILLIS = 2_000L
         const val CLOCK_SLACK_MILLIS = 500L
     }
 }
