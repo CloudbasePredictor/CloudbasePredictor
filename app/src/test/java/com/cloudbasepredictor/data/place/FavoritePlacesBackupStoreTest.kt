@@ -313,6 +313,8 @@ class FavoritePlacesBackupStoreTest {
         assertEquals(onlyThisFile, includedFiles("xml-v28/backup_rules.xml", "full-backup-content"))
         assertEquals(onlyThisFile, includedFiles("xml/data_extraction_rules.xml", "cloud-backup"))
         assertEquals(onlyThisFile, includedFiles("xml/data_extraction_rules.xml", "device-transfer"))
+        val android11 = ruleSection("xml-v28/backup_rules.xml", "include")
+        assertEquals("clientSideEncryption", android11.getAttribute("requireFlags"))
         val cloud = ruleSection("xml/data_extraction_rules.xml", "cloud-backup")
         assertEquals("true", cloud.getAttribute("disableIfNoEncryptionCapabilities"))
     }

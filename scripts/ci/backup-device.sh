@@ -33,7 +33,7 @@ drop_backup() { adb shell bmgr init "$LOCAL_TRANSPORT" | grep "Initialization re
 # system says about it, or, with status 1, what failed before that. The app must have been in use:
 # Android backs up no force-stopped app.
 back_up() {
-  local parameters
+  local parameters written
   case "$1" in
     cloud) parameters=is_encrypted=true ;;
     transfer) parameters=is_device_transfer=true ;;
@@ -43,8 +43,9 @@ back_up() {
   drop_backup || { echo "the local backup transport was not emptied"; return 1; }
   adb shell settings put secure "$TRANSPORT_SETTING" "$parameters" >/dev/null \
     || { echo "the setting $parameters was not written"; return 1; }
-  [ "$(adb shell settings get secure "$TRANSPORT_SETTING" | tr -d '\r')" = "$parameters" ] \
-    || { echo "the setting is not $parameters after writing it"; return 1; }
+  written="$(adb shell settings get secure "$TRANSPORT_SETTING" | tr -d '\r')" \
+    || { echo "the setting was not read"; return 1; }
+  [ "$written" = "$parameters" ] || { echo "the setting is not $parameters after writing it"; return 1; }
   # The transport hears of the setting a moment later.
   sleep 2
   adb shell bmgr backupnow "$PKG" | tr -d '\r' | sed -n "s/^Package $PKG with result: //p"
@@ -62,7 +63,7 @@ undo_backup() {
   put_back "$TRANSPORT_SETTING" "$parameters"
   # The running service hears of it only through bmgr; without a value it restores.
   [ "$restore" != 0 ] || automatic=false
-  adb shell bmgr autorestore "$automatic" >/dev/null
+  adb shell bmgr autorestore "$automatic" >/dev/null || printf ' automatic-restore'
   put_back backup_auto_restore "$restore"
   case "$backup_before" in *"currently disabled"*) adb shell bmgr enable false >/dev/null ;; esac
   [ "$(backup_state)" = "$backup_before" ] || printf ' backup-settings'
