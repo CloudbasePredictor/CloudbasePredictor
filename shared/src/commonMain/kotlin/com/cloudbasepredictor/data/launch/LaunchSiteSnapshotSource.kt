@@ -12,11 +12,11 @@ interface LaunchSiteSnapshotSource {
     suspend fun loadTile(tile: LaunchSiteSnapshotTile): LaunchSiteTileFile
 
     /**
-     * The name index that [launches] of the manifest names, parsed and checked by [LaunchSiteNameIndex.parse],
-     * with the other names of the sites; null when there is none. [launches] is null when no manifest could be
+     * The name index that [manifest] names, parsed and checked by [LaunchSiteNameIndex.parse],
+     * with the other names when available, or null when there is no index. [manifest] is null when it could not be
      * read, where a source with a local copy still answers from it.
      */
-    suspend fun loadNameIndex(launches: LaunchSiteSnapshotSection?): LaunchSiteNameIndex?
+    suspend fun loadNameIndex(manifest: LaunchSiteSnapshotManifest?): LaunchSiteNameIndex?
 
     /**
      * A name index this device already holds, without any request, or null when it has none. A source that keeps

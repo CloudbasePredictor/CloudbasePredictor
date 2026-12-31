@@ -13,7 +13,7 @@ import kotlinx.serialization.Serializable
 /** A tile of the combined launch-site database: the launches of 2 by 2 degrees. */
 @Serializable
 class LaunchSiteTileFile(
-    val launches: List<LaunchSiteRecord> = emptyList(),
+    val launches: List<LaunchSiteRecord>,
 )
 
 /** A launch as the data has it. Fields that the apps do not show are left unread. */

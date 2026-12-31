@@ -85,9 +85,9 @@ class PlaceSearchWiringTest {
             ),
         )
 
-        override suspend fun loadTile(tile: LaunchSiteSnapshotTile) = LaunchSiteTileFile()
+        override suspend fun loadTile(tile: LaunchSiteSnapshotTile) = LaunchSiteTileFile(emptyList())
 
-        override suspend fun loadNameIndex(launches: LaunchSiteSnapshotSection?): LaunchSiteNameIndex? = null
+        override suspend fun loadNameIndex(manifest: LaunchSiteSnapshotManifest?): LaunchSiteNameIndex? = null
 
         override suspend fun loadLocalNameIndex() = LaunchSiteNameIndex.of(
             listOf(LaunchSiteName("1", "Brauneck", 47.66, 11.52, "de")),

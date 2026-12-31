@@ -45,6 +45,23 @@ class LaunchSiteSnapshotModelsTest {
     }
 
     @Test
+    fun aTileMustSupplyLaunchesEvenWhenEmpty() {
+        assertFailsWith<kotlinx.serialization.SerializationException> {
+            json.decodeFromString<LaunchSiteTileFile>("{}")
+        }
+        assertTrue(json.decodeFromString<LaunchSiteTileFile>("""{"launches":[]}""").launches.isEmpty())
+    }
+
+    @Test
+    fun refusesManifestWithAnUnusableTile() {
+        assertFailsWith<IllegalArgumentException> {
+            json.decodeFromString<LaunchSiteSnapshotManifest>(
+                """{"schemaVersion":2,"launches":{"tiles":[{}]}}""",
+            ).requireUsable()
+        }
+    }
+
+    @Test
     fun acceptsOnlyThePathsOfTheFormat() {
         for (path in listOf("../secret.json", "launches/../1/5.json", "landings/17/55.json", "https://x/1/5.json")) {
             assertTrue(!LaunchSiteSnapshotTile.PATH_PATTERN.matches(path), path)

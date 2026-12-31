@@ -17,10 +17,14 @@ class LaunchSiteSnapshotManifest(
     val sources: List<LaunchSiteSnapshotSourceInfo> = emptyList(),
     val launches: LaunchSiteSnapshotSection = LaunchSiteSnapshotSection(),
 ) {
-    /** This manifest, or an [IllegalArgumentException] when it has another format or lists no tiles. */
+    /** This manifest, or an [IllegalArgumentException] when its format or tiles are unusable. */
     fun requireUsable(): LaunchSiteSnapshotManifest = apply {
         require(schemaVersion == SCHEMA_VERSION) { "The launch-site manifest has format $schemaVersion." }
         require(launches.tiles.isNotEmpty()) { "The launch-site manifest lists no tiles." }
+        val paths = HashSet<String>()
+        require(launches.tiles.all { it.isUsable() && paths.add(it.path) }) {
+            "The launch-site manifest lists an unusable or repeated tile."
+        }
     }
 
     companion object {
@@ -74,10 +78,15 @@ class LaunchSiteSnapshotTile(
     val east: Double = 0.0,
     val sha256: String = "",
 ) {
+    internal fun isUsable(): Boolean =
+        PATH_PATTERN.matches(path) && sha256.isNotBlank() && bounds().isValid() && east <= MAX_TILE_LONGITUDE
+
     fun bounds(): LaunchSiteBounds =
         LaunchSiteBounds(north = north, south = south, west = west, east = east)
 
     companion object {
+        private const val MAX_TILE_LONGITUDE = 180.0
+
         /** The paths a client accepts for a tile. */
         val PATH_PATTERN = Regex("""launches/\d{1,3}/\d{1,3}\.json""")
     }

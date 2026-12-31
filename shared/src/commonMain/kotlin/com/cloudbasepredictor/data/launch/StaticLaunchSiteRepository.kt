@@ -68,7 +68,7 @@ class StaticLaunchSiteRepository(
     @Suppress("TooGenericExceptionCaught")
     suspend fun getNameIndex(): LaunchSiteNameIndex? {
         return try {
-            source.loadLocalNameIndex() ?: source.loadNameIndex(loadManifestOnce()?.launches)
+            source.loadLocalNameIndex() ?: source.loadNameIndex(loadManifestOnce())
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Throwable) {

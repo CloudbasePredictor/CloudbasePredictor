@@ -75,9 +75,13 @@ internal class WebMapSelectionCard(
             removeAttribute("data-near-me")
             classList.remove(WAITING_CLASS)
         }
-        label?.textContent = launchSite?.name ?: selectedMarker?.title.orEmpty()
         detail?.removeAttribute("role")
-        if (launchSite == null) clearLaunchDetail() else showLaunchDetail(launchSite, state)
+        if (launchSite == null) {
+            label?.textContent = selectedMarker?.title.orEmpty()
+            clearLaunchDetail()
+        } else {
+            showLaunchDetail(launchSite, state)
+        }
         confirm?.apply {
             textContent = strings.showForecast
             disabled = selectedMarker == null
@@ -135,7 +139,7 @@ internal class WebMapSelectionCard(
     private fun showLaunchDetail(site: ParaglidingLaunchSite, state: WebMapRenderState) {
         val content = launchSiteCardContent(
             site = site,
-            favoriteName = null,
+            favoriteName = state.launchFavoriteName,
             altitudeUnit = state.altitudeUnit,
             rowTexts = strings.placeSheets.sheet.rows,
             texts = strings.launchSiteCard,

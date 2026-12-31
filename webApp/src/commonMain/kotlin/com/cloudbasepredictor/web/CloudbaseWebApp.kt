@@ -512,6 +512,7 @@ private fun WebPanes(content: WebAppContent) {
                 onClose = navigation::closeMap,
                 forecastLoader = mapLoader,
                 addressOpens = content.addressOpens,
+                networkReturns = environment.networkReturns,
             )
         },
         modifier = Modifier.fillMaxSize(),

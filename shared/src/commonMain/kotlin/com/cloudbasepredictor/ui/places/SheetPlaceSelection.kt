@@ -20,23 +20,34 @@ sealed interface SheetPlaceSelection {
     data class Point(val place: SavedPlace) : SheetPlaceSelection
 }
 
-/**
- * The place of this row. A recent place has no launch site of its own; it is the launch site of the
- * same name within 30 m among [knownSites], the sites of the sheet and those shown on the map.
- */
+/** Resolves a search row by its source record and a Recent row by its name within 30 m. */
 fun PlaceSheetRow.selection(knownSites: List<ParaglidingLaunchSite>): SheetPlaceSelection {
-    val site = launchSite ?: knownSites.firstOrNull { site ->
-        site.name == location.name &&
-            globeDistanceMeters(site.latitude, site.longitude, location.latitude, location.longitude) <=
-            COLOCATED_MARKER_THRESHOLD_METERS
+    favorite?.let { return SheetPlaceSelection.Favorite(it) }
+    val site = when {
+        searchedLaunchSiteId != null -> (listOfNotNull(launchSite) + knownSites).findLaunchRecord(searchedLaunchSiteId)
+        launchSite != null -> launchSite
+        else -> nearbyLaunch(knownSites)
     }
-    val point = SavedPlace.fromCoordinates(location.latitude, location.longitude)
-    return when {
-        favorite != null -> SheetPlaceSelection.Favorite(favorite)
-        site != null -> SheetPlaceSelection.LaunchSite(site)
-        else -> SheetPlaceSelection.Point(location.name?.let { point.copy(name = it) } ?: point)
+    return if (site != null) {
+        SheetPlaceSelection.LaunchSite(site)
+    } else {
+        val point = SavedPlace.fromCoordinates(location.latitude, location.longitude)
+        SheetPlaceSelection.Point(location.name?.let { point.copy(name = it) } ?: point)
     }
 }
+
+private fun PlaceSheetRow.nearbyLaunch(knownSites: List<ParaglidingLaunchSite>): ParaglidingLaunchSite? {
+    val name = location.name ?: return null
+    val nearby = knownSites.filter { site ->
+        globeDistanceMeters(site.latitude, site.longitude, location.latitude, location.longitude) <=
+            COLOCATED_MARKER_THRESHOLD_METERS
+    }
+    return nearby.firstOrNull { it.name == name }
+        ?: nearby.firstOrNull { kind == PlaceSheetRowKind.RECENT && name in it.otherNames }
+}
+
+internal fun List<ParaglidingLaunchSite>.findLaunchRecord(id: String): ParaglidingLaunchSite? =
+    firstOrNull { it.id == id } ?: firstOrNull { it.hasRecord(id) }
 
 /** The favorite that the star of a row saves: the place under its name. */
 fun PlaceLocation.toNewFavorite(): SavedPlace {

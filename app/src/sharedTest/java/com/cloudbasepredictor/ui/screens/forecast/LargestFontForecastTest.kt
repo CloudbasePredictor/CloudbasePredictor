@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.cloudbasepredictor.data.units.WindSpeedUnit
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.testutil.LAYOUT_SCREEN_TAG
 import com.cloudbasepredictor.testutil.LayoutCase
@@ -68,8 +69,12 @@ class LargestFontForecastTest {
     @Test
     fun chartNumbersInARowStandApart() {
         val texts = mutableListOf<Pair<String, Rect>>()
+        var chartWidth = 0f
         chartTextProbe = object : ChartTextProbe {
-            override fun onChart(chart: Any, size: Size) = texts.clear()
+            override fun onChart(chart: Any, size: Size) {
+                chartWidth = size.width
+                texts.clear()
+            }
 
             override fun onText(chart: Any, text: String, box: Rect) {
                 texts += text to box
@@ -77,24 +82,37 @@ class LargestFontForecastTest {
         }
         composeRule.checkLayouts(
             cases = CHARTS.map { LayoutCase(it, LARGEST_FONT) },
-            variants = listOf(ForecastMode.STUVE, ForecastMode.WIND),
-            content = { mode ->
-                val uiState = SimulatedTestData.forecastUiState(context, mode)
+            variants = listOf(
+                ForecastMode.STUVE to WindSpeedUnit.KMH,
+                ForecastMode.WIND to WindSpeedUnit.KMH,
+                ForecastMode.WIND to WindSpeedUnit.MPS,
+            ),
+            content = { (mode, windUnit) ->
+                val state = SimulatedTestData.forecastUiState(context, mode)
+                val uiState = state.copy(displayUnits = state.displayUnits.copy(windSpeed = windUnit))
                 val strings = forecastScreenStrings().chart
                 when (mode) {
                     ForecastMode.STUVE -> StuveForecastView(uiState, strings)
                     else -> WindForecastView(uiState, strings)
                 }
             },
-        ) { mode ->
+        ) { (mode, windUnit) ->
             // The host draws nothing, and so records no text, until it takes a picture.
             composeRule.onNodeWithTag(LAYOUT_SCREEN_TAG).captureToImage()
             // The temperatures end in a degree sign, the speeds of the legend stand in the row of their unit.
-            val legendTop = texts.firstOrNull { (text, _) -> text == "km/h" }?.second?.top
+            val legendTop = texts.firstOrNull { (text, _) -> text == windUnit.label }?.second?.top
             val row = texts.filter { (text, box) ->
-                if (mode == ForecastMode.STUVE) TEMPERATURE.matches(text) else box.top == legendTop && text != "km/h"
+                if (mode == ForecastMode.STUVE) {
+                    TEMPERATURE.matches(text)
+                } else {
+                    box.top == legendTop && text != windUnit.label
+                }
             }.sortedBy { (_, box) -> box.left }
             require(row.size >= 2) { "$row gives no scale" }
+            if (mode == ForecastMode.WIND && windUnit == WindSpeedUnit.MPS) {
+                val last = row.single { (text, _) -> text == "16.7" }.second
+                require(last.right <= chartWidth) { "16.7 ends at ${last.right} px in a ${chartWidth} px chart" }
+            }
             row.zipWithNext().forEach { (left, right) ->
                 val digit = left.second.width / left.first.length
                 val gap = right.second.left - left.second.right

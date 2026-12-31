@@ -62,7 +62,7 @@ class LaunchSiteNameIndex private constructor(
         /**
          * Parses the index. Every [ROWS_PER_PAUSE] rows it pauses for 1 ms, a timer that hands a browser back
          * its only thread to draw and take input; a coroutine `yield()` alone may resume in the same browser task.
-         * A row that cannot be read is skipped, so one bad row does not cost the search. A text that is not an
+         * Unreadable rows and repeated ids are skipped. A text that is not an
          * index of this version, or that does not name its source and licence, throws [IllegalArgumentException]:
          * a captive-portal page or an error page answered with HTTP 200 is no index.
          */
@@ -73,17 +73,18 @@ class LaunchSiteNameIndex private constructor(
             }
             val sites = ArrayList<LaunchSiteName>()
             val folded = ArrayList<String>()
+            val ids = HashSet<String>()
             var source = ""
             var license = ""
-            for (line in lines) {
+            for ((row, line) in lines.withIndex()) {
+                if (row > 0 && row % ROWS_PER_PAUSE == 0) delay(1)
                 when {
                     line.startsWith(SOURCE_PREFIX) -> source = line.removePrefix(SOURCE_PREFIX).trim()
                     line.startsWith(LICENSE_PREFIX) -> license = line.removePrefix(LICENSE_PREFIX).trim()
                     line.isEmpty() || line.startsWith('#') -> Unit
-                    else -> parseRow(line)?.let { site ->
+                    else -> parseRow(line)?.takeIf { ids.add(it.id) }?.let { site ->
                         sites += site
                         folded += site.name.foldForSearch()
-                        if (sites.size % ROWS_PER_PAUSE == 0) delay(1)
                     }
                 }
             }
