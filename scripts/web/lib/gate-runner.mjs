@@ -149,7 +149,7 @@ export function describeResults(results) {
   return lines.join("\n");
 }
 
-/** The same for the summary of a GitHub job, in Markdown; empty when every scenario passed at once. */
+/** Available timings, failures and retries for the GitHub job summary, in Markdown. */
 export function summarizeForJob(results) {
   const notable = results.filter(({ outcome }) => outcome !== "passed");
   const timing = results.find(({ name }) => name === "first-start")?.attempts.at(-1)?.details;

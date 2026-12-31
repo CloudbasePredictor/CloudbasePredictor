@@ -505,7 +505,7 @@ private fun rememberWithTerrain(
 
 /** What the screen shows of [result] now, or null when it has a gap or is too old. */
 @Composable
-private fun rememberReadyState(
+internal fun rememberReadyState(
     routeState: WebRouteState,
     stuveHour: Int,
     result: WebForecastResult,
