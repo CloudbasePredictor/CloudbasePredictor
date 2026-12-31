@@ -12,6 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.w3c.dom.Element
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
@@ -307,9 +308,15 @@ class FavoritePlacesBackupStoreTest {
         assertEquals("favorite_places_backup.xml", FavoritePlacesBackupContract.PREFS_FILE_NAME)
         assertEquals("favorite_places_backup", FavoritePlacesBackupContract.PREFS_NAME)
 
-        assertBackupRulesReferenceStableFileName("src/main/res/xml/backup_rules.xml")
-        assertBackupRulesReferenceStableFileName("src/main/res/xml-v28/backup_rules.xml")
-        assertBackupRulesReferenceStableFileName("src/main/res/xml/data_extraction_rules.xml")
+        val onlyThisFile = listOf("sharedpref/favorite_places_backup.xml")
+        assertEquals(onlyThisFile, includedFiles("xml/backup_rules.xml", "full-backup-content"))
+        assertEquals(onlyThisFile, includedFiles("xml-v28/backup_rules.xml", "full-backup-content"))
+        assertEquals(onlyThisFile, includedFiles("xml/data_extraction_rules.xml", "cloud-backup"))
+        assertEquals(onlyThisFile, includedFiles("xml/data_extraction_rules.xml", "device-transfer"))
+        val android11 = ruleSection("xml-v28/backup_rules.xml", "include")
+        assertEquals("clientSideEncryption", android11.getAttribute("requireFlags"))
+        val cloud = ruleSection("xml/data_extraction_rules.xml", "cloud-backup")
+        assertEquals("true", cloud.getAttribute("disableIfNoEncryptionCapabilities"))
     }
 
     @Test
@@ -388,19 +395,15 @@ class FavoritePlacesBackupStoreTest {
         assertEquals(null, store.readMapLayer())
     }
 
-    private fun assertBackupRulesReferenceStableFileName(path: String) {
-        val file = File(path)
-        assertTrue("Missing backup rules file: ${file.path}", file.exists())
+    private fun ruleSection(path: String, section: String): Element {
+        val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File("src/main/res/$path"))
+        return document.getElementsByTagName(section).item(0) as Element
+    }
 
-        val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
-        val includes = document.getElementsByTagName("include")
-        val includedPaths = List(includes.length) { index ->
-            includes.item(index).attributes.getNamedItem("path")?.nodeValue
+    private fun includedFiles(path: String, section: String): List<String> {
+        val includes = ruleSection(path, section).getElementsByTagName("include")
+        return List(includes.length) { index ->
+            (includes.item(index) as Element).run { "${getAttribute("domain")}/${getAttribute("path")}" }
         }
-
-        assertTrue(
-            "Backup rules in ${file.path} must include ${FavoritePlacesBackupContract.PREFS_FILE_NAME}",
-            FavoritePlacesBackupContract.PREFS_FILE_NAME in includedPaths,
-        )
     }
 }

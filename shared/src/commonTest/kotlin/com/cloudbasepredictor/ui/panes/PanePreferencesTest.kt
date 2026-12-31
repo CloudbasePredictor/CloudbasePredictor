@@ -40,6 +40,22 @@ class PanePreferencesTest {
     }
 
     @Test
+    fun theChoicesOfAnEarlierReleaseAreRead() {
+        storage.putBoolean("pane_forecast_open", false)
+        storage.putBoolean("pane_map_open", false)
+        storage.putBoolean("pane_map_open_short", true)
+        storage.putFloat("pane_share_beside", 0.4f)
+        storage.putFloat("pane_share_stacked", 0.6f)
+
+        val preferences = PanePreferences(storage)
+        assertEquals(false, preferences.isForecastOpen)
+        assertEquals(false, preferences.isMapOpen(tablet))
+        assertEquals(true, preferences.isMapOpen(phone))
+        assertEquals(0.4f, preferences.share(PaneArrangement.BESIDE))
+        assertEquals(0.6f, preferences.share(PaneArrangement.STACKED))
+    }
+
+    @Test
     fun unusableShareIsIgnored() {
         storage.putFloat("pane_share_beside", 7f)
 

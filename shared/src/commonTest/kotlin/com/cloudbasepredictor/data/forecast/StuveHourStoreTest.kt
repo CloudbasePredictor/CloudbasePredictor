@@ -65,6 +65,13 @@ class StuveHourStoreTest {
     }
 
     @Test
+    fun theHoursOfAnEarlierReleaseAreRead() {
+        storage.putString("stuve_hours", """[{"latitude":47.6631,"longitude":11.5217,"hour":16}]""")
+
+        assertEquals(16, store.hourFor(brauneck))
+    }
+
+    @Test
     fun unreadableStoredHours_giveNoonAndAreReplaced() {
         storage.putString(StuveHourStore.STORAGE_KEY, "{not json")
         assertEquals(12, store.hourFor(brauneck))

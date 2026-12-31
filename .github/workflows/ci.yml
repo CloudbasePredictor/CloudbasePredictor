@@ -46,6 +46,9 @@ jobs:
       - name: Check repository files
         run: bash scripts/ci/check-repo.sh
 
+      - name: Check the database schemas of released versions
+        run: bash scripts/ci/check-schemas.sh
+
       # HEAD is the merge of the pull request into the base branch, so its first parent is the base.
       - name: Check for new detekt or lint baseline entries
         if: github.event_name == 'pull_request'

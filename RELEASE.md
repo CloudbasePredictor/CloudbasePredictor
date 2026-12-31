@@ -201,10 +201,12 @@ wait for it to pass; it starts the minified APK on an emulator, opens the map
 and loads every forecast view with the bundled simulated forecast. Then it
 installs the APK over earlier published releases with saved data and checks that
 the favorites, the settings and the saved forecast are still there; it chooses
-the releases itself and names them in its log. It also downloads a forecast from
-a local stand-in for Open-Meteo, which runs the network path (Ktor, OkHttp) but
-does not prove today's format of the service, so look at a real forecast before
-the release.
+the releases itself and names them in its log. It backs up those releases and the
+new APK with Android's backup manager and checks that a fresh install gets the
+favorites, theme, units, map layer and "Start with favorites" back. It also
+downloads a forecast from a local stand-in for Open-Meteo, which runs the
+network path (Ktor, OkHttp) but does not prove today's format of the service,
+so look at a real forecast before the release.
 
 In the same run, the `instrumented` check must pass too: it holds the layout
 tests of large screens (tablets, foldables, phones on their side), which no

@@ -26,6 +26,7 @@ class ReleasedAppPreferencesTest {
                 "selected_forecast_model" to "icon_d2",
                 "show_launch_sites" to false,
                 "forecast_visible_top_altitude_km" to 7.5f,
+                "forecast_stuve_top_altitude_km" to 5f,
             ),
         )
 
@@ -40,6 +41,7 @@ class ReleasedAppPreferencesTest {
         // The released app had no foehn: it starts on.
         assertTrue(preferences.showFoehn.value)
         assertEquals(7.5f, forecastChartViewportStore(prefs).readTopAltitudeKm())
+        assertEquals(5f, forecastChartViewportStore(prefs).readStuveTopAltitudeKm())
     }
 
     @Test

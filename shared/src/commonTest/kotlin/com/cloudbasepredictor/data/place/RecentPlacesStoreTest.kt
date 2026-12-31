@@ -68,6 +68,24 @@ class RecentPlacesStoreTest {
         assertEquals(store.places.value, otherTab.places.value)
     }
 
+    /** As the releases since 1.11.0 write it. An entry that cannot be read would empty the whole list. */
+    @Test
+    fun theListOfAnEarlierReleaseIsRead() {
+        storage.putString(
+            "recent_places",
+            """[{"name":"Brauneck","latitude":47.6631,"longitude":11.5217,"kind":"LAUNCH_SITE","openedAtMillis":3},""" +
+                """{"latitude":46.0,"longitude":10.0,"kind":"POINT","openedAtMillis":2},""" +
+                """{"name":"Fiesch","latitude":46.4,"longitude":8.1,"kind":"FAVORITE","openedAtMillis":1}]""",
+        )
+
+        val expected = listOf(
+            RecentPlace("Brauneck", 47.6631, 11.5217, RecentPlaceKind.LAUNCH_SITE, 3),
+            RecentPlace(null, 46.0, 10.0, RecentPlaceKind.POINT, 2),
+            RecentPlace("Fiesch", 46.4, 8.1, RecentPlaceKind.FAVORITE, 1),
+        )
+        assertEquals(expected, RecentPlacesStore(storage) { now }.places.value)
+    }
+
     @Test
     fun brokenStoredText_givesAnEmptyList() {
         storage.putString(RecentPlacesStore.STORAGE_KEY, "{not json")
