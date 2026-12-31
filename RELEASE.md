@@ -346,8 +346,9 @@ Release and upload to Google Play. Open the run on the
    commits and no changes: the tag then holds only code that is merged to `master`.
 3. Choose **Review deployments**, select `release`, then **Approve and deploy**.
 
-Reject a run that differs; nothing is signed or published. The rejected run opens the failure issue: close it by
-hand. GitHub ends a run that waits longer than 30 days.
+Reject a run that differs; nothing is signed or published. Also reject it when a newer version is already released:
+the old one would become the latest release again. Reject a waiting run before you tag its replacement. The rejected
+run opens the failure issue: close it by hand. GitHub ends a run that waits longer than 30 days.
 
 ### 8. Promote on Google Play
 
