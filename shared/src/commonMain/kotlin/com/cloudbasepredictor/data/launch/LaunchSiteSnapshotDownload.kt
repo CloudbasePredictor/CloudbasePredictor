@@ -12,8 +12,10 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import io.ktor.utils.io.readBuffer
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.io.readByteArray
 import kotlinx.serialization.json.Json
@@ -46,7 +48,8 @@ class LaunchSiteSnapshotDownload(
     private val addressMutex = Mutex()
     private var preferredAddress = addresses.first()
     private var leftFirstAt = 0L
-    private val manifestMutex = Mutex()
+    private val manifestStateMutex = Mutex()
+    private val manifestRequestMutex = Mutex()
     private var cachedManifest: LaunchSiteSnapshotManifest? = null
     private var refreshRequested = false
     private var lastManifestRequest = 0L
@@ -63,8 +66,13 @@ class LaunchSiteSnapshotDownload(
             val result = runCatching { load(AddressAttempt(address, index != ordered.lastIndex)) }
             result.onSuccess {
                 addressMutex.withLock {
+                    if (first == primary && address != primary) {
+                        val now = nowMillis()
+                        if (preferredAddress == primary || now - leftFirstAt >= MIRROR_PREFERENCE_MILLIS) {
+                            leftFirstAt = now
+                        }
+                    }
                     preferredAddress = address
-                    if (first == primary && address != primary) leftFirstAt = nowMillis()
                 }
                 return it
             }.onFailure {
@@ -77,21 +85,42 @@ class LaunchSiteSnapshotDownload(
 
     suspend fun loadManifest(
         fetch: suspend (LaunchSiteSnapshotManifest?) -> LaunchSiteSnapshotManifest,
-    ): LaunchSiteSnapshotManifest = manifestMutex.withLock {
-        val previous = cachedManifest
-        if (previous != null && !refreshDue()) return@withLock previous
-        mismatchedFiles.clear()
-        val fresh = runCatching { fetch(previous) }.getOrElse {
-            refreshRequested = true
-            if (it is CancellationException || it.isFatalRuntimeError() || previous == null) throw it
-            return@withLock previous
+    ): LaunchSiteSnapshotManifest {
+        if (!manifestRequestMutex.tryLock()) {
+            return manifestStateMutex.withLock { cachedManifest }
+                ?: manifestRequestMutex.withLock { requestManifest(fetch) }
         }
-        refreshRequested = false
-        (previous?.takeIf { it.publishedAt == fresh.publishedAt } ?: fresh).also { cachedManifest = it }
+        return try {
+            requestManifest(fetch)
+        } finally {
+            manifestRequestMutex.unlock()
+        }
     }
 
-    suspend fun isManifestCurrent(manifest: LaunchSiteSnapshotManifest): Boolean = manifestMutex.withLock {
-        !refreshDue() && cachedManifest === manifest
+    private suspend fun requestManifest(
+        fetch: suspend (LaunchSiteSnapshotManifest?) -> LaunchSiteSnapshotManifest,
+    ): LaunchSiteSnapshotManifest {
+        val previous = manifestStateMutex.withLock {
+            cachedManifest?.takeUnless { refreshDue() }?.let { return it }
+            refreshRequested = false
+            mismatchedFiles.clear()
+            cachedManifest
+        }
+        val result = runCatching { fetch(previous) }
+        return withContext(NonCancellable) {
+            manifestStateMutex.withLock {
+                val fresh = result.getOrElse {
+                    refreshRequested = true
+                    if (it is CancellationException || it.isFatalRuntimeError() || previous == null) throw it
+                    return@withLock previous
+                }
+                (previous?.takeIf { it.publishedAt == fresh.publishedAt } ?: fresh).also { cachedManifest = it }
+            }
+        }
+    }
+
+    suspend fun isManifestCurrent(manifest: LaunchSiteSnapshotManifest): Boolean = manifestStateMutex.withLock {
+        cachedManifest === manifest && (manifestRequestMutex.isLocked || !refreshDue())
     }
 
     private fun refreshDue(): Boolean =
@@ -103,7 +132,7 @@ class LaunchSiteSnapshotDownload(
             afterMismatch: Boolean = false,
             configure: HttpRequestBuilder.() -> Unit = {},
         ): SnapshotResponse {
-            if (path == MANIFEST_PATH) lastManifestRequest = nowMillis()
+            if (path == MANIFEST_PATH) manifestStateMutex.withLock { lastManifestRequest = nowMillis() }
             val url = address + path
             val request = client.prepareGet(url) {
                 if (path == MANIFEST_PATH || path == MANIFEST_SIGNATURE_PATH || afterMismatch) revalidate()
@@ -144,7 +173,7 @@ class LaunchSiteSnapshotDownload(
     suspend fun loadFile(path: String, pattern: Regex, hash: String): ByteArray {
         require(pattern.matches(path)) { "Unexpected launch-site snapshot path." }
         val key = path to hash
-        manifestMutex.withLock {
+        manifestStateMutex.withLock {
             require(refreshDue() || key !in mismatchedFiles) {
                 "Waiting to recheck the launch-site manifest for $path."
             }
@@ -161,7 +190,7 @@ class LaunchSiteSnapshotDownload(
             }
         }.onFailure {
             if (mismatches > 0 && it !is CancellationException && !it.isFatalRuntimeError()) {
-                manifestMutex.withLock {
+                manifestStateMutex.withLock {
                     val launches = cachedManifest?.launches
                     val listedTile = launches?.tiles?.any { it.path == path && it.sha256 == hash } == true
                     val listedName = listOfNotNull(launches?.names, launches?.otherNames)

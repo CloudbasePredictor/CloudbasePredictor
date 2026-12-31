@@ -115,6 +115,22 @@ class LaunchSitesDownloadTest {
     }
 
     @Test
+    fun aPublicationBetweenManifestAndSignatureRetriesTheSameAddress() {
+        val latestDate = "2026-12-02"
+        val latest = published { it.replace("2026-12-01", latestDate) }
+        first.files = published() + (SIGNATURE to latest.getValue(SIGNATURE))
+        first.onRequest = {
+            if (first.requests.count { it == MANIFEST } == 2) first.files = latest
+        }
+
+        val launchSites = load(addresses = listOf(first.address))
+
+        assertTrue(latestDate in launchSites.files.getValue(MANIFEST).decodeToString())
+        assertEquals(listOf(MANIFEST, SIGNATURE, MANIFEST, SIGNATURE), first.requests.take(4))
+        assertEquals(emptyList<String>(), second.requests)
+    }
+
+    @Test
     fun aTemporaryServerFailureIsRetriedButAMissingFileIsAskedOnce() {
         first.failure = 503
 
@@ -164,9 +180,9 @@ class LaunchSitesDownloadTest {
         assertEquals(LAUNCH_SITE_PUBLIC_KEYS, LaunchSitesDownload.PUBLIC_KEYS)
     }
 
-    private fun load(minLaunches: Int = 5) =
+    private fun load(minLaunches: Int = 5, addresses: List<String> = listOf(first.address, second.address)) =
         LaunchSitesDownload(
-            listOf(first.address, second.address),
+            addresses,
             minLaunches,
             spkiKeys = KEYS.map { Base64.getEncoder().encodeToString(it.public.encoded) },
             pauseMillis = 1,

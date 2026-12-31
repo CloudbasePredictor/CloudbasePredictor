@@ -68,7 +68,7 @@ class LaunchSitesDownload(
                 }
             }
         }
-        if (!verified) throw UnusableLaunchSitesException("the manifest signature is invalid")
+        if (!verified) throw IOException("the manifest signature is invalid")
         val published = PublishedLaunchSites.parse(manifest)
         val (names, otherNames, geoJson) = listOf(published.names, published.otherNames, published.geoJson).map { file ->
             if (file.bytes > MAX_FILE_BYTES) throw UnusableLaunchSitesException("${file.path} has ${file.bytes} bytes")

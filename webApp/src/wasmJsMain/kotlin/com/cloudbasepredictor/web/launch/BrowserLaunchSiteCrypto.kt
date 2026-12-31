@@ -24,8 +24,6 @@ internal fun allowsUnsignedLaunchSiteManifest(baseUrl: String, origin: String): 
 
 internal enum class BrowserEd25519Result { VALID, INVALID, UNSUPPORTED }
 
-private val importedKeys = LAUNCH_SITE_PUBLIC_KEYS.map { key -> lazy { importEd25519Key(key) } }
-
 internal suspend fun verifyBrowserEd25519(
     bytes: ByteArray,
     signature: ByteArray,
@@ -33,8 +31,8 @@ internal suspend fun verifyBrowserEd25519(
     val message = byteView(*bytes)
     val rawSignature = byteView(*signature)
     var checked = false
-    for (imported in importedKeys) {
-        val key = imported.value.await<JsAny?>() ?: continue
+    for (spki in LAUNCH_SITE_PUBLIC_KEYS) {
+        val key = importEd25519Key(spki).await<JsAny?>() ?: continue
         when (verifyEd25519(key, message, rawSignature).await<JsString>().toString()) {
             "valid" -> return BrowserEd25519Result.VALID
             "invalid" -> checked = true
