@@ -26,7 +26,7 @@ import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.model.ForecastMapLocation
 import com.cloudbasepredictor.model.forecastMapDistanceMeters
-import com.cloudbasepredictor.testutil.ShellInput
+import com.cloudbasepredictor.testutil.SystemTouch
 import com.cloudbasepredictor.testutil.findMapView
 import com.cloudbasepredictor.testutil.mapCenter
 import com.cloudbasepredictor.ui.components.MapTestTags
@@ -281,7 +281,7 @@ class ForecastFollowsMapTest {
         val x = (node.positionOnScreen.x + node.size.width * fromX).toInt()
         val y = (node.positionOnScreen.y + node.size.height * fromY).toInt()
         with(composeRule.density) {
-            ShellInput.steadySwipe(composeRule.activity, x, y, x + right.roundToPx(), y + down.roundToPx())
+            SystemTouch.swipe(composeRule.activity, x, y, x + right.roundToPx(), y + down.roundToPx())
         }
     }
 

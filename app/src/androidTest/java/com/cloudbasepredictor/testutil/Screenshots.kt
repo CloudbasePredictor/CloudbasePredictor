@@ -8,7 +8,7 @@ import java.io.File
 
 /**
  * Saves [image] as `<name>.png` where the screenshot lane pulls it from: the shared pictures directory
- * `CloudbaseScreenshots` (a copy of the app's own, which the shell may write to).
+ * `CloudbaseScreenshots` (a copy of the app's own).
  */
 internal fun saveScreenshot(name: String, image: ImageBitmap) {
     val context = InstrumentationRegistry.getInstrumentation().targetContext

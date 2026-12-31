@@ -28,7 +28,7 @@ import com.cloudbasepredictor.model.FORECAST_MAP_LOCATION_UPDATE_MIN_DISTANCE_ME
 import com.cloudbasepredictor.model.ForecastMapLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.forecastMapDistanceMeters
-import com.cloudbasepredictor.testutil.ShellInput
+import com.cloudbasepredictor.testutil.SystemTouch
 import com.cloudbasepredictor.testutil.findMapView
 import com.cloudbasepredictor.testutil.mapCenter
 import com.cloudbasepredictor.ui.components.MapTestTags
@@ -276,7 +276,7 @@ class RealPanesInstrumentedTest {
         }
         val x = corner[0] + map.width / 2
         val y = corner[1] + map.height / 2
-        ShellInput.swipe(composeRule.activity, x, y, x, y + map.height / 4)
+        SystemTouch.swipe(composeRule.activity, x, y, x, y + map.height / 4)
     }
 
     private fun awaitMapAtRest(): ForecastMapLocation {

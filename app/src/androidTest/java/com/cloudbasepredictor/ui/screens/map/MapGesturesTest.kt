@@ -30,7 +30,7 @@ import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
-import com.cloudbasepredictor.testutil.ShellInput
+import com.cloudbasepredictor.testutil.SystemTouch
 import com.cloudbasepredictor.testutil.findMapView
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.preview.PreviewData
@@ -220,7 +220,7 @@ class MapGesturesTest {
         composeRule.waitForIdle()
         val beforeDrag = requireNotNull(cameraPosition.get())
 
-        performShellSwipe(mapSwipeRightFromLaunchSiteIconCoordinates())
+        performSwipe(mapSwipeRightFromLaunchSiteIconCoordinates())
 
         waitForCameraMove(beforeDrag, cameraPosition)
 
@@ -298,7 +298,7 @@ class MapGesturesTest {
         composeRule.waitForInteractiveMap(mapLoaded, cameraPosition)
         val beforeDrag = requireNotNull(cameraPosition.get())
 
-        performShellSwipe(mapSwipeRightFromCenterCoordinates())
+        performSwipe(mapSwipeRightFromCenterCoordinates())
 
         waitForCameraMove(beforeDrag, cameraPosition)
 
@@ -409,7 +409,7 @@ class MapGesturesTest {
         }
     }
 
-    private fun mapSwipeRightFromLaunchSiteIconCoordinates(): ShellSwipeCoordinates {
+    private fun mapSwipeRightFromLaunchSiteIconCoordinates(): SwipeCoordinates {
         return mapSwipeRightCoordinates { mapView ->
             val launchSiteIconCenterYOffsetPx =
                 (LAUNCH_SITE_ICON_SIZE.value * mapView.resources.displayMetrics.density / 2f).toInt()
@@ -417,7 +417,7 @@ class MapGesturesTest {
         }
     }
 
-    private fun mapSwipeRightFromCenterCoordinates(): ShellSwipeCoordinates {
+    private fun mapSwipeRightFromCenterCoordinates(): SwipeCoordinates {
         return mapSwipeRightCoordinates { mapView ->
             mapView.height / 2
         }
@@ -425,8 +425,8 @@ class MapGesturesTest {
 
     private fun mapSwipeRightCoordinates(
         startYInMapView: (MapView) -> Int,
-    ): ShellSwipeCoordinates {
-        val coordinates = AtomicReference<ShellSwipeCoordinates>()
+    ): SwipeCoordinates {
+        val coordinates = AtomicReference<SwipeCoordinates>()
 
         composeRule.runOnIdle {
             val mapView = requireNotNull(composeRule.activity.findMapView()) {
@@ -436,7 +436,7 @@ class MapGesturesTest {
             mapView.getLocationOnScreen(location)
             val startY = location[1] + startYInMapView(mapView)
             coordinates.set(
-                ShellSwipeCoordinates(
+                SwipeCoordinates(
                     startX = location[0] + mapView.width / 2,
                     startY = startY,
                     endX = location[0] + mapView.width - 8,
@@ -448,8 +448,8 @@ class MapGesturesTest {
         return requireNotNull(coordinates.get())
     }
 
-    private fun performShellSwipe(coordinates: ShellSwipeCoordinates) {
-        ShellInput.swipe(
+    private fun performSwipe(coordinates: SwipeCoordinates) {
+        SystemTouch.swipe(
             activity = composeRule.activity,
             startX = coordinates.startX,
             startY = coordinates.startY,
@@ -468,12 +468,12 @@ class MapGesturesTest {
                 cameraTargetChanged(beforeDrag, afterDrag)
             }
         } catch (timeout: ComposeTimeoutException) {
-            val windows = ShellInput.logWindows("camera did not move after the shell swipe")
-            throw AssertionError("Camera did not move after the shell swipe; $windows", timeout)
+            val windows = SystemTouch.logWindows("camera did not move after the swipe")
+            throw AssertionError("Camera did not move after the swipe; $windows", timeout)
         }
     }
 
-    private data class ShellSwipeCoordinates(
+    private data class SwipeCoordinates(
         val startX: Int,
         val startY: Int,
         val endX: Int,
