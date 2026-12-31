@@ -246,7 +246,11 @@
     <string name="map_launch_site_topic_comments">Comentarios</string>
     <string name="map_launch_site_more">Más</string>
     <string name="map_launch_site_less">Menos</string>
+    <string name="map_launch_site_show_translation">Traducción</string>
+    <string name="map_launch_site_show_original">Original</string>
+    <string name="map_launch_site_machine_translation">traducción automática</string>
     <string name="map_launch_site_text_french">francés</string>
+    <string name="map_launch_site_text_english">inglés</string>
 
     <!-- Chart captions -->
     <string name="chart_cloud_high">Altas</string>

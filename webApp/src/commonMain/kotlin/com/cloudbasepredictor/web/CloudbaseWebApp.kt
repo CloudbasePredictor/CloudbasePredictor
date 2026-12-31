@@ -270,6 +270,7 @@ private fun rememberMapPlaces(
             timeFormat = environment.localTimeFormat(languageTag),
             nowMillis = environment.nowMillis,
             placeSearch = environment.placeSearch,
+            launchTextTranslations = environment.launchTextTranslations,
         )
     }
 }

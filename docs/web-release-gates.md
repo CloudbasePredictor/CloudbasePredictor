@@ -296,6 +296,9 @@ The browser gate verifies:
 - launch sites shown by default: no launch-site requests on the map once they
   are turned off, and same-origin snapshot tiles and markers once they are
   turned on again;
+- the card of a launch site switching its French texts to their machine translations, with a mark on
+  the closed and on the open card, and back; the choice kept after a reload, damaged storage giving the
+  originals, the English translation in the German app and no button in the French one;
 - the Launch sites and Recent chips of the map: the Launch sites sheet lists the
   nearest sites with an add star, their flags on the map carry the numbers of the
   rows, a row closes the sheet and shows the site with its card, and closing that

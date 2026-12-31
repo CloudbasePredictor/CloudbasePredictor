@@ -4,9 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
+import com.cloudbasepredictor.data.launch.LaunchTextTranslationStore
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.place.RecentPlacesStore
+import com.cloudbasepredictor.model.LaunchTextLanguages
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
@@ -38,11 +40,12 @@ data class WebMapMarker(
     val number: Int? = null,
 )
 
-/** What the Recent and Launch sites sheets of the map need from the app. */
+/** What the Recent and Launch sites sheets and the card of a launch site need from the app. */
 class WebMapPlaces(
     val recent: RecentPlacesStore,
     val timeFormat: LocalTimeFormat,
     val nowMillis: () -> Long,
+    val launchTextTranslations: LaunchTextTranslationStore,
     /** The search by name of the map; null leaves the search out. */
     val placeSearch: PlaceSearch? = null,
 ) {
@@ -70,6 +73,8 @@ data class WebMapRenderState(
     val layer: MapLayerPreference,
     val markers: List<WebMapMarker>,
     val selectedLaunchSite: ParaglidingLaunchSite? = null,
+    /** The languages whose machine translation the card of a launch site shows. */
+    val translatedLaunchTexts: Set<LaunchTextLanguages> = emptySet(),
     val altitudeUnit: AltitudeUnit = AltitudeUnit.METERS,
     val showLaunchSites: Boolean = false,
     /** Sources of the shown launch sites that this version does not know. */
@@ -133,12 +138,14 @@ internal expect fun WebMapDestination(
     addressOpens: Int = 0,
 )
 
-/** What the DOM controls of the map tell about the sheets. */
+/** What the DOM controls of the map tell about the sheets and the card of a launch site. */
 class WebMapSheetCallbacks(
     val onRecentClick: () -> Unit,
     /** [center] is the middle of the map, null before it has loaded. */
     val onLaunchSitesClick: (center: PlaceLocation?) -> Unit,
     val onDeviceLocationChanged: (PlaceLocation?) -> Unit,
+    /** Shows the translations, or the originals, of texts in these languages from now on. */
+    val onLaunchTextsTranslated: (Set<LaunchTextLanguages>, Boolean) -> Unit,
     val search: WebMapSearchCallbacks = WebMapSearchCallbacks(),
 )
 

@@ -4,14 +4,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -21,9 +26,12 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.cloudbasepredictor.data.launch.LaunchTextTranslationStore
+import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
 import com.cloudbasepredictor.model.LaunchSiteStatus
 import com.cloudbasepredictor.model.LaunchSiteText
 import com.cloudbasepredictor.model.LaunchSiteTopic
+import com.cloudbasepredictor.model.LaunchTextLanguages
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.ui.components.MapTestTags
 import com.cloudbasepredictor.ui.places.LAUNCH_SITE_STATUS_TAG
@@ -41,8 +49,11 @@ class LaunchSiteCardTest {
 
     private val opened = mutableListOf<String>()
 
+    private val translations = LaunchTextTranslationStore(InMemoryKeyValueStorage())
+
     private fun show(site: ParaglidingLaunchSite, maxHeight: Int = 560, fontScale: Float = 1f) {
         composeRule.setContent {
+            val translated by translations.translated.collectAsState()
             CloudbasePredictorTheme {
                 val density = Density(LocalDensity.current.density, fontScale)
                 val links = object : UriHandler {
@@ -52,7 +63,13 @@ class LaunchSiteCardTest {
                 }
                 CompositionLocalProvider(LocalDensity provides density, LocalUriHandler provides links) {
                     Box(Modifier.width(340.dp).heightIn(max = maxHeight.dp)) {
-                        LaunchSiteCard(launchSite = site, onOpenForecast = {}, onDismiss = {})
+                        LaunchSiteCard(
+                            launchSite = site,
+                            onOpenForecast = {},
+                            onDismiss = {},
+                            translatedTexts = translated,
+                            onTextsTranslated = translations::choose,
+                        )
                     }
                 }
             }
@@ -79,6 +96,55 @@ class LaunchSiteCardTest {
 
         composeRule.onNodeWithTag(MapTestTags.SELECTION_CARD_MORE_BUTTON).performScrollTo().performClick()
         composeRule.onNodeWithText("How to get there").assertDoesNotExist()
+    }
+
+    @Test
+    fun theTranslationButton_switchesTheClosedAndTheOpenCard() {
+        show(LaunchSitePreviewData.translatable)
+        val button = composeRule.onNodeWithTag(MapTestTags.SELECTION_CARD_TRANSLATION_BUTTON)
+
+        composeRule.onNodeWithText("Attention aux lignes.", substring = true).assertIsDisplayed()
+        button.assertIsDisplayed().assertTextEquals("Translation").performClick()
+
+        composeRule.onNodeWithText("Watch out for the power lines.", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("French · machine translation").assertIsDisplayed()
+        composeRule.onNodeWithText("Attention aux lignes.", substring = true).assertDoesNotExist()
+        assertEquals(LaunchSitePreviewData.frenchToEnglish, translations.translated.value)
+
+        composeRule.onNodeWithTag(MapTestTags.SELECTION_CARD_MORE_BUTTON).performClick()
+        composeRule.onNodeWithText("Large grassy launch near the station.").performScrollTo().assertIsDisplayed()
+        composeRule.onAllNodesWithText("FFVL · French · machine translation").assertCountEquals(2)
+
+        button.performScrollTo().assertTextEquals("Original").performClick()
+        composeRule.onNodeWithText("Grand décollage en herbe près de la station.").assertExists()
+        assertEquals(emptySet<LaunchTextLanguages>(), translations.translated.value)
+    }
+
+    @Test
+    fun theClosedCard_showsATranslatedDescriptionWithItsMark() {
+        translations.choose(LaunchSitePreviewData.frenchToEnglish, isTranslated = true)
+        val description = LaunchSitePreviewData.translatable.texts.last { it.topic == LaunchSiteTopic.DESCRIPTION }
+        show(LaunchSitePreviewData.translatable.copy(texts = listOf(description)))
+
+        composeRule.onNodeWithText("Large grassy launch near the station.").assertIsDisplayed()
+        composeRule.onNodeWithText("French · machine translation").assertIsDisplayed()
+    }
+
+    @Test
+    fun aStoredChoice_opensTheCardTranslated() {
+        translations.choose(LaunchSitePreviewData.frenchToEnglish, isTranslated = true)
+        show(LaunchSitePreviewData.translatable)
+
+        composeRule.onNodeWithText("Watch out for the power lines.", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithTag(MapTestTags.SELECTION_CARD_TRANSLATION_BUTTON).assertTextEquals("Original")
+    }
+
+    @Test
+    fun withoutATranslation_thereIsNoButtonForOne() {
+        show(LaunchSitePreviewData.twoSources)
+
+        composeRule.onNodeWithTag(MapTestTags.SELECTION_CARD_MORE_BUTTON).assertIsDisplayed()
+        composeRule.onNodeWithTag(MapTestTags.SELECTION_CARD_TRANSLATION_BUTTON).assertDoesNotExist()
     }
 
     @Test

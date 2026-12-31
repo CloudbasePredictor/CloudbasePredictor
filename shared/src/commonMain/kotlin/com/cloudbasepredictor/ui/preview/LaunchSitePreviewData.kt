@@ -12,6 +12,7 @@ import com.cloudbasepredictor.model.LaunchSiteStatus
 import com.cloudbasepredictor.model.LaunchSiteText
 import com.cloudbasepredictor.model.LaunchSiteTopic
 import com.cloudbasepredictor.model.LaunchSiteWind
+import com.cloudbasepredictor.model.LaunchTextLanguages
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.ui.places.LaunchSiteCardTexts
 import com.cloudbasepredictor.ui.places.LaunchSiteStatusLabel
@@ -19,11 +20,21 @@ import com.cloudbasepredictor.ui.places.WindRose
 import com.cloudbasepredictor.ui.places.launchSiteCardContent
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
+private val TRANSLATIONS = mapOf(
+    "Attention aux lignes.\nBrise forte l'après-midi." to
+        "Watch out for the power lines.\nStrong breeze in the afternoon.",
+    "Grand décollage en herbe près de la station." to "Large grassy launch near the station.",
+)
+
 /** Launches with much and with little to say, for the previews and tests of the launch-site card. */
 object LaunchSitePreviewData {
-    val cardTexts = LaunchSiteCardTexts(
-        languageTag = "en",
+    val cardTexts = cardTexts(languageTag = "en")
+
+    /** The English texts in an app that speaks [languageTag]. */
+    fun cardTexts(languageTag: String) = LaunchSiteCardTexts(
+        languageTag = languageTag,
         french = "French",
+        english = "English",
         originalName = "Original name: %s",
         wind = "Wind: %s",
         possibleDirections = "possible %s",
@@ -52,6 +63,9 @@ object LaunchSitePreviewData {
         ),
         more = "More",
         less = "Less",
+        showTranslation = "Translation",
+        showOriginal = "Original",
+        machineTranslation = "machine translation",
     )
 
     private val paraglidingEarth = LaunchSiteCredit(
@@ -130,6 +144,17 @@ object LaunchSitePreviewData {
         credits = listOf(paraglidingEarth),
     )
 
+    /** [twoSources] with English translations of its French texts but the rules. */
+    val translatable = twoSources.copy(
+        texts = twoSources.texts.map { text ->
+            val translation = TRANSLATIONS[text.text]
+            if (translation == null) text else text.copy(machineTranslations = mapOf("en" to translation))
+        },
+    )
+
+    /** The choice that shows the translations of [translatable]. */
+    val frenchToEnglish = setOf(LaunchTextLanguages(original = "fr", translation = "en"))
+
     val windRoses = listOf(twoSources, restricted).mapNotNull { content(it).rose } +
         WindRose(LaunchSiteWind(bad = listOf("N", "S")), "Wind directions")
 
@@ -139,12 +164,17 @@ object LaunchSitePreviewData {
     )
 
     /** The card of [site] in English. */
-    fun content(site: ParaglidingLaunchSite, favoriteName: String? = null) = launchSiteCardContent(
+    fun content(
+        site: ParaglidingLaunchSite,
+        favoriteName: String? = null,
+        translated: Set<LaunchTextLanguages> = emptySet(),
+    ) = launchSiteCardContent(
         site = site,
         favoriteName = favoriteName,
         altitudeUnit = AltitudeUnit.METERS,
         rowTexts = PlacesSheetPreviewData.rowTexts,
         texts = cardTexts,
+        translated = translated,
     )
 
     private fun text(topic: LaunchSiteTopic, source: String, language: String?, text: String) =

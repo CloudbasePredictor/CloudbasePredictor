@@ -6,14 +6,19 @@ import com.cloudbasepredictor.model.LaunchSiteCredit
 import com.cloudbasepredictor.model.LaunchSiteText
 import com.cloudbasepredictor.model.LaunchSiteTopic
 import com.cloudbasepredictor.model.LaunchSiteWind
+import com.cloudbasepredictor.model.LaunchTextLanguages
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
+import com.cloudbasepredictor.model.isSameLanguageAs
+import com.cloudbasepredictor.model.primaryLanguage
+import com.cloudbasepredictor.model.translationFor
 
 /** The texts of the card of a launch site. Those with a `%s` say what stands there. */
 class LaunchSiteCardTexts(
     /** The language of the app, such as "de" or "zh-Hans": texts in it come first. */
     val languageTag: String,
-    /** The name of French, the only known language of texts in the data so far; another one is named by its code. */
+    /** The names of the languages that the data has so far; another one is named by its code. */
     val french: String,
+    val english: String,
     /** `%s` is the name of the launch in the data, under the own name of a favorite. */
     val originalName: String,
     /** `%s` is what the directions are good for, e.g. "Wind: %s". */
@@ -32,6 +37,11 @@ class LaunchSiteCardTexts(
     /** The button that opens all texts of the launch, and the one that closes them. */
     val more: String,
     val less: String,
+    /** The button that shows the translations of the texts, and the one that shows the originals again. */
+    val showTranslation: String,
+    val showOriginal: String,
+    /** Marks a shown translation. */
+    val machineTranslation: String,
 )
 
 /** What the card of a launch site says; the same on Android and in the browser, which only draw it. */
@@ -54,6 +64,8 @@ data class LaunchSiteCardContent(
     /** All texts by topic, on the opened card. */
     val sections: List<LaunchSiteCardSection>,
     val credits: List<LaunchSiteCreditLine>,
+    /** Null when no text has a translation to offer. */
+    val translation: LaunchSiteTranslationButton?,
 ) {
     /** Whether the card has more to show than its closed form does. */
     val canOpen: Boolean get() = sections.isNotEmpty() || otherNames.isNotEmpty()
@@ -66,11 +78,24 @@ data class LaunchSiteCardSection(
 )
 
 data class LaunchSiteCardText(
-    /** The source and the language, unless that is the one of the app or not known, e.g. "FFVL · French". */
+    /**
+     * The source and the language, unless that is the one of the app or not known, e.g. "FFVL · French"; for a
+     * translation with its [translationMark].
+     */
     val origin: String,
     /** The code of the language for screen readers; null when it is not known. */
     val language: String?,
     val text: String,
+    /** Only for a translation, e.g. "French – English · machine translation": the closed card has no [origin]. */
+    val translationMark: String? = null,
+)
+
+/** Switches all texts of the card that have a translation, and so the choice for all [languages]. */
+data class LaunchSiteTranslationButton(
+    val label: String,
+    val languages: Set<LaunchTextLanguages>,
+    /** What a press chooses: the translations or the originals. */
+    val showsTranslation: Boolean,
 )
 
 /** The credit of a source: the text around the linked name of the source. */
@@ -84,7 +109,8 @@ data class LaunchSiteCreditLine(
 data class LaunchSiteCreditLink(val label: String, val url: String?)
 
 /**
- * The card of [site]. [favoriteName] is the name of the favorite saved on it, which is then the title.
+ * The card of [site]. [favoriteName] is the name of the favorite saved on it, which is then the title. A text with a
+ * translation for the app shows it when its languages are among [translated].
  *
  * The texts of a topic come in this order: those in the language of the app, those of an unknown language, the
  * others. Nothing is left out for its language: a text says which one it is in.
@@ -95,10 +121,12 @@ fun launchSiteCardContent(
     altitudeUnit: AltitudeUnit,
     rowTexts: PlaceRowTexts,
     texts: LaunchSiteCardTexts,
+    translated: Set<LaunchTextLanguages> = emptySet(),
 ): LaunchSiteCardContent {
     val ownName = favoriteName?.trim()?.takeIf { it.isNotEmpty() && it != site.name.trim() }
     val sorted = site.texts.sortedWith(compareBy({ it.topic }, { languageRank(it.language, texts.languageTag) }))
-    fun List<LaunchSiteText>.first(topic: LaunchSiteTopic) = firstOrNull { it.topic == topic }?.toCardText(texts)
+    fun List<LaunchSiteText>.first(topic: LaunchSiteTopic) =
+        firstOrNull { it.topic == topic }?.toCardText(texts, translated)
     return LaunchSiteCardContent(
         title = ownName ?: site.name,
         originalName = ownName?.let { texts.originalName.replace("%s", site.name) },
@@ -117,10 +145,11 @@ fun launchSiteCardContent(
             LaunchSiteCardSection(
                 title = texts.topics.getValue(topic),
                 isWarning = topic == LaunchSiteTopic.WARNINGS,
-                texts = topicTexts.map { it.toCardText(texts) },
+                texts = topicTexts.map { it.toCardText(texts, translated) },
             )
         },
         credits = site.credits.map { it.toLine() },
+        translation = translationButton(site.texts, texts, translated),
     )
 }
 
@@ -167,22 +196,44 @@ private fun languageRank(language: String?, appLanguageTag: String): Int = when 
     else -> 2
 }
 
-private fun String.primaryLanguage(): String = substringBefore('-').substringBefore('_').lowercase()
-
-private fun LaunchSiteText.languageName(texts: LaunchSiteCardTexts): String? {
-    val known = language?.primaryLanguage()
-    return when (known) {
-        null, texts.languageTag.primaryLanguage() -> null
-        "fr" -> texts.french
-        else -> known.uppercase()
-    }
+/** The name of the language; null when that is the one of the app or not known. */
+private fun languageName(language: String?, texts: LaunchSiteCardTexts): String? = when {
+    language == null || language.isSameLanguageAs(texts.languageTag) -> null
+    language.primaryLanguage() == "fr" -> texts.french
+    language.primaryLanguage() == "en" -> texts.english
+    else -> language.primaryLanguage().uppercase()
 }
 
-private fun LaunchSiteText.toCardText(texts: LaunchSiteCardTexts) = LaunchSiteCardText(
-    origin = listOfNotNull(sourceName, languageName(texts)).joinToString(FACT_SEPARATOR),
-    language = language,
-    text = text,
-)
+private fun LaunchSiteText.toCardText(
+    texts: LaunchSiteCardTexts,
+    translated: Set<LaunchTextLanguages>,
+): LaunchSiteCardText {
+    val shown = translationFor(texts.languageTag)?.takeIf { it.languages in translated }
+    val original = languageName(language, texts)
+    val mark = shown?.let {
+        val languages = listOfNotNull(original, languageName(it.language, texts)).joinToString(" – ").ifEmpty { null }
+        listOfNotNull(languages, texts.machineTranslation).joinToString(FACT_SEPARATOR)
+    }
+    return LaunchSiteCardText(
+        origin = listOfNotNull(sourceName, mark ?: original).joinToString(FACT_SEPARATOR),
+        language = shown?.language ?: language,
+        text = shown?.text ?: text,
+        translationMark = mark,
+    )
+}
+
+/** It offers the translations as long as one of them is not shown. */
+private fun translationButton(
+    siteTexts: List<LaunchSiteText>,
+    texts: LaunchSiteCardTexts,
+    translated: Set<LaunchTextLanguages>,
+): LaunchSiteTranslationButton? {
+    val languages = siteTexts.mapNotNull { it.translationFor(texts.languageTag)?.languages }.toSet()
+    if (languages.isEmpty()) return null
+    val showsTranslation = !translated.containsAll(languages)
+    val label = if (showsTranslation) texts.showTranslation else texts.showOriginal
+    return LaunchSiteTranslationButton(label, languages, showsTranslation)
+}
 
 /** The name of the source inside its credit leads to the launch there; a second record of it adds the link "2". */
 private fun LaunchSiteCredit.toLine(): LaunchSiteCreditLine {

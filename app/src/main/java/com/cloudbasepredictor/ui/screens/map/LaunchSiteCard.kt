@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -53,6 +54,7 @@ import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.units.AltitudeUnit
 import com.cloudbasepredictor.model.LaunchSiteActivity
 import com.cloudbasepredictor.model.LaunchSiteTopic
+import com.cloudbasepredictor.model.LaunchTextLanguages
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.components.MapTestTags
@@ -69,8 +71,8 @@ import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
 /**
  * The card of a launch site: its facts with the wind rose, the start of its texts and the credits of its sources.
- * "More" opens the same card with all texts by topic. The texts scroll; the buttons stay visible, and so do the name
- * and the credits where the card is high enough.
+ * "More" opens the same card with all texts by topic; beside it stands the button for their translations. The texts
+ * scroll; the buttons stay visible, and so do the name and the credits where the card is high enough.
  */
 @Composable
 internal fun LaunchSiteCard(
@@ -81,11 +83,14 @@ internal fun LaunchSiteCard(
     modifier: Modifier = Modifier,
     altitudeUnit: AltitudeUnit = AltitudeUnit.METERS,
     startsOpen: Boolean = false,
+    /** The languages whose machine translation is shown in the place of the original. */
+    translatedTexts: Set<LaunchTextLanguages> = emptySet(),
+    onTextsTranslated: (Set<LaunchTextLanguages>, Boolean) -> Unit = { _, _ -> },
 ) {
     val rowTexts = rememberPlacesSheetStrings().rows
     val cardTexts = rememberLaunchSiteCardTexts()
-    val content = remember(launchSite, favoritePlace?.name, altitudeUnit, rowTexts, cardTexts) {
-        launchSiteCardContent(launchSite, favoritePlace?.name, altitudeUnit, rowTexts, cardTexts)
+    val content = remember(launchSite, favoritePlace?.name, altitudeUnit, rowTexts, cardTexts, translatedTexts) {
+        launchSiteCardContent(launchSite, favoritePlace?.name, altitudeUnit, rowTexts, cardTexts, translatedTexts)
     }
     var isOpen by rememberSaveable(launchSite.id) { mutableStateOf(startsOpen) }
 
@@ -103,21 +108,38 @@ internal fun LaunchSiteCard(
         ) {
             CardDetails(content, isOpen)
             if (content.canOpen) {
-                TextButton(
-                    onClick = { isOpen = !isOpen },
-                    // Without the least width of a button, which would move the short label off the edge of the texts.
-                    modifier = Modifier
-                        .defaultMinSize(minWidth = 1.dp)
-                        .testTag(MapTestTags.SELECTION_CARD_MORE_BUTTON),
-                    contentPadding = PaddingValues(end = 12.dp),
-                ) {
-                    Text(if (isOpen) cardTexts.less else cardTexts.more)
-                    Text(if (isOpen) " ▴" else " ▾", modifier = Modifier.clearAndSetSemantics {})
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    CardTextButton(
+                        onClick = { isOpen = !isOpen },
+                        modifier = Modifier.testTag(MapTestTags.SELECTION_CARD_MORE_BUTTON),
+                    ) {
+                        Text(if (isOpen) cardTexts.less else cardTexts.more)
+                        Text(if (isOpen) " ▴" else " ▾", modifier = Modifier.clearAndSetSemantics {})
+                    }
+                    content.translation?.let { translation ->
+                        CardTextButton(
+                            onClick = { onTextsTranslated(translation.languages, translation.showsTranslation) },
+                            modifier = Modifier.testTag(MapTestTags.SELECTION_CARD_TRANSLATION_BUTTON),
+                        ) {
+                            Text(translation.label)
+                        }
+                    }
                 }
             }
             if (isOpen) content.sections.forEach { CardSection(it) }
         }
     }
+}
+
+/** Without the least width of a button, which would move a short label off the edge of the texts. */
+@Composable
+private fun CardTextButton(onClick: () -> Unit, modifier: Modifier, label: @Composable RowScope.() -> Unit) {
+    TextButton(
+        onClick = onClick,
+        modifier = modifier.defaultMinSize(minWidth = 1.dp),
+        contentPadding = PaddingValues(end = 12.dp),
+        content = label,
+    )
 }
 
 @Composable
@@ -169,23 +191,29 @@ private fun CardDetails(content: LaunchSiteCardContent, isOpen: Boolean) {
                         modifier = Modifier.clearAndSetSemantics { contentDescription = title },
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    Text(
-                        text = warning.text,
-                        style = MaterialTheme.typography.bodySmall.inLanguageOf(warning),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Column {
+                        warning.translationMark?.let { OriginText(it) }
+                        Text(
+                            text = warning.text,
+                            style = MaterialTheme.typography.bodySmall.inLanguageOf(warning),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
         }
         content.summary?.let { summary ->
-            Text(
-                text = summary.text,
-                style = MaterialTheme.typography.bodySmall.inLanguageOf(summary),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Column {
+                summary.translationMark?.let { OriginText(it) }
+                Text(
+                    text = summary.text,
+                    style = MaterialTheme.typography.bodySmall.inLanguageOf(summary),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
@@ -201,12 +229,7 @@ private fun CardSection(section: LaunchSiteCardSection) {
             Text(text = section.title, style = MaterialTheme.typography.titleSmall)
         }
         section.texts.forEach { text ->
-            Text(
-                text = text.origin,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            OriginText(text.origin)
             Text(text = text.text, style = MaterialTheme.typography.bodySmall.inLanguageOf(text))
         }
     }
@@ -215,6 +238,17 @@ private fun CardSection(section: LaunchSiteCardSection) {
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) { texts() }
     }
+}
+
+/** Where a text comes from, or that it is a machine translation. */
+@Composable
+private fun OriginText(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.primary,
+    )
 }
 
 @Composable
@@ -283,6 +317,7 @@ internal fun launchSiteCardTexts(context: Context): LaunchSiteCardTexts {
     return LaunchSiteCardTexts(
         languageTag = context.resources.configuration.locales[0].toLanguageTag(),
         french = context.getString(R.string.map_launch_site_text_french),
+        english = context.getString(R.string.map_launch_site_text_english),
         originalName = named(R.string.map_launch_site_original_name_format),
         wind = named(R.string.map_launch_site_wind_format),
         possibleDirections = named(R.string.map_launch_site_possible_directions),
@@ -295,6 +330,9 @@ internal fun launchSiteCardTexts(context: Context): LaunchSiteCardTexts {
         topics = LaunchSiteTopic.entries.associateWith { context.getString(it.labelRes()) },
         more = context.getString(R.string.map_launch_site_more),
         less = context.getString(R.string.map_launch_site_less),
+        showTranslation = context.getString(R.string.map_launch_site_show_translation),
+        showOriginal = context.getString(R.string.map_launch_site_show_original),
+        machineTranslation = context.getString(R.string.map_launch_site_machine_translation),
     )
 }
 
@@ -339,6 +377,19 @@ private fun LaunchSiteCardPreview() {
 private fun SparseLaunchSiteCardPreview() {
     CloudbasePredictorTheme {
         LaunchSiteCard(launchSite = LaunchSitePreviewData.sparse, onOpenForecast = {}, onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360)
+@Composable
+private fun TranslatedLaunchSiteCardPreview() {
+    CloudbasePredictorTheme {
+        LaunchSiteCard(
+            launchSite = LaunchSitePreviewData.translatable,
+            onOpenForecast = {},
+            onDismiss = {},
+            translatedTexts = LaunchSitePreviewData.frenchToEnglish,
+        )
     }
 }
 

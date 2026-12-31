@@ -15,6 +15,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cloudbasepredictor.data.forecast.InMemoryForecastModeRepository
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
+import com.cloudbasepredictor.data.launch.LaunchTextTranslationStore
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapCameraStore
 import com.cloudbasepredictor.data.network.NetworkConnection
@@ -125,6 +126,7 @@ class RecentPlacesRouteTest {
             },
             sharedFavoritesInbox = inbox,
             recentPlacesStore = recentPlaces,
+            launchTextTranslations = LaunchTextTranslationStore(InMemoryKeyValueStorage()),
             deviceLocationState = DeviceLocationState(),
             networkConnection = NetworkConnection { flowOf(true) },
             placeSearch = object : PlaceSearch {

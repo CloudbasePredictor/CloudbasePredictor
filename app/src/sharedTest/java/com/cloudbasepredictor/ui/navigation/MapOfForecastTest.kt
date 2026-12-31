@@ -19,6 +19,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
+import com.cloudbasepredictor.data.launch.LaunchTextTranslationStore
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapCameraStore
 import com.cloudbasepredictor.data.network.NetworkConnection
@@ -183,6 +184,7 @@ class MapOfForecastTest {
         mapCameraStore = cameraStore,
         sharedFavoritesInbox = SharedFavoritesInbox(),
         recentPlacesStore = RecentPlacesStore(InMemoryKeyValueStorage()) { 1_000L },
+        launchTextTranslations = LaunchTextTranslationStore(InMemoryKeyValueStorage()),
         deviceLocationState = DeviceLocationState(),
         networkConnection = NetworkConnection { flowOf(true) },
         placeSearch = object : PlaceSearch {

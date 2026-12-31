@@ -244,7 +244,11 @@
     <string name="map_launch_site_topic_comments">კომენტარები</string>
     <string name="map_launch_site_more">მეტი</string>
     <string name="map_launch_site_less">ნაკლები</string>
+    <string name="map_launch_site_show_translation">თარგმანი</string>
+    <string name="map_launch_site_show_original">ორიგინალი</string>
+    <string name="map_launch_site_machine_translation">მანქანური თარგმანი</string>
     <string name="map_launch_site_text_french">ფრანგული</string>
+    <string name="map_launch_site_text_english">ინგლისური</string>
 
     <!-- Chart captions -->
     <string name="chart_cloud_high">მაღალი</string>

@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.web.map
 
+import com.cloudbasepredictor.model.LaunchTextLanguages
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.ui.places.LaunchSiteCardContent
 import com.cloudbasepredictor.ui.places.NearMeCard
@@ -13,13 +14,19 @@ import org.w3c.dom.HTMLDivElement
  * The card at the bottom of the map: the selected place or launch site with "Show forecast", or the
  * "My location" card of Near me in its place.
  */
-internal class WebMapSelectionCard(private val strings: WebStrings) {
+internal class WebMapSelectionCard(
+    private val strings: WebStrings,
+    private val onLaunchTextsTranslated: (Set<LaunchTextLanguages>, Boolean) -> Unit,
+) {
     private var card: HTMLDivElement? = null
     private var text: HTMLDivElement? = null
     private var label: HTMLDivElement? = null
     private var status: HTMLDivElement? = null
     private var detail: HTMLDivElement? = null
     private var source: HTMLDivElement? = null
+
+    /** The credits, and over them the buttons of a closed card of a launch site. */
+    private var footer: HTMLDivElement? = null
     private var confirm: HTMLButtonElement? = null
 
     /** The launch site on the card, and whether the card shows all its texts. */
@@ -31,16 +38,18 @@ internal class WebMapSelectionCard(private val strings: WebStrings) {
         val label = div("cloudbase-map-selection-label")
         val status = div("cloudbase-launch-status").apply { style.display = "none" }
         val detail = div("cloudbase-map-selection-detail").apply { style.display = "none" }
-        val source = div("cloudbase-map-selection-source").apply { style.display = "none" }
+        val source = div("cloudbase-map-selection-source")
+        val footer = div("cloudbase-map-selection-footer").apply { style.display = "none" }
         this.label = label
         this.status = status
         this.detail = detail
         this.source = source
+        this.footer = footer
         val text = div("cloudbase-map-selection-text").apply {
             appendChild(label)
             appendChild(status)
             appendChild(detail)
-            appendChild(source)
+            appendChild(footer)
         }
         this.text = text
         val confirm = domButton(strings.showForecast, "cloudbase-map-confirm") { onConfirm() }
@@ -106,6 +115,7 @@ internal class WebMapSelectionCard(private val strings: WebStrings) {
         status = null
         detail = null
         source = null
+        footer = null
         confirm = null
     }
 
@@ -119,10 +129,7 @@ internal class WebMapSelectionCard(private val strings: WebStrings) {
             textContent = ""
             style.display = "none"
         }
-        source?.apply {
-            textContent = ""
-            style.display = "none"
-        }
+        footer?.style?.display = "none"
     }
 
     private fun showLaunchDetail(site: ParaglidingLaunchSite, state: WebMapRenderState) {
@@ -132,13 +139,19 @@ internal class WebMapSelectionCard(private val strings: WebStrings) {
             altitudeUnit = state.altitudeUnit,
             rowTexts = strings.placeSheets.sheet.rows,
             texts = strings.launchSiteCard,
+            translated = state.translatedLaunchTexts,
         )
         // The map renders often; a card that says the same keeps its place in the text.
         if (content == launchSite) return
+        // The button for the translations is a new one after its press, and its place in the texts stays.
+        val scrollTop = text?.scrollTop?.takeIf { site.id == launchSiteId } ?: 0.0
+        val hasFocus = document.activeElement?.classList?.contains(TRANSLATION_BUTTON_CLASS) == true
         if (site.id != launchSiteId) isOpen = false
         launchSiteId = site.id
         launchSite = content
         renderLaunchSite(content)
+        text?.scrollTop = scrollTop
+        if (hasFocus) focusButton(TRANSLATION_BUTTON_CLASS)
     }
 
     private fun renderLaunchSite(content: LaunchSiteCardContent) {
@@ -152,12 +165,22 @@ internal class WebMapSelectionCard(private val strings: WebStrings) {
             classList.toggle("closed", content.status?.isClosed == true)
             style.display = if (content.status != null) "block" else "none"
         }
+        val buttons = launchSiteButtons(
+            content = content,
+            texts = strings.launchSiteCard,
+            isOpen = isOpen,
+            onToggle = ::toggleLaunchSite,
+            onTranslate = { onLaunchTextsTranslated(it.languages, it.showsTranslation) },
+        )
         detail?.apply {
-            showLaunchSiteDetails(content, strings.launchSiteCard, isOpen, onToggle = ::toggleLaunchSite)
+            showLaunchSiteDetails(content, isOpen, buttons)
             style.display = "block"
         }
-        source?.apply {
-            showLaunchSiteCredits(content.credits)
+        source?.showLaunchSiteCredits(content.credits)
+        footer?.apply {
+            textContent = ""
+            if (!isOpen) appendChild(buttons)
+            source?.let(::appendChild)
             style.display = "block"
         }
         text?.scrollTop = 0.0
@@ -168,7 +191,11 @@ internal class WebMapSelectionCard(private val strings: WebStrings) {
         isOpen = !isOpen
         renderLaunchSite(content)
         // The button is a new one.
-        (detail?.querySelector(".cloudbase-launch-more") as? HTMLButtonElement)?.focus()
+        focusButton("cloudbase-launch-more")
+    }
+
+    private fun focusButton(className: String) {
+        (text?.querySelector(".$className") as? HTMLButtonElement)?.focus()
     }
 
     private fun div(className: String): HTMLDivElement =

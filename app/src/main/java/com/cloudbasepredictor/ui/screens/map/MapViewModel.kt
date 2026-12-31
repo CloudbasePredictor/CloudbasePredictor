@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
+import com.cloudbasepredictor.data.launch.LaunchTextTranslationStore
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapCameraStore
@@ -91,6 +92,8 @@ class MapViewModel @Inject constructor(
     networkConnection: NetworkConnection,
     /** The search by name of the map: favorites, launch sites and towns. */
     val placeSearch: PlaceSearch,
+    /** Which texts of launch sites the card shows translated. */
+    val launchTextTranslations: LaunchTextTranslationStore,
 ) : ViewModel() {
     /** What was selected; its name and star are those of the saved favorites, see [asSavedIn]. */
     private val selectedPlaceDraft = MutableStateFlow<SavedPlace?>(null)

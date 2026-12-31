@@ -75,6 +75,7 @@ import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.map.MapZoomLimits
 import com.cloudbasepredictor.data.map.MapZoomSteps
 import com.cloudbasepredictor.model.LaunchSiteSources
+import com.cloudbasepredictor.model.LaunchTextLanguages
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
@@ -125,6 +126,7 @@ fun MapRoute(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val recentPlaces by viewModel.recentPlaces.collectAsStateWithLifecycle()
     val displayUnits by viewModel.displayUnits.collectAsStateWithLifecycle()
+    val translatedLaunchTexts by viewModel.launchTextTranslations.translated.collectAsStateWithLifecycle()
 
     // The panes beside the map change what opening a forecast means, while this keeps collecting.
     val openForecast by rememberUpdatedState(onOpenForecast)
@@ -174,11 +176,13 @@ fun MapRoute(
             onClearRecent = viewModel::clearRecentPlaces,
             onDeviceLocationChanged = viewModel::updateDeviceLocation,
             placeSearch = viewModel.placeSearch,
+            translatedLaunchTexts = translatedLaunchTexts,
+            onLaunchTextsTranslated = viewModel.launchTextTranslations::choose,
         ),
     )
 }
 
-/** What the Recent and Launch sites sheets show and do. */
+/** What the Recent and Launch sites sheets and the card of a launch site show and do. */
 class MapPlacesState(
     val recentPlaces: List<RecentPlace> = emptyList(),
     val altitudeUnit: AltitudeUnit = AltitudeUnit.METERS,
@@ -190,6 +194,10 @@ class MapPlacesState(
     val onDeviceLocationChanged: (PlaceLocation?) -> Unit = {},
     /** The search by name; null leaves the bar of the search out. */
     val placeSearch: PlaceSearch? = null,
+    /** The languages whose machine translation the card of a launch site shows. */
+    val translatedLaunchTexts: Set<LaunchTextLanguages> = emptySet(),
+    /** Shows the translations, or the originals, of texts in these languages from now on. */
+    val onLaunchTextsTranslated: (Set<LaunchTextLanguages>, Boolean) -> Unit = { _, _ -> },
 )
 
 @SuppressLint("MissingPermission")
@@ -581,6 +589,8 @@ fun MapScreen(
                             onOpenForecast = onOpenForecast.takeIf { pane == null },
                             onDismissSelection = onDismissSelection,
                             altitudeUnit = places.altitudeUnit,
+                            translatedTexts = places.translatedLaunchTexts,
+                            onTextsTranslated = places.onLaunchTextsTranslated,
                         )
                     }
                 }
