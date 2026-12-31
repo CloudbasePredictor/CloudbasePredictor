@@ -1,44 +1,41 @@
 package com.cloudbasepredictor.web.launch
 
 import com.cloudbasepredictor.data.launch.LaunchSiteNameIndex
+import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotDownload
+import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotDownload.Companion.MANIFEST_PATH
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotFile
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotManifest
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotSource
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotTile
 import com.cloudbasepredictor.data.launch.LaunchSiteTileFile
-import com.cloudbasepredictor.data.remote.RemoteApiException
-import io.ktor.client.HttpClient
-import io.ktor.client.call.body
-import io.ktor.client.request.get
-import io.ktor.client.statement.HttpResponse
-import io.ktor.client.statement.bodyAsText
-import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.json.Json
 
-/**
- * Fetches the published launch-site database at [baseUrl] with the shared Cloudbase [HttpClient]; the browser
- * keeps the files in its HTTP cache.
- * The name index is requested only when [loadNameIndex] is called, on the first search.
- */
+/** Reads authenticated launch-site data from either address, with files kept in the browser's HTTP cache. */
 class KtorLaunchSiteSnapshotSource(
-    private val httpClient: HttpClient,
-    baseUrl: String,
+    private val download: LaunchSiteSnapshotDownload,
+    private val json: Json,
 ) : LaunchSiteSnapshotSource {
-    private val normalizedBaseUrl: String = if (baseUrl.endsWith("/")) baseUrl else "$baseUrl/"
-
-    override suspend fun loadManifest(): LaunchSiteSnapshotManifest {
-        val response = httpClient.get("${normalizedBaseUrl}manifest.json")
-        ensureSuccess(response)
-        return response.body<LaunchSiteSnapshotManifest>().requireUsable()
+    override suspend fun loadManifest(): LaunchSiteSnapshotManifest = download.loadManifest { previous ->
+        download.fromAvailableAddress { attempt ->
+            val bytes = attempt.get(MANIFEST_PATH).snapshotBytes()
+            attempt.readManifest(bytes, json).also {
+                require(previous == null || it.publishedAt >= previous.publishedAt) {
+                    "The launch-site manifest is older than the local copy."
+                }
+            }
+        }
     }
 
-    override suspend fun loadTile(tile: LaunchSiteSnapshotTile): LaunchSiteTileFile {
-        require(LaunchSiteSnapshotTile.PATH_PATTERN.matches(tile.path)) { "Unexpected launch-site tile path." }
-        val response = httpClient.get("$normalizedBaseUrl${tile.path}")
-        ensureSuccess(response)
-        return response.body()
-    }
+    override suspend fun isManifestCurrent(manifest: LaunchSiteSnapshotManifest): Boolean =
+        download.isManifestCurrent(manifest)
 
+    override suspend fun loadTile(tile: LaunchSiteSnapshotTile): LaunchSiteTileFile =
+        json.decodeFromString(
+            download.loadFile(tile.path, LaunchSiteSnapshotTile.PATH_PATTERN, tile.sha256).decodeToString(),
+        )
+
+    /** Only the first search needs the name files; a missing other-names file leaves verified primary names usable. */
     override suspend fun loadNameIndex(manifest: LaunchSiteSnapshotManifest?): LaunchSiteNameIndex? {
         val launches = manifest?.launches
         val index = LaunchSiteNameIndex.parse(loadText(launches?.names ?: return null))
@@ -50,19 +47,6 @@ class KtorLaunchSiteSnapshotSource(
         } ?: index
     }
 
-    private suspend fun loadText(file: LaunchSiteSnapshotFile): String {
-        require(LaunchSiteSnapshotFile.PATH_PATTERN.matches(file.path)) { "Unexpected launch-site name index path." }
-        val response = httpClient.get("$normalizedBaseUrl${file.path}")
-        ensureSuccess(response)
-        return response.bodyAsText()
-    }
-
-    private fun ensureSuccess(response: HttpResponse) {
-        if (!response.status.isSuccess()) {
-            throw RemoteApiException(
-                statusCode = response.status.value,
-                message = "Launch-site snapshot request returned HTTP ${response.status.value}.",
-            )
-        }
-    }
+    private suspend fun loadText(file: LaunchSiteSnapshotFile): String =
+        download.loadFile(file.path, LaunchSiteSnapshotFile.PATH_PATTERN, file.sha256).decodeToString()
 }

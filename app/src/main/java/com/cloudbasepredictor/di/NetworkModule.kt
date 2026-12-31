@@ -10,10 +10,13 @@ import com.cloudbasepredictor.data.forecast.ForecastCacheStore
 import com.cloudbasepredictor.data.forecast.InMemoryForecastCacheStore
 import com.cloudbasepredictor.data.forecast.ModelRunLookup
 import com.cloudbasepredictor.data.forecast.ModelRunRepository
+import com.cloudbasepredictor.data.launch.AndroidLaunchSiteSignatureVerifier
 import com.cloudbasepredictor.data.launch.BundledLaunchSiteSnapshot
 import com.cloudbasepredictor.data.launch.CachingLaunchSiteSnapshotSource
-import com.cloudbasepredictor.data.launch.PUBLISHED_LAUNCH_SITES_URL
+import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotDownload
+import com.cloudbasepredictor.data.launch.PUBLISHED_LAUNCH_SITES_URLS
 import com.cloudbasepredictor.data.launch.StaticLaunchSiteRepository
+import com.cloudbasepredictor.data.launch.sha256
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.local.DatabaseGuardedForecastCacheStore
 import com.cloudbasepredictor.data.place.PlaceRepository
@@ -113,9 +116,10 @@ object NetworkModule {
         }
         return StaticLaunchSiteRepository(
             CachingLaunchSiteSnapshotSource(
-                httpClient = httpClient,
+                download = LaunchSiteSnapshotDownload(
+                    httpClient, PUBLISHED_LAUNCH_SITES_URLS, AndroidLaunchSiteSignatureVerifier(), ::sha256,
+                ),
                 json = json,
-                baseUrl = PUBLISHED_LAUNCH_SITES_URL,
                 cacheDir = File(context.cacheDir, CachingLaunchSiteSnapshotSource.CACHE_DIRECTORY),
                 bundled = bundled,
                 refreshScope = scope,

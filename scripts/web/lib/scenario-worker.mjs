@@ -2,7 +2,7 @@
 // nothing stored. It sends the result to its parent, also when a wait ran out, with a picture of each failure.
 
 import { SCENARIOS } from "../scenarios/index.mjs";
-import { EXTERNAL_REQUESTS, installDeterministicApiMocks } from "./api-mocks.mjs";
+import { EXTERNAL_REQUESTS, installDeterministicApiMocks, installMockLaunchSiteVerification } from "./api-mocks.mjs";
 import { CdpClient } from "./cdp-client.mjs";
 import { check } from "./checks.mjs";
 import { createPage, launchChrome, removeTemporary, stopChrome } from "./chrome.mjs";
@@ -125,6 +125,7 @@ async function openScenarioPage(debuggerUrl, port) {
     client.send("Fetch.enable", { patterns: EXTERNAL_REQUESTS }),
   ]);
   await installPageClock(client);
+  await installMockLaunchSiteVerification(client);
   await client.send("Page.addScriptToEvaluateOnNewDocument", {
     source: `(() => {
       globalThis.__cloudbaseCopiedText = null;

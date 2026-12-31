@@ -185,7 +185,8 @@ gh workflow run open-meteo-check.yml -f request=icon_seamless
 A `v*` tag runs `android-verify.yml` and `web-verify.yml` again on the tagged commit, checks the
 version files and runs the F-Droid scanner (`fdroid-scan.yml`). Only then does the `build-release` job, in the
 `release` environment, build and sign the artifacts without any Gradle cache; it fails when it
-cannot download the launch sites for the APK, which every other build goes on without
+cannot download a signed launch-site manifest and matching data for the APK from either address.
+Other builds can go on without this data
 ([Launch sites in the APK](../README.md#launch-sites-in-the-apk)). See `RELEASE.md`.
 
 ## Screen tests on the host

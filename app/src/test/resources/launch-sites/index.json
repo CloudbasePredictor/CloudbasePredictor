@@ -1,0 +1,227 @@
+{
+  "catalogVersion": 1,
+  "sets": [
+    {
+      "id": "pge",
+      "kind": "source",
+      "title": "ParaglidingEarth",
+      "url": "https://paragliding.earth/",
+      "licence": "CC BY-SA 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "licences": [
+        {
+          "id": "CC-BY-SA-3.0",
+          "name": "CC BY-SA 3.0",
+          "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      ],
+      "attribution": "Paragliding launch site data is provided by ParaglidingEarth and licensed under Creative Commons Attribution-ShareAlike 3.0.",
+      "attributionShort": "© ParaglidingEarth, CC BY-SA 3.0",
+      "sources": [
+        "pge"
+      ],
+      "generatedAt": "2026-12-31T11:59:34.000Z",
+      "launchCount": 11477,
+      "landingCount": 4807,
+      "formats": {
+        "v2": "v2/pge/manifest.json"
+      },
+      "files": {
+        "launches": {
+          "geojson": "v2/pge/launches.geojson",
+          "csv": "v2/pge/launches.csv"
+        },
+        "landings": {
+          "geojson": "v2/pge/landings.geojson",
+          "csv": "v2/pge/landings.csv"
+        }
+      }
+    },
+    {
+      "id": "ffvl",
+      "kind": "source",
+      "title": "FFVL",
+      "url": "https://www.data.gouv.fr/datasets/terrains-de-pratique-de-la-ffvl-federation-francaise-de-vol-libre",
+      "licence": "Licence Ouverte 2.0",
+      "licenceUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+      "licences": [
+        {
+          "id": "etalab-2.0",
+          "name": "Licence Ouverte 2.0",
+          "url": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/"
+        }
+      ],
+      "attribution": "Fédération Française de Vol Libre (FFVL), Terrains de pratique, data of 2026-12-28, Licence Ouverte 2.0.",
+      "attributionShort": "© FFVL, 2026-12-28, Licence Ouverte 2.0",
+      "sources": [
+        "ffvl"
+      ],
+      "generatedAt": "2026-12-31T11:59:34.000Z",
+      "launchCount": 1282,
+      "landingCount": 912,
+      "formats": {
+        "v2": "v2/ffvl/manifest.json"
+      },
+      "files": {
+        "launches": {
+          "geojson": "v2/ffvl/launches.geojson",
+          "csv": "v2/ffvl/launches.csv"
+        },
+        "landings": {
+          "geojson": "v2/ffvl/landings.geojson",
+          "csv": "v2/ffvl/landings.csv"
+        }
+      }
+    },
+    {
+      "id": "hpgt",
+      "kind": "source",
+      "title": "HPGT flysteder",
+      "url": "https://flysteder.hpgt.com/",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licences": [
+        {
+          "id": "CC-BY-4.0",
+          "name": "CC BY 4.0",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        }
+      ],
+      "attribution": "Flysteder: HPGT flysteder (https://flysteder.hpgt.com), CC BY 4.0",
+      "attributionShort": "© HPGT flysteder, CC BY 4.0",
+      "sources": [
+        "hpgt"
+      ],
+      "generatedAt": "2026-12-31T11:59:34.000Z",
+      "launchCount": 17,
+      "landingCount": 21,
+      "formats": {
+        "v2": "v2/hpgt/manifest.json"
+      },
+      "files": {
+        "launches": {
+          "geojson": "v2/hpgt/launches.geojson",
+          "csv": "v2/hpgt/launches.csv"
+        },
+        "landings": {
+          "geojson": "v2/hpgt/landings.geojson",
+          "csv": "v2/hpgt/landings.csv"
+        }
+      }
+    },
+    {
+      "id": "osm",
+      "kind": "source",
+      "title": "OpenStreetMap",
+      "url": "https://www.openstreetmap.org/",
+      "licence": "ODbL 1.0",
+      "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "licences": [
+        {
+          "id": "ODbL-1.0",
+          "name": "ODbL 1.0",
+          "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+        }
+      ],
+      "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+      "attributionShort": "© OpenStreetMap contributors, ODbL 1.0",
+      "sources": [
+        "osm"
+      ],
+      "generatedAt": "2026-12-31T11:59:34.000Z",
+      "launchCount": 4915,
+      "landingCount": 1404,
+      "formats": {
+        "v2": "v2/osm/manifest.json"
+      },
+      "files": {
+        "launches": {
+          "geojson": "v2/osm/launches.geojson",
+          "csv": "v2/osm/launches.csv"
+        },
+        "landings": {
+          "geojson": "v2/osm/landings.geojson",
+          "csv": "v2/osm/landings.csv"
+        }
+      }
+    },
+    {
+      "id": "own",
+      "kind": "source",
+      "title": "launch-sites contributors",
+      "url": "https://github.com/CloudbasePredictor/launch-sites",
+      "licence": "CC BY-SA 4.0 or ODbL 1.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "licences": [
+        {
+          "id": "CC-BY-SA-4.0",
+          "name": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+        },
+        {
+          "id": "ODbL-1.0",
+          "name": "ODbL 1.0",
+          "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+        }
+      ],
+      "attribution": "launch-sites contributors",
+      "attributionShort": "© launch-sites contributors",
+      "sources": [
+        "own"
+      ],
+      "generatedAt": "2026-12-31T11:59:34.000Z",
+      "launchCount": 0,
+      "landingCount": 0,
+      "formats": {
+        "v2": "v2/own/manifest.json"
+      },
+      "files": {
+        "launches": {
+          "geojson": "v2/own/launches.geojson",
+          "csv": "v2/own/launches.csv"
+        },
+        "landings": {
+          "geojson": "v2/own/landings.geojson",
+          "csv": "v2/own/landings.csv"
+        }
+      }
+    },
+    {
+      "id": "combined-by-sa",
+      "kind": "combined",
+      "title": "All sources that may be shared under CC BY-SA",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "licences": [
+        {
+          "id": "CC-BY-SA-4.0",
+          "name": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+        }
+      ],
+      "attribution": "Paragliding launch site data is provided by ParaglidingEarth and licensed under Creative Commons Attribution-ShareAlike 3.0. Fédération Française de Vol Libre (FFVL), Terrains de pratique, data of 2026-12-28, Licence Ouverte 2.0. Flysteder: HPGT flysteder (https://flysteder.hpgt.com), CC BY 4.0",
+      "attributionShort": "© ParaglidingEarth, CC BY-SA 3.0; © FFVL, 2026-12-28, Licence Ouverte 2.0; © HPGT flysteder, CC BY 4.0",
+      "sources": [
+        "pge",
+        "ffvl",
+        "hpgt"
+      ],
+      "generatedAt": "2026-12-31T11:59:34.000Z",
+      "launchCount": 12061,
+      "landingCount": 5299,
+      "formats": {
+        "v2": "v2/combined-by-sa/manifest.json"
+      },
+      "files": {
+        "launches": {
+          "geojson": "v2/combined-by-sa/launches.geojson",
+          "csv": "v2/combined-by-sa/launches.csv"
+        },
+        "landings": {
+          "geojson": "v2/combined-by-sa/landings.geojson",
+          "csv": "v2/combined-by-sa/landings.csv"
+        }
+      }
+    }
+  ]
+}

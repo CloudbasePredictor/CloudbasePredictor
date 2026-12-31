@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawn } from "node:child_process";
-import { EXTERNAL_REQUESTS, installDeterministicApiMocks } from "./api-mocks.mjs";
+import { EXTERNAL_REQUESTS, installDeterministicApiMocks, installMockLaunchSiteVerification } from "./api-mocks.mjs";
 import { CdpClient } from "./cdp-client.mjs";
 import { installPageClock } from "./page-clock.mjs";
 import { delay } from "./util.mjs";
@@ -117,6 +117,7 @@ export async function openMockedPage(debuggerUrl) {
     errors.push(exceptionDetails?.exception?.description ?? exceptionDetails?.text));
   await Promise.all([
     installPageClock(client),
+    installMockLaunchSiteVerification(client),
     client.send("Page.enable"),
     client.send("Runtime.enable"),
     client.send("DOM.enable"),

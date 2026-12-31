@@ -170,6 +170,9 @@ android {
         }
     }
 
+    // The app uses only Bouncy Castle's lightweight Ed25519 API.
+    packaging.resources.excludes += "org/bouncycastle/x509/CertPathReviewerMessages*.properties"
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -379,6 +382,7 @@ dependencies {
 
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
+    implementation(libs.bouncycastle)
     implementation(libs.timber)
     // Compiles the Baseline Profile on installs that do not come from Google Play (F-Droid, APKs).
     implementation(libs.androidx.profileinstaller)

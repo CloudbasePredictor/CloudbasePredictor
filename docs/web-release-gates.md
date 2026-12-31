@@ -503,9 +503,19 @@ not reported as a stale site.
 
 Both apps read format 2 of [launch-sites](https://github.com/CloudbasePredictor/launch-sites),
 the launches of ParaglidingEarth, FFVL and HPGT flysteder in one set, straight from
-`https://cloudbasepredictor.github.io/launch-sites/v2/combined-by-sa/`. The Android app ships
-the same launches for use without network (see
-[Launch sites in the APK](../README.md#launch-sites-in-the-apk)). New data there needs no deploy here. The landing places of the set are neither loaded nor shipped.
+`https://cloudbasepredictor.github.io/launch-sites/v2/combined-by-sa/`, with
+`https://openlaunches.org/v2/combined-by-sa/` as a fallback. Both apps verify the manifest's
+Ed25519 signature and the SHA-256 of every tile and name file they read. A browser without
+Ed25519 can use the GitHub Pages manifest when the app is served from that same origin.
+When neither address has a file matching the manifest, a hash mismatch lets the next
+viewport or search load recheck the manifest five minutes after the last manifest request.
+The apps try GitHub Pages first again after ten minutes on the fallback address.
+The Android app ships the same launches for use without network (see
+[Launch sites in the APK](../README.md#launch-sites-in-the-apk)). New data there needs no deploy here.
+The landing places of the set are neither loaded nor shipped.
+
+The gates serve the same mock snapshot from both addresses and accept its dummy signature
+through a WebCrypto override on gate pages. SHA-256 checks run on the mock files.
 
 The site of this repository goes on publishing format 1, which only versions of the Android app
 up to 1.12.1 read. The rest of this section is about that copy.
