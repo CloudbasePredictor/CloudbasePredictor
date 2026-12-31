@@ -11,7 +11,7 @@ pull request cancels its unfinished run.
 | Job | What it checks |
 |---|---|
 | `Repository` | forbidden files, the 1.5 MiB file limit and no JVM toolchain request in the Gradle build (`scripts/ci/check-repo.sh`); the database schemas of releases (`scripts/ci/check-schemas.sh`); secrets in the whole history and the tree (`scripts/ci/check-secrets.sh`, gitleaks); workflows and shell scripts (`scripts/ci/lint-workflows.sh`: actionlint, zizmor, shellcheck); release version consistency; a report of the texts that only the Android or only the web catalog has (`scripts/i18n/compare-catalogs.mjs`, listed in the job summary, never failing for a difference) |
-| `Android` | `android-verify.yml`: detekt, Android Lint (`lintDebug`, `lintRelease`), unit tests (the screen tests of `app/src/sharedTest` among them), engine tests (JVM, Android host, Wasm), androidTest compilation, and a release rehearsal: the minified APK and app bundle signed with a throwaway key, signature check, R8 mapping, 16 KB page alignment (`scripts/android/check-16kb.sh`) and the release permission snapshot (`scripts/android/check-permissions.sh`) |
+| `Android` | `android-verify.yml`: detekt, Android Lint (`lintDebug`, `lintRelease`), unit tests (the screen tests of `app/src/sharedTest` among them), engine tests (JVM, Android host, Wasm), androidTest compilation, and a release rehearsal: the minified APK and app bundle signed with a throwaway key by the script of the release (`scripts/release/sign.sh`), signature check, R8 mapping, 16 KB page alignment (`scripts/android/check-16kb.sh`) and the release permission snapshot (`scripts/android/check-permissions.sh`) |
 | `Web` | `web-verify.yml`, side by side: `tests` (the tests of the repository scripts (`npm test`), shared tests (JVM, Android host, browser Wasm), web tests, static analysis) and `build` (the production bundle); after `build`, on its artifact, the browser release gate in two shards and the mobile WebKit input gate (Linux, in the official Playwright image of the locked version) |
 | `F-Droid scanner` | `fdroid-scan.yml`: F-Droid's `fdroid scanner` over the committed source (`scripts/ci/fdroid-scan.sh`), which refuses non-free dependencies, bundled binaries and archives. It downloads fdroidserver from PyPI and the current signatures from GitLab Pages (three attempts); when a download fails the job fails without a scan, so re-run it. F-Droid's build is not part of it: see `fdroid` below |
 | `Dependency review` | pull requests only: fails when the change adds a dependency with a known vulnerability of moderate or higher severity |
@@ -202,11 +202,13 @@ gh workflow run launch-sites-check.yml
 ## Release (`.github/workflows/release.yml`)
 
 A `v*` tag runs `android-verify.yml` and `web-verify.yml` again on the tagged commit, checks the
-version files and runs the F-Droid scanner (`fdroid-scan.yml`). Only then does the `build-release` job, in the
-`release` environment, build and sign the artifacts without any Gradle cache; it fails when it
+version files and runs the F-Droid scanner (`fdroid-scan.yml`). Only then does the `build-release` job
+build the unsigned artifacts, without secrets and without any Gradle cache; it fails when it
 cannot download a signed launch-site manifest and matching data for the APK from either address.
 Other builds can go on without this data
-([Launch sites in the APK](../README.md#launch-sites-in-the-apk)). See `RELEASE.md`.
+([Launch sites in the APK](../README.md#launch-sites-in-the-apk)). `publish-release`, the only job of the
+`release` environment, waits for its approval, then signs them and publishes them on GitHub and Google Play;
+it runs no build code. See `RELEASE.md`.
 
 ## Screen tests on the host
 
@@ -235,7 +237,7 @@ Maven Central answers bursts of CI requests with HTTP 429. In GitHub Actions (`G
 (`maven-central.storage-download.googleapis.com`) before Maven Central, which stays next for anything
 the mirror lacks; local builds keep the original order. `gradle.properties` makes Gradle retry a
 transient repository error (HTTP 408, 429, 5xx, timeouts) up to four attempts in all, after 5, 10 and
-20 s, in every build, the signed release build included. Builds and tests themselves are never retried.
+20 s, in every build, the release build included. Builds and tests themselves are never retried.
 
 `buildSrc` applies the `kotlin-dsl` plugin, which is published only to the Gradle Plugin Portal.
 `buildSrc/settings.gradle.kts` resolves its groups (`org.gradle.kotlin`, `org.gradle.kotlin.kotlin-dsl`)
@@ -258,7 +260,7 @@ adds a few MB of its own), the emulator checks and `codeql-kotlin` of `periodic.
 `unit-tests`, `release-smoke` that of `release-rehearsal`, and `build` of `web-verify.yml` and
 `open-meteo-check.yml` and `launch-sites-check.yml` that of `tests`, which adds the Binaryen archive for
 `build` before it saves. An entry of its own for `build` would take another GB.
-The signed release build restores nothing. A push to `master` runs `web-verify.yml` twice
+The release build restores nothing. A push to `master` runs `web-verify.yml` twice
 (`ci.yml` and `web-deploy.yml`); after a build file change the second one to finish cannot save the
 same key and logs a warning that can be ignored.
 
@@ -322,7 +324,7 @@ when a job reads a secret without naming an environment.
 
 ## Tool and dependency updates
 
-- Actions are referenced by tag, except the Google Play job's, pinned by commit SHA. Dependabot
+- Actions are referenced by tag, except those of the `publish-release` job, pinned by commit SHA. Dependabot
   (`.github/dependabot.yml`) opens weekly grouped pull requests for actions, Gradle and npm
   dependencies, at least seven days after each release.
   Updates of the release and deploy actions are grouped apart: pull-request CI does not run them,
@@ -349,15 +351,14 @@ when a job reads a secret without naming an environment.
 
 - A `master` ruleset requiring a pull request and the status check `Required checks`; squash
   merges only.
-- A `release` environment that only `v*` tags can deploy to, holding `KEYSTORE_BASE64`,
+- A `release` environment that only `v*` tags can deploy to, with a required reviewer, holding `KEYSTORE_BASE64`,
   `KEYSTORE_PASSWORD`, `KEY_ALIAS` (and optionally `KEY_PASSWORD`), and the variable
   `GOOGLE_PLAY_ENABLED` (Google Play publishing gate) and `GOOGLE_PLAY_TRACK` (`alpha` or `production`); no signing secrets at repository level.
 - Repository variable: `RELEASE_CERT_SHA256` (release certificate pin).
 - A tag ruleset that protects `v*` tags from being moved or deleted.
 - Default workflow token permissions: read-only.
 - Actions allowlist: actions by GitHub and by Marketplace verified creators, plus
-  `reactivecircus/android-emulator-runner`, `browser-actions/setup-chrome`,
-  `softprops/action-gh-release`.
+  `reactivecircus/android-emulator-runner`, `browser-actions/setup-chrome`.
 - Secret scanning with push protection, Dependabot alerts and security updates, and private
   vulnerability reporting are on.
 - GitHub disables a workflow with a `schedule` trigger after 60 days without repository activity.

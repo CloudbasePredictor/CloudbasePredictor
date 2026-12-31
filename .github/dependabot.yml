@@ -11,7 +11,6 @@ updates:
       # Not exercised by pull-request CI: check them with the next tag or a manual deploy.
       release-and-deploy:
         patterns:
-          - "softprops/*"
           - "google-github-actions/*"
           - "actions/configure-pages"
           - "actions/upload-pages-artifact"

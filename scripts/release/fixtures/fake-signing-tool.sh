@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stand-in for apksigner, jarsigner and keytool in verify-signature.test.mjs. The test links it under
+# Stand-in for apksigner, jarsigner, keytool and gh in the tests of this directory. They link it under
 # each of those names; it prints the file named by FAKE_<TOOL>_OUTPUT and exits with FAKE_<TOOL>_EXIT.
 set -euo pipefail
 
