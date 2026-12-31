@@ -2,51 +2,22 @@
 
 // Compares the speed of two production web distributions: base and head run in turns in browsers of their own, with the
 // mocks of the browser gate. A slowdown is a warning (exit code 0); the code is 1 only when it could not measure.
-// See "Web speed" in docs/ci.md.
-//   --base DIR, --head DIR  the distributions
-//   --pairs N               pairs of runs per CPU speed and round, at least 1 (default 6)
-//   --report FILE           the raw samples (default webApp/build/reports/web-speed.json)
-//   --delay-head MS         test only: blocks the page of head so long in every step, to see that it is found
+// See "Speed" in docs/ci.md.
+// The arguments are those of scripts/ci/speed-check.mjs; --base and --head are the directories of the distributions, and
+// --delay-head blocks the page of head for so long in every step.
 
 import { fork } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { parseArgs } from "node:util";
-import { SLOWDOWN_LIMITS, compareVersions, slowdownWarnings, summarizeComparison } from "../ci/speed-comparison.mjs";
+import { parseSpeedArguments, reportResults, runSpeedCheck, writeSamples } from "../ci/speed-check.mjs";
+import { compareVersions } from "../ci/speed-comparison.mjs";
 
 const TITLE = "Web speed";
 const CPU_SPEEDS = [{ name: "normal CPU", throttle: 1 }, { name: "CPU slowed 4x", throttle: 4 }];
 const WORKER = fileURLToPath(new URL("lib/speed-worker.mjs", import.meta.url));
 const REPOSITORY = fileURLToPath(new URL("../..", import.meta.url));
-
-export function parseSpeedArguments(argv) {
-  const { values } = parseArgs({
-    args: argv,
-    options: {
-      base: { type: "string" },
-      head: { type: "string" },
-      pairs: { type: "string", default: "6" },
-      report: { type: "string", default: join(REPOSITORY, "webApp/build/reports/web-speed.json") },
-      "delay-head": { type: "string", default: "0" },
-    },
-  });
-  const wholeNumber = (name, least) => {
-    if (!/^\d+$/u.test(values[name]) || Number(values[name]) < least) {
-      throw new Error(`--${name} must be a whole number of at least ${least}, not "${values[name]}"`);
-    }
-    return Number(values[name]);
-  };
-  for (const side of ["base", "head"]) if (!values[side]) throw new Error(`--${side} needs the directory of a distribution`);
-  return {
-    base: resolve(values.base),
-    head: resolve(values.head),
-    pairs: wholeNumber("pairs", 1),
-    report: resolve(values.report),
-    delayHeadMillis: wholeNumber("delay-head", 0),
-  };
-}
 
 async function main(options) {
   const temporary = mkdtempSync(join(tmpdir(), "web-speed-"));
@@ -80,18 +51,11 @@ async function main(options) {
     }
   } finally {
     rmSync(temporary, { recursive: true, force: true });
-    mkdirSync(dirname(options.report), { recursive: true });
-    writeFileSync(options.report, `${JSON.stringify({
-      schemaVersion: 1, limits: SLOWDOWN_LIMITS, pairs: options.pairs, delayHeadMillis: options.delayHeadMillis, comparisons,
-    }, null, 2)}\n`);
+    writeSamples(options, { comparisons });
   }
   const results = comparisons.flatMap((comparison) =>
     comparison.results.map((result) => ({ ...result, metric: `${result.metric}, ${comparison.cpu}` })));
-  const delayed = options.delayHeadMillis > 0 ? `, head delayed by ${options.delayHeadMillis} ms as a test` : "";
-  const summary = summarizeComparison(`${TITLE}${delayed}`, results);
-  console.log(`\n${summary}`);
-  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
-  for (const warning of slowdownWarnings(TITLE, results)) console.log(warning);
+  reportResults(TITLE, options, results);
 }
 
 /** One run in a process of its own, because the modules of the gate hold one distribution and one page. */
@@ -109,10 +73,6 @@ function runOnce(configPath, message) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try {
-    await main(parseSpeedArguments(process.argv.slice(2)));
-  } catch (error) {
-    console.log(`::error title=${TITLE}::${error.message.replaceAll("\n", " ")}`);
-    process.exitCode = 1;
-  }
+  await runSpeedCheck(TITLE, () =>
+    main(parseSpeedArguments(process.argv.slice(2), join(REPOSITORY, "webApp/build/reports/web-speed.json"))));
 }
