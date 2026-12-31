@@ -19,6 +19,7 @@ internal suspend fun verifyBrowserLaunchSiteManifest(
     BrowserEd25519Result.UNSUPPORTED -> allowsUnsignedLaunchSiteManifest(baseUrl, window.location.origin)
 }
 
+/** For browsers without Ed25519: the published web app trusts the first address, which belongs to this project too. */
 internal fun allowsUnsignedLaunchSiteManifest(baseUrl: String, origin: String): Boolean =
     baseUrl == PUBLISHED_LAUNCH_SITES_URL && origin == "https://cloudbasepredictor.github.io"
 

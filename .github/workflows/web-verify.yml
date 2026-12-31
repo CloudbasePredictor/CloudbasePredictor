@@ -16,7 +16,7 @@ on:
     inputs:
       launch-sites-ref:
         description: >
-          Commit on master of CloudbasePredictor/launch-sites whose launch sites the distribution gets.
+          Commit on master of open-paragliding/launch-sites whose launch sites the distribution gets.
           Empty for the committed sample.
         type: string
         default: ""
