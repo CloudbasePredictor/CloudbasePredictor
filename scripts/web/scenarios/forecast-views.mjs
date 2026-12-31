@@ -17,7 +17,8 @@ import {
 import { captureRendererVisualMetrics, hashFingerprint } from "../lib/pixels.mjs";
 import { formatRatio } from "../lib/util.mjs";
 
-export async function exerciseForecastModes(client) {
+export async function exerciseForecastModes(client, apiMocks) {
+  const requestsBefore = apiMocks.forecastRequests;
   const results = [];
   const fingerprints = [];
   for (const mode of config.browser.forecastModes) {
@@ -126,6 +127,8 @@ export async function exerciseForecastModes(client) {
     });
     results.push(result);
   }
+  check("switching through all four chart modes sends no forecast requests",
+    apiMocks.forecastRequests === requestsBefore, `${apiMocks.forecastRequests - requestsBefore} more`);
   return results;
 }
 

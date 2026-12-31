@@ -95,7 +95,13 @@ export async function runGate(options) {
   if (passed) console.log(description);
   else console.error(description);
   const summary = summarizeForJob(results);
-  if (summary && process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+  if (summary && process.env.GITHUB_STEP_SUMMARY) {
+    try {
+      appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+    } catch (error) {
+      console.warn(`Could not write browser gate job summary: ${error.message}`);
+    }
+  }
   const part = options.shard ? `, shard ${options.shard.index}/${options.shard.count}` : "";
   console.log(`Browser release gate${part} ${passed ? "passed" : "failed"} in ${(millis / 1_000).toFixed(1)} s, ${jobs} at a time.`);
   for (const signal of Object.keys(EXIT_CODES)) process.off(signal, onSignal);

@@ -149,18 +149,27 @@ export function describeResults(results) {
   return lines.join("\n");
 }
 
-/** The same for the summary of a GitHub job, in Markdown; empty when every scenario passed at once. */
+/** Available timings, failures and retries for the GitHub job summary, in Markdown. */
 export function summarizeForJob(results) {
   const notable = results.filter(({ outcome }) => outcome !== "passed");
-  if (notable.length === 0) return "";
+  const timing = results.find(({ name }) => name === "first-start")?.attempts.at(-1)?.details;
+  const measurements = [];
+  if (Number.isFinite(timing?.startupMillis)) measurements.push(`- Web startup: ${timing.startupMillis} ms`);
+  if (Number.isFinite(timing?.forecastReadyMillis)) {
+    measurements.push(`- Web forecast ready: ${timing.forecastReadyMillis} ms`);
+  }
+  if (notable.length === 0 && measurements.length === 0) return "";
   const lines = ["### Browser release gate", ""];
+  if (measurements.length > 0) lines.push(...measurements, "");
   for (const { name, outcome, attempts } of notable) {
     const title = outcome === "flaky" ? "flaky: failed at first, passed when it ran again" : "failed";
     lines.push(`- \`${name}\` ${title}`);
     const failures = new Set(attempts.filter(({ passed }) => !passed).flatMap(failuresOf));
     lines.push(...[...failures].map((failure) => `  - ${escapeMarkdown(shorten(failure))}`));
   }
-  lines.push("", "Run one alone with `node scripts/web/check-browser-release.mjs --only <name>`.");
+  if (notable.length > 0) {
+    lines.push("", "Run one alone with `node scripts/web/check-browser-release.mjs --only <name>`.");
+  }
   return `${lines.join("\n")}\n`;
 }
 

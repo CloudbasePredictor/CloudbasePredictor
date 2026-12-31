@@ -40,6 +40,7 @@ import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
+import com.cloudbasepredictor.ui.screens.forecast.ForecastChartCache
 import com.cloudbasepredictor.ui.screens.forecast.ForecastDayChipUiModel
 import com.cloudbasepredictor.ui.screens.forecast.ForecastErrorUiState
 import com.cloudbasepredictor.ui.screens.forecast.ForecastLoadingUiState
@@ -504,7 +505,7 @@ private fun rememberWithTerrain(
 
 /** What the screen shows of [result] now, or null when it has a gap or is too old. */
 @Composable
-private fun rememberReadyState(
+internal fun rememberReadyState(
     routeState: WebRouteState,
     stuveHour: Int,
     result: WebForecastResult,
@@ -520,6 +521,7 @@ private fun rememberReadyState(
 ): ForecastReadyUiState? {
     val forecastStrings = LocalWebStrings.current.forecast
     val location = requireNotNull(routeState.location)
+    val chartCache = remember { ForecastChartCache() }
     val nowMillis by remember(result) { clockFor(result, readClock) }.collectAsState(readClock())
     val datedRoute = rememberDatedRoute(
         routeState = routeState,
@@ -561,6 +563,7 @@ private fun rememberReadyState(
                     refreshError = refreshError,
                     foehn = foehn,
                 ),
+                chartCache,
             )
         } catch (_: IncompleteForecastDataException) {
             null

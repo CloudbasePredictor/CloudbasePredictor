@@ -173,10 +173,21 @@ test("the end of the output names every failure and every flaky scenario", () =>
   ].join("\n"));
 });
 
-test("the job summary names them too, and stays empty when all passed at once", () => {
+test("the job summary reports failures and retries, and is empty for a passing run without timings", () => {
   const summary = summarizeForJob(RESULTS);
   assert.match(summary, /- `shaky` flaky: failed at first, passed when it ran again\n {2}- late \\\| \\<map\\>/);
   assert.match(summary, /- `broken` failed\n {2}- first\n {2}- second\n {2}- failed without a message/);
   assert.doesNotMatch(summary, /good/);
   assert.equal(summarizeForJob(RESULTS.slice(0, 1)), "");
+});
+
+test("the job summary reports the available web timings even on a passing run", () => {
+  const firstStart = (details) => ({
+    name: "first-start", outcome: "passed", attempts: [{ ...PASSED, details }],
+  });
+  const summary = summarizeForJob([firstStart({ startupMillis: 0, forecastReadyMillis: 820 })]);
+  assert.match(summary, /Web startup: 0 ms/);
+  assert.match(summary, /Web forecast ready: 820 ms/);
+  assert.doesNotMatch(summarizeForJob([firstStart({ startupMillis: 120 })]), /Web forecast ready/);
+  assert.equal(summarizeForJob([firstStart(undefined)]), "");
 });

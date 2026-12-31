@@ -299,6 +299,8 @@ class ForecastViewModel(
             states.map { state -> place?.id to state }
         }
 
+    private val chartCache = ForecastChartCache()
+
     private val reducedUiState = combine(
         uiInputs,
         favoritePlaces,
@@ -313,6 +315,7 @@ class ForecastViewModel(
             selectedModel = currentModel,
             favoritePlaces = favorites,
             preferences = preferences,
+            chartCache = chartCache,
             buildDayChip = { date, isToday -> buildForecastDayChip(date, isToday, forecastTexts) },
             buildSummary = { mode, place, days, dayIndex, today ->
                 buildForecastSummary(forecastTexts, mode, place, days, dayIndex, today)

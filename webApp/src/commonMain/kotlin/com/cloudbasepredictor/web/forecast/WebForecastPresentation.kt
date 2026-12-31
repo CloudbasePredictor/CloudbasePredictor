@@ -7,13 +7,13 @@ import com.cloudbasepredictor.data.forecast.ForecastLoadError
 import com.cloudbasepredictor.data.forecast.IncompleteForecastDataException
 import com.cloudbasepredictor.data.forecast.isForecastTooOld
 import com.cloudbasepredictor.data.forecast.localDateAt
-import com.cloudbasepredictor.data.forecast.withoutPastDays
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.units.UnitPreset
 import com.cloudbasepredictor.model.ForecastMode
 import com.cloudbasepredictor.model.ForecastModel
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
+import com.cloudbasepredictor.ui.screens.forecast.ForecastChartCache
 import com.cloudbasepredictor.ui.screens.forecast.ForecastChartViewport
 import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import com.cloudbasepredictor.ui.screens.forecast.ForecastRenderInput
@@ -40,10 +40,13 @@ data class WebForecastPresentationInput(
 )
 
 /** Throws [IncompleteForecastDataException] when the forecast has a gap or is too old to be shown. */
-fun buildWebForecastReadyState(input: WebForecastPresentationInput): ForecastReadyUiState {
+fun buildWebForecastReadyState(
+    input: WebForecastPresentationInput,
+    chartCache: ForecastChartCache = ForecastChartCache(),
+): ForecastReadyUiState {
     if (isForecastTooOld(input.result.fetchedAtMillis, input.nowMillis)) throw IncompleteForecastDataException()
     val place = input.location.resolveWebForecastPlace(input.favoritePlaces)
-    val hourlyData = input.result.hourlyData.withoutPastDays(input.nowMillis)
+    val hourlyData = chartCache.currentDays(input.result.hourlyData, input.nowMillis)
     val today = hourlyData.localDateAt(input.nowMillis)
     val days = hourlyData.dailyForecasts
     val dayChips = buildForecastDayChips(days, today, input.forecastStrings)
@@ -79,5 +82,6 @@ fun buildWebForecastReadyState(input: WebForecastPresentationInput): ForecastRea
             refreshError = input.refreshError,
             foehn = input.foehn,
         ),
+        chartCache,
     )
 }

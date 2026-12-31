@@ -7,7 +7,6 @@ import com.cloudbasepredictor.data.forecast.isoDateAfter
 import com.cloudbasepredictor.data.forecast.localDateAt
 import com.cloudbasepredictor.data.forecast.isOutdatedFor
 import com.cloudbasepredictor.data.forecast.selectedDayIndex
-import com.cloudbasepredictor.data.forecast.withoutPastDays
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.units.DisplayUnits
 import com.cloudbasepredictor.data.units.UnitPreset
@@ -52,7 +51,7 @@ internal data class MapAndUnitPreferences(
 )
 
 /**
- * Pure state reduction for the forecast screen. Extracted from the [ForecastViewModel.uiState]
+ * State reduction for the forecast screen. Extracted from the [ForecastViewModel.uiState]
  * `combine` so the branching (no-place, stale-cache preservation, loading, incomplete data,
  * day-index coercion and the ready happy path) is unit-testable without constructing the view
  * model or touching Android/coroutine machinery. Mirrors the map module's `shouldRequestLaunchSites`.
@@ -67,6 +66,7 @@ internal fun reduceForecastUiState(
     selectedModel: ForecastModel,
     favoritePlaces: List<SavedPlace>,
     preferences: MapAndUnitPreferences,
+    chartCache: ForecastChartCache = ForecastChartCache(),
     buildDayChip: (date: String, isToday: Boolean) -> ForecastDayChipUiModel,
     buildSummary: (
         mode: ForecastMode,
@@ -88,7 +88,9 @@ internal fun reduceForecastUiState(
             displayUnits = preferences.displayUnits,
         )
 
-    return reduceReadyState(inputs, place, selectedModel, favoritePlaces, preferences, buildDayChip, buildSummary)
+    return reduceReadyState(
+        inputs, place, selectedModel, favoritePlaces, preferences, chartCache, buildDayChip, buildSummary,
+    )
         ?: reduceStateWithoutForecast(inputs, place, selectedModel, favoritePlaces, preferences)
 }
 
@@ -100,12 +102,13 @@ private fun reduceReadyState(
     selectedModel: ForecastModel,
     favoritePlaces: List<SavedPlace>,
     preferences: MapAndUnitPreferences,
+    chartCache: ForecastChartCache,
     buildDayChip: (date: String, isToday: Boolean) -> ForecastDayChipUiModel,
     buildSummary: (ForecastMode, SavedPlace, List<DailyForecast>, Int, String) -> String,
 ): ForecastReadyUiState? {
     val chartContext = inputs.chartContext
     val snapshot = inputs.snapshot
-    val hourlyData = snapshot?.hourlyData?.withoutPastDays(inputs.nowMillis)
+    val hourlyData = snapshot?.hourlyData?.let { chartCache.currentDays(it, inputs.nowMillis) }
         ?.takeIf { it.dailyForecasts.isNotEmpty() }
         ?: return null
     val days = hourlyData.dailyForecasts
@@ -136,6 +139,7 @@ private fun reduceReadyState(
             forecastText = buildSummary(chartContext.selectedForecastMode, place, days, dayIndex, today),
             foehn = inputs.foehn,
         ),
+        chartCache,
     )?.copy(
         isRefreshing = inputs.isLoading,
         chartRequestedModel = inputs.chartRequestedModel,
