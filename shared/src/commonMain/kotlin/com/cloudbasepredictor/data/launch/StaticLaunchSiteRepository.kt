@@ -37,7 +37,13 @@ class StaticLaunchSiteRepository(
     private val pendingTiles = HashMap<String, CompletableDeferred<TileSites?>>()
 
     override suspend fun getLaunchSites(bounds: LaunchSiteBounds): List<ParaglidingLaunchSite> =
-        loadSites(bounds)?.let { selectVisibleSites(bounds, it.flatMap(TileSites::sites)) }.orEmpty()
+        loadLaunchSites(bounds).sites
+
+    override suspend fun loadLaunchSites(bounds: LaunchSiteBounds): LoadedLaunchSites {
+        val tiles = loadSites(bounds) ?: return LoadedLaunchSites(emptyList(), isComplete = false)
+        val sites = selectVisibleSites(bounds, tiles.flatMap(TileSites::sites))
+        return LoadedLaunchSites(sites, isComplete = tiles.none(TileSites::failed))
+    }
 
     override suspend fun getLaunchSitesOrFail(bounds: LaunchSiteBounds): List<ParaglidingLaunchSite> {
         val tiles = loadSites(bounds) ?: throw LaunchSitesUnavailableException()

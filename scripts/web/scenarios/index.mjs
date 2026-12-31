@@ -67,8 +67,6 @@ import { exerciseZoomButtons } from "./zoom-buttons.mjs";
  *   balanced by it.
  * - `alone`: it measures time, so nothing else runs meanwhile.
  * - `throttled`: WEB_GATE_CPU_THROTTLE slows its page.
- * - `bundledLaunchSites`: it sees the whole launch-site database, as the APK ships it, instead of the fixture that
- *   every other scenario sees.
  * - `startTime`: when its page clock starts at the forecast location, instead of 10:00.
  * - `chromeArguments`: more arguments for its browser.
  * - `run`: gets the page: its DevTools `client`, the `origin` and the `appUrl` of the site, the `apiMocks`, and the
@@ -103,11 +101,6 @@ export const SCENARIOS = Object.freeze([
   { name: "preferences", seconds: 14, run: ({ client, appUrl }) => exercisePreferences(client, appUrl) },
   { name: "launch-sites", seconds: 10, run: ({ client, appUrl, apiMocks }) => exerciseLaunchSites(client, appUrl, apiMocks) },
   {
-    name: "bundled-launch-sites",
-    seconds: 12,
-    bundledLaunchSites: true,
-    run: ({ client, appUrl, apiMocks }) => exerciseLaunchSites(client, appUrl, apiMocks),
-  },
   { name: "launch-translations", seconds: 10, run: ({ client, appUrl }) => exerciseLaunchTranslations(client, appUrl) },
   {
     name: "places-sheets",

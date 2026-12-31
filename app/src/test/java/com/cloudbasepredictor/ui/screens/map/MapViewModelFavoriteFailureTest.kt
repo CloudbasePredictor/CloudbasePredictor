@@ -16,6 +16,7 @@ import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.launch.LaunchTextTranslationStore
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapCameraStore
+import com.cloudbasepredictor.data.network.NetworkConnection
 import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.place.RecentPlaceKind
@@ -33,6 +34,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -441,6 +443,7 @@ class MapViewModelFavoriteFailureTest {
         recentPlacesStore = recentPlaces,
         launchTextTranslations = LaunchTextTranslationStore(InMemoryKeyValueStorage()),
         deviceLocationState = DeviceLocationState(),
+        networkConnection = NetworkConnection { flowOf(true) },
         placeSearch = object : PlaceSearch {
             override fun results(queries: Flow<String>, origin: () -> SearchOrigin?) = emptyFlow<PlaceSearchState>()
         },

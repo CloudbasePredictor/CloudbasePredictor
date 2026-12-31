@@ -22,6 +22,7 @@ import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.launch.LaunchTextTranslationStore
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapCameraStore
+import com.cloudbasepredictor.data.network.NetworkConnection
 import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.place.RecentPlacesStore
@@ -185,6 +186,7 @@ class MapOfForecastTest {
         recentPlacesStore = RecentPlacesStore(InMemoryKeyValueStorage()) { 1_000L },
         launchTextTranslations = LaunchTextTranslationStore(InMemoryKeyValueStorage()),
         deviceLocationState = DeviceLocationState(),
+        networkConnection = NetworkConnection { flowOf(true) },
         placeSearch = object : PlaceSearch {
             override fun results(queries: Flow<String>, origin: () -> SearchOrigin?) = emptyFlow<PlaceSearchState>()
         },

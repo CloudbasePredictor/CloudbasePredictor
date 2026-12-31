@@ -1,4 +1,2 @@
-# Written by scripts/launch-sites/build-bundle.mjs; collapsed in diffs.
-/app/src/main/assets/launch-sites/** linguist-generated=true
 # Recorded forecasts, one line each.
 /scripts/store/recorded-days/*.json linguist-generated=true
