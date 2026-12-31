@@ -22,6 +22,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import com.cloudbasepredictor.R
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.testutil.shell
@@ -100,8 +101,12 @@ class MapLocationPermissionTest {
 
         composeRule.onNodeWithTag(MapTestTags.NEAR_ME_BUTTON).performClick()
         // The prompt covers the map, whose card says meanwhile that the location is asked for.
-        waitUntil { device.hasObject(DENY_BUTTON) }
-        device.findObject(DENY_BUTTON).click()
+        // The system drops a touch while the prompt still opens, so a button that stays is pressed again.
+        waitUntil {
+            val button = device.findObject(DENY_BUTTON)
+            button?.click()
+            button != null && device.wait(Until.gone(DENY_BUTTON), PROMPT_CLOSE_MILLIS)
+        }
 
         waitForText(context.getString(R.string.action_open_settings))
         composeRule.onNodeWithText(context.getString(R.string.map_location_permission_denied)).assertIsDisplayed()
@@ -211,6 +216,7 @@ class MapLocationPermissionTest {
             By.res(Pattern.compile("com\\.android\\.permissioncontroller:id/permission_deny.*button"))
         val PROVIDERS = listOf("gps", "network", "fused")
         val SHORT_TIMEOUT: Duration = 2.seconds
+        const val PROMPT_CLOSE_MILLIS = 2_000L
         const val LATITUDE = 47.5
         const val LONGITUDE = 11.5
         const val CAMERA_TOLERANCE_DEGREES = 0.01
