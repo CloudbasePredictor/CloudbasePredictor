@@ -136,7 +136,9 @@ try:
     db = sqlite3.connect(sys.argv[1])
     version = db.execute("PRAGMA user_version").fetchone()[0]
     forecasts, places = (db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("forecast_cache", "saved_places"))
-    print(f"schema {version}, {forecasts} saved forecast(s), {places} place(s)")
+    favorites = db.execute("SELECT name, latitude, longitude FROM saved_places WHERE isFavorite = 1")
+    names = "; ".join(f"{name} {latitude},{longitude}" for name, latitude, longitude in favorites)
+    print(f"schema {version}, {forecasts} saved forecast(s), {places} place(s): {names};")
 except sqlite3.Error as error:
     print(f"unreadable ({error})")
 PY
@@ -330,7 +332,7 @@ leave_app() {
 # back_up_as KIND WHOSE
 back_up_as() {
   local result
-  result="$(back_up "$1")"
+  result="$(back_up "$1")" || fail "no backup ($1) of $2: $result"
   [ "$result" = Success ] || fail "the system made no backup ($1) of $2: ${result:-no result}"
   echo "backed up $2 ($1)"
 }
@@ -348,8 +350,11 @@ check_restore() {
     sleep 1
   done
   check_saved "$cause"
+  DATABASE="$(describe_database)"
+  case "$DATABASE" in *" $FIRST $FIRST_AT;"*) ;; *) fail "$cause moved the favorite $FIRST: $DATABASE" ;; esac
+  case "$DATABASE" in *" $SECOND $SECOND_AT;"*) ;; *) fail "$cause moved the favorite $SECOND: $DATABASE" ;; esac
   adb exec-out screencap -p > "$OUT/restored.png"
-  drop_backup
+  drop_backup || fail "the local backup transport was not emptied"
   app_is_healthy || finish 1
   echo "The backup of $1 is restored"
 }
@@ -364,7 +369,7 @@ check_candidate_backup() {
   set_proxy :0
   fill_saved
   leave_app
-  result="$(back_up unencrypted)"
+  result="$(back_up unencrypted)" || fail "no backup (unencrypted) of the candidate: $result"
   case "$result" in
     "Transport rejected package"*) echo "nothing goes to a cloud without encryption" ;;
     *) fail "a backup without encryption was not refused: ${result:-no result}" ;;

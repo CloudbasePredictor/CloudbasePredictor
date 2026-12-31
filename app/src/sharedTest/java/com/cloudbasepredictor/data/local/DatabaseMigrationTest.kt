@@ -10,17 +10,20 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cloudbasepredictor.di.DatabaseModule
 import java.io.File
+import java.net.URL
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * A database of every earlier version, made from its exported schema with a row in each table, is opened by the
- * database of the app. The versions come from [AppDatabase] itself. Without a migration the app starts with an
+ * A database of every version, made from its exported schema with a row in each table, is opened by the
+ * database of the app. The versions come from [AppDatabase] itself; the latest one shows that its schema is
+ * the exported one. Without a migration the app starts with an
  * empty database and says nothing, so the rows are what shows it.
  */
 @RunWith(AndroidJUnit4::class)
@@ -36,13 +39,14 @@ class DatabaseMigrationTest {
     }
 
     @Test
-    fun everyEarlierVersionKeepsItsRows() {
+    fun everyVersionKeepsItsRows() {
         val latest = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
         val (latestVersion, latestTables) = latest.openHelper.writableDatabase.run { version to tables() }
         latest.close()
         assertTrue("saved_places" in latestTables)
+        assertNull("a schema newer than version $latestVersion of the app", schemaFile(latestVersion + 1))
 
-        for (version in 1 until latestVersion) {
+        for (version in 1..latestVersion) {
             context.deleteDatabase(TEST_DB_NAME)
             val saved = createDatabase(version)
 
@@ -69,10 +73,12 @@ class DatabaseMigrationTest {
         ),
     )
 
+    private fun schemaFile(version: Int): URL? =
+        javaClass.classLoader?.getResource("${AppDatabase::class.java.name}/$version.json")
+
     /** Creates the database as Room did in that version and returns the row of each table. */
     private fun createDatabase(version: Int): Map<String, Map<String, String?>> {
-        val path = "${AppDatabase::class.java.name}/$version.json"
-        val text = requireNotNull(javaClass.classLoader?.getResource(path)) { "no exported schema $path" }.readText()
+        val text = requireNotNull(schemaFile(version)) { "no exported schema of version $version" }.readText()
         val schema = JSONObject(text).getJSONObject("database")
         val file = context.getDatabasePath(TEST_DB_NAME).apply { parentFile?.mkdirs() }
         return SQLiteDatabase.openOrCreateDatabase(file, null).use { database ->
@@ -92,10 +98,14 @@ class DatabaseMigrationTest {
     private fun insertRow(database: SQLiteDatabase, table: String, fields: List<JSONObject>): Map<String, String?> {
         val row = fields.withIndex().associate { (index, field) ->
             val number = index + 1
-            field.getString("columnName") to when (val affinity = field.getString("affinity")) {
-                "TEXT" -> "text $number"
-                "INTEGER" -> "$number"
-                "REAL" -> "$number.5"
+            val column = field.getString("columnName")
+            val affinity = field.getString("affinity")
+            column to when {
+                // The app and a migration look for favorites by this value.
+                column == "isFavorite" -> "1"
+                affinity == "TEXT" -> "text $number"
+                affinity == "INTEGER" -> "$number"
+                affinity == "REAL" -> "$number.5"
                 else -> error("a row with $affinity needs a value here")
             }
         }

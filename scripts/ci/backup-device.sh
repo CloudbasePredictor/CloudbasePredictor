@@ -22,39 +22,47 @@ prepare_backup() {
     *"currently enabled"*"* $LOCAL_TRANSPORT"*) ;;
     *) fail "the emulator does not use the local backup transport" ;;
   esac
-  drop_backup
+  drop_backup || fail "the local backup transport was not emptied"
 }
 
 # Every install restores the backup, also where a check wants an empty app. This empties the transport:
 # `bmgr wipe` says that it erases the backup of one app and keeps this kind of it.
-drop_backup() { adb shell bmgr init "$LOCAL_TRANSPORT" >/dev/null; }
+drop_backup() { adb shell bmgr init "$LOCAL_TRANSPORT" | grep "Initialization result: 0" >/dev/null; }
 
 # back_up cloud|transfer|unencrypted: replaces the backup of the app by a new one and prints what the
-# system says about it. The app must have been in use: Android backs up no force-stopped app.
+# system says about it, or, with status 1, what failed before that. The app must have been in use:
+# Android backs up no force-stopped app.
 back_up() {
   local parameters
   case "$1" in
     cloud) parameters=is_encrypted=true ;;
     transfer) parameters=is_device_transfer=true ;;
     unencrypted) parameters=is_encrypted=false ;;
-    *) fail "unknown kind of backup: $1" ;;
+    *) echo "unknown kind of backup"; return 1 ;;
   esac
-  drop_backup
+  drop_backup || { echo "the local backup transport was not emptied"; return 1; }
+  adb shell settings put secure "$TRANSPORT_SETTING" "$parameters" >/dev/null \
+    || { echo "the setting $parameters was not written"; return 1; }
+  [ "$(adb shell settings get secure "$TRANSPORT_SETTING" | tr -d '\r')" = "$parameters" ] \
+    || { echo "the setting is not $parameters after writing it"; return 1; }
   # The transport hears of the setting a moment later.
-  adb shell "settings put secure $TRANSPORT_SETTING $parameters; sleep 2" >/dev/null
+  sleep 2
   adb shell bmgr backupnow "$PKG" | tr -d '\r' | sed -n "s/^Package $PKG with result: //p"
 }
 
 # Puts every setting back and then looks: prints what is left, or nothing.
 undo_backup() {
-  local transport parameters restore
+  local transport parameters restore automatic=true
   [ -n "$backup_before" ] || return 0
   transport="$(sed -n 's/^ *\* //p' <<< "$backup_before")"
   parameters="$(sed -n 3p <<< "$backup_before")"
   restore="$(sed -n 4p <<< "$backup_before")"
-  drop_backup
+  drop_backup || printf ' backup'
   [ -z "$transport" ] || adb shell bmgr transport "$transport" >/dev/null
   put_back "$TRANSPORT_SETTING" "$parameters"
+  # The running service hears of it only through bmgr; without a value it restores.
+  [ "$restore" != 0 ] || automatic=false
+  adb shell bmgr autorestore "$automatic" >/dev/null
   put_back backup_auto_restore "$restore"
   case "$backup_before" in *"currently disabled"*) adb shell bmgr enable false >/dev/null ;; esac
   [ "$(backup_state)" = "$backup_before" ] || printf ' backup-settings'

@@ -92,7 +92,8 @@ The update check of `release-smoke` (`scripts/ci/update-check.sh`) proves that a
   layer and "Start with favorites". The weather model and the saved forecast are not in the backup. A backup
   to a cloud without client-side encryption must be refused. Not covered: Google's own transport and the
   rules for Android 11 and older (`res/xml/backup_rules.xml`), since the emulator runs Android 14; a unit
-  test checks that those name the right file. The backup settings of the emulator are put back at the end.
+  test checks that those hold only the right file. The backup settings of the emulator are put back at the end.
+- `update-check.sh` is for a disposable emulator: it removes the app and empties the local backup transport.
 - Only real data is saved, so `scripts/ci/open-meteo-stand-in.mjs` answers for Open-Meteo with the bundled
   recording, moved to today. It is the HTTP proxy of an emulator without network and refuses every other
   host. A CA made for the run is added to the emulator's trust store and removed at the end; if the check
