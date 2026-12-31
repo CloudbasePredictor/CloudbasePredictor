@@ -251,9 +251,9 @@ class StaticLaunchSiteRepositoryTest {
             return LaunchSiteTileFile(launches)
         }
 
-        override suspend fun loadNameIndex(launches: LaunchSiteSnapshotSection?): LaunchSiteNameIndex? {
+        override suspend fun loadNameIndex(manifest: LaunchSiteSnapshotManifest?): LaunchSiteNameIndex? {
             nameIndexLoads++
-            return launches?.names?.let { LaunchSiteNameIndex.parse(nameIndexText()) }
+            return manifest?.launches?.names?.let { LaunchSiteNameIndex.parse(nameIndexText()) }
         }
 
         override suspend fun loadLocalNameIndex(): LaunchSiteNameIndex? = localNameIndex

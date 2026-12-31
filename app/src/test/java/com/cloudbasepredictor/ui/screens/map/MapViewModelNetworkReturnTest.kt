@@ -29,6 +29,7 @@ import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.testing.FakeSharedPreferences
 import com.cloudbasepredictor.testing.userPreferences
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -57,6 +58,7 @@ class MapViewModelNetworkReturnTest {
     private val isOnline = MutableStateFlow(false)
     private var isServerUp = true
     private var requests = 0
+    private var holdRetry: CompletableDeferred<Unit>? = null
 
     @Before
     fun setUp() = Dispatchers.setMain(StandardTestDispatcher())
@@ -80,6 +82,26 @@ class MapViewModelNetworkReturnTest {
 
         assertEquals(listOf(SITE), viewModel.uiState.value.launchSites)
         assertEquals(2, requests)
+    }
+
+    @Test
+    fun aSecondShortOutageDuringTheRetryAlsoCounts() = runTest {
+        val viewModel = createViewModel()
+        openMap(viewModel)
+        holdRetry = CompletableDeferred()
+
+        isOnline.value = true
+        wait(3_000)
+        assertEquals(2, requests)
+        isOnline.value = false
+        wait(1_000)
+        isOnline.value = true
+        wait(3_000)
+        checkNotNull(holdRetry).complete(Unit)
+        wait(60_000)
+
+        assertEquals(3, requests)
+        assertEquals(listOf(SITE), viewModel.uiState.value.launchSites)
     }
 
     @Test
@@ -160,7 +182,7 @@ class MapViewModelNetworkReturnTest {
             return LaunchSiteTileFile(listOf(site("East", 11.55)))
         }
 
-        override suspend fun loadNameIndex(launches: LaunchSiteSnapshotSection?): LaunchSiteNameIndex? = null
+        override suspend fun loadNameIndex(manifest: LaunchSiteSnapshotManifest?): LaunchSiteNameIndex? = null
 
         private fun tile(path: String, west: Double, east: Double) =
             LaunchSiteSnapshotTile(path, south = 46.0, west = west, north = 48.0, east = east)
@@ -210,6 +232,10 @@ class MapViewModelNetworkReturnTest {
 
         override suspend fun loadLaunchSites(bounds: LaunchSiteBounds): LoadedLaunchSites {
             requests++
+            if (requests == 2) holdRetry?.let {
+                it.await()
+                return LoadedLaunchSites(emptyList(), isComplete = false)
+            }
             val isUp = isOnline.value && isServerUp
             return LoadedLaunchSites(if (isUp) listOf(SITE) else emptyList(), isComplete = isUp)
         }

@@ -98,8 +98,12 @@ class PublishedLaunchSites private constructor(private val manifest: JsonObject)
         val rows = text.lineSequence().filter { it.isNotEmpty() && !it.startsWith("#") }.toList()
         val count = launches.part("names").jsonObject.part("entryCount").jsonPrimitive.int
         ensure(rows.size == count) { "${rows.size} names, the manifest says $count" }
-        val unknown = rows.firstOrNull { it.substringBefore('\t') !in ids }
-        ensure(unknown == null) { "the names have an unknown launch: $unknown" }
+        val named = HashSet<String>()
+        rows.forEach { row ->
+            val id = row.substringBefore('\t')
+            ensure(id in ids) { "the names have an unknown launch: $row" }
+            ensure(named.add(id)) { "the names have launch $id twice" }
+        }
     }
 
     private fun buildTiles(records: List<JsonObject>): Map<Tile, ByteArray> {

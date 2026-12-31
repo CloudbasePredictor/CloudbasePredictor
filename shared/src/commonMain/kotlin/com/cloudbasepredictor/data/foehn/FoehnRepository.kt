@@ -31,6 +31,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
@@ -39,6 +40,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
@@ -152,14 +154,15 @@ class FoehnRepository(
 
     /** Only a place that waits after a failure listens, so nothing is kept for later. */
     private val userRetries = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-    private val networkReturns = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    /** A return also counts if the current request has yet to report an offline failure. */
+    private val networkReturns = MutableStateFlow(0)
 
     override fun retryFailed() {
         userRetries.tryEmit(Unit)
     }
 
     override fun retryAfterOffline() {
-        networkReturns.tryEmit(Unit)
+        networkReturns.update { it + 1 }
     }
 
     /**
@@ -199,7 +202,9 @@ class FoehnRepository(
                     },
                     // The wait that the service named holds for the user too; the rest of the backoff does not.
                     userRetries.map { true }.filter { (serverWait?.remainingMillis ?: 0) <= 0 },
-                    networkReturns.map { false }.filter { result.error == ForecastLoadError.Offline },
+                    networkReturns
+                        .filter { it != result.networkReturnsAtLoad && result.error == ForecastLoadError.Offline }
+                        .map { false },
                 ).first()
             } else {
                 val checkAtMillis = maxOf(result.checkAtMillis, nowMillis() + MIN_CHECK_MILLIS)
@@ -210,7 +215,12 @@ class FoehnRepository(
     }
 
     /** A state and when to check again; after a failure, [error] decides that. */
-    private class Checked(val state: FoehnState, val checkAtMillis: Long, val error: ForecastLoadError? = null)
+    private class Checked(
+        val state: FoehnState,
+        val checkAtMillis: Long,
+        val error: ForecastLoadError? = null,
+        val networkReturnsAtLoad: Int = 0,
+    )
 
     /** The saved answer when it is current, without a request. */
     private suspend fun current(place: FoehnPlace): Checked? = mutex.withLock {
@@ -229,6 +239,7 @@ class FoehnRepository(
         val sector = place.sector
         val saved = saved(sector)
         if (saved != null && saved.isCurrent(nowMillis())) return@withLock place.checkedOf(saved)
+        val networkReturnsAtLoad = networkReturns.value
         try {
             // The foehn is a warning: by itself only the renewal of an answer that can still be shown may be held back
             // first.
@@ -244,7 +255,7 @@ class FoehnRepository(
             if (failure.isFatalRuntimeError()) throw failure
             val state = saved?.takeIf { it.isUsableOffline(nowMillis()) }?.let { place.stateOf(it, isStale = true) }
                 ?: FoehnState.Unavailable(place)
-            Checked(state, checkAtMillis = nowMillis(), error = failure.toForecastLoadError())
+            Checked(state, nowMillis(), failure.toForecastLoadError(), networkReturnsAtLoad)
         }
     }
 

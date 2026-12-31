@@ -30,6 +30,7 @@ class LaunchSiteNameIndexTest {
         val index = LaunchSiteNameIndex.parse(
             "#launch-site-names\t1\n#source\tParaglidingEarth\n#license\tCC BY-SA 3.0\n" +
                 "1\t46.0\t7.0\tch\tGood\n" +
+                "1\t46.0\t7.0\tch\tDuplicate id\n" +
                 "2\t95.0\t7.0\tch\tLatitude out of range\n" +
                 "3\tx\t7.0\tch\tNot a number\n" +
                 "4\t46.0\t7.0\tch\n" +

@@ -239,7 +239,7 @@ suspend fun PlaceSheetRow.findSearchedLaunchSite(
         // The platform logs its own failures; the row then shows its point.
         emptyList()
     }
-    return sites.firstOrNull { it.id == id } ?: sites.firstOrNull { it.hasRecord(id) }
+    return sites.findLaunchRecord(id)
 }
 
 /** What the search says about the towns when they could not be asked; null while they answer. */

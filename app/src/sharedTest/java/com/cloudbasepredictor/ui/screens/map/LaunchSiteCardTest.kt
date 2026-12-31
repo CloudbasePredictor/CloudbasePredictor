@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
@@ -51,7 +53,13 @@ class LaunchSiteCardTest {
 
     private val translations = LaunchTextTranslationStore(InMemoryKeyValueStorage())
 
-    private fun show(site: ParaglidingLaunchSite, maxHeight: Int = 560, fontScale: Float = 1f) {
+    private fun show(
+        site: ParaglidingLaunchSite,
+        maxHeight: Int = 560,
+        fontScale: Float = 1f,
+        startsOpen: Boolean = false,
+    ): MutableState<ParaglidingLaunchSite> {
+        val selected = mutableStateOf(site)
         composeRule.setContent {
             val translated by translations.translated.collectAsState()
             CloudbasePredictorTheme {
@@ -64,7 +72,8 @@ class LaunchSiteCardTest {
                 CompositionLocalProvider(LocalDensity provides density, LocalUriHandler provides links) {
                     Box(Modifier.width(340.dp).heightIn(max = maxHeight.dp)) {
                         LaunchSiteCard(
-                            launchSite = site,
+                            launchSite = selected.value,
+                            startsOpen = startsOpen,
                             onOpenForecast = {},
                             onDismiss = {},
                             translatedTexts = translated,
@@ -74,6 +83,7 @@ class LaunchSiteCardTest {
                 }
             }
         }
+        return selected
     }
 
     private fun assertButtonsShow() {
@@ -203,6 +213,17 @@ class LaunchSiteCardTest {
         composeRule.onNodeWithText("© FFVL, 2026-12-28, Licence Ouverte 2.0").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Superbagneres").performScrollTo().assertIsDisplayed()
         assertButtonsShow()
+    }
+
+    @Test
+    fun anotherLaunchOpensAtTheTopOfItsCard() {
+        val site = longText()
+        val selected = show(site, maxHeight = 260, fontScale = 2f, startsOpen = true)
+        composeRule.onNodeWithText("Last words.").performScrollTo().assertIsDisplayed()
+
+        composeRule.runOnIdle { selected.value = site.copy(id = "another", name = "Another launch") }
+
+        composeRule.onNodeWithText("Another launch").assertIsDisplayed()
     }
 
     @Test

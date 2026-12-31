@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -99,34 +100,36 @@ internal fun LaunchSiteCard(
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)),
     ) {
-        SelectionCardContent(
-            spacing = LAUNCH_SITE_CARD_SPACING,
-            onDismiss = onDismiss,
-            onOpenForecast = onOpenForecast,
-            header = { CardHeader(content) },
-            footer = { CardCredits(content.credits) },
-        ) {
-            CardDetails(content, isOpen)
-            if (content.canOpen) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    CardTextButton(
-                        onClick = { isOpen = !isOpen },
-                        modifier = Modifier.testTag(MapTestTags.SELECTION_CARD_MORE_BUTTON),
-                    ) {
-                        Text(if (isOpen) cardTexts.less else cardTexts.more)
-                        Text(if (isOpen) " ▴" else " ▾", modifier = Modifier.clearAndSetSemantics {})
-                    }
-                    content.translation?.let { translation ->
+        key(launchSite.id) {
+            SelectionCardContent(
+                spacing = LAUNCH_SITE_CARD_SPACING,
+                onDismiss = onDismiss,
+                onOpenForecast = onOpenForecast,
+                header = { CardHeader(content) },
+                footer = { CardCredits(content.credits) },
+            ) {
+                CardDetails(content, isOpen)
+                if (content.canOpen) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         CardTextButton(
-                            onClick = { onTextsTranslated(translation.languages, translation.showsTranslation) },
-                            modifier = Modifier.testTag(MapTestTags.SELECTION_CARD_TRANSLATION_BUTTON),
+                            onClick = { isOpen = !isOpen },
+                            modifier = Modifier.testTag(MapTestTags.SELECTION_CARD_MORE_BUTTON),
                         ) {
-                            Text(translation.label)
+                            Text(if (isOpen) cardTexts.less else cardTexts.more)
+                            Text(if (isOpen) " ▴" else " ▾", modifier = Modifier.clearAndSetSemantics {})
+                        }
+                        content.translation?.let { translation ->
+                            CardTextButton(
+                                onClick = { onTextsTranslated(translation.languages, translation.showsTranslation) },
+                                modifier = Modifier.testTag(MapTestTags.SELECTION_CARD_TRANSLATION_BUTTON),
+                            ) {
+                                Text(translation.label)
+                            }
                         }
                     }
                 }
+                if (isOpen) content.sections.forEach { CardSection(it) }
             }
-            if (isOpen) content.sections.forEach { CardSection(it) }
         }
     }
 }

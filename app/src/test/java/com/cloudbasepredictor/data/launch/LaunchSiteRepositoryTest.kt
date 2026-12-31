@@ -59,7 +59,7 @@ class LaunchSiteRepositoryTest {
         override suspend fun loadTile(tile: LaunchSiteSnapshotTile): LaunchSiteTileFile =
             throw checkNotNull(tileFailure)
 
-        override suspend fun loadNameIndex(launches: LaunchSiteSnapshotSection?): LaunchSiteNameIndex? =
+        override suspend fun loadNameIndex(manifest: LaunchSiteSnapshotManifest?): LaunchSiteNameIndex? =
             error("Not used by this test")
     }
 
@@ -72,9 +72,9 @@ class LaunchSiteRepositoryTest {
         }
 
         override suspend fun loadTile(tile: LaunchSiteSnapshotTile): LaunchSiteTileFile =
-            LaunchSiteTileFile()
+            LaunchSiteTileFile(emptyList())
 
-        override suspend fun loadNameIndex(launches: LaunchSiteSnapshotSection?): LaunchSiteNameIndex? =
+        override suspend fun loadNameIndex(manifest: LaunchSiteSnapshotManifest?): LaunchSiteNameIndex? =
             error("Not used by this test")
     }
 

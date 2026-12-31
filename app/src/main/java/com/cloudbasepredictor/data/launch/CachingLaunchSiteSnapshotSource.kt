@@ -106,8 +106,8 @@ class CachingLaunchSiteSnapshotSource(
     }
 
     /** See [LaunchSiteNameIndexCache.load]. */
-    override suspend fun loadNameIndex(launches: LaunchSiteSnapshotSection?): LaunchSiteNameIndex? =
-        nameIndexCache.load(launches)
+    override suspend fun loadNameIndex(manifest: LaunchSiteSnapshotManifest?): LaunchSiteNameIndex? =
+        nameIndexCache.load(manifest)
 
     /** See [LaunchSiteNameIndexCache.loadLocal]. */
     override suspend fun loadLocalNameIndex(): LaunchSiteNameIndex? = nameIndexCache.loadLocal()

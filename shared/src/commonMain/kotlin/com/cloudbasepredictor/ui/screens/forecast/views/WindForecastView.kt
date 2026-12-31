@@ -707,11 +707,21 @@ private fun WindChartCanvas(
         val legendLabels = legendSteps.map { speedKmh ->
             textMeasurer.measureCanvasText(formatWindSpeed(speedKmh, displayUnits, withUnit = false), legendLabelStyle)
         }
+        val legendDigitWidth = textMeasurer.measureCanvasText("0", legendLabelStyle).size.width.toFloat()
         val legendLabelStep = windLegendLabelStep(
             itemWidth = legendItemWidth,
             widestLabel = legendLabels.maxOf { it.size.width }.toFloat(),
-            digitWidth = textMeasurer.measureCanvasText("0", legendLabelStyle).size.width.toFloat(),
+            digitWidth = legendDigitWidth,
         )
+        val labelLefts = legendLabels.mapIndexed { index, label ->
+            val left = plotLeft + (index + 0.5f) * legendItemWidth - label.size.width / 2f
+            left.coerceIn(plotLeft, (plotRight - label.size.width).coerceAtLeast(plotLeft))
+        }
+        val legendGap = legendDigitWidth * CHART_LABEL_GAP_DIGITS
+        // A wide last label moves inwards. Numbers with decimals closer than a digit would read as one there.
+        val isLastMoved = legendLabels.last().size.width > legendItemWidth
+        val lastLabelLeft = labelLefts.last() - if (isLastMoved) legendDigitWidth else legendGap
+        var nextLabelLeft = plotLeft
         val legendBaseline = legendY + swatchH + WIND_LEGEND_LABEL_GAP.toPx() + legendLabelFirstBaseline
         legendSteps.forEachIndexed { index, speedKmh ->
             val lx = plotLeft + index * legendItemWidth
@@ -722,9 +732,12 @@ private fun WindChartCanvas(
                 size = Size(swatchW, swatchH),
                 cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
             )
-            if (index % legendLabelStep == 0) {
-                val center = lx + legendItemWidth / 2f
-                drawCanvasLayout(legendLabels[index], center, legendBaseline, CanvasTextAnchor.CENTER)
+            val labelLeft = labelLefts[index]
+            val labelRight = labelLeft + legendLabels[index].size.width
+            val fits = labelLeft >= nextLabelLeft && labelRight <= lastLabelLeft
+            if (index == legendSteps.lastIndex || index % legendLabelStep == 0 && fits) {
+                drawCanvasLayout(legendLabels[index], labelLeft, legendBaseline)
+                nextLabelLeft = labelRight + legendGap
             }
         }
         drawCanvasText(

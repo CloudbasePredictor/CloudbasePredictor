@@ -49,6 +49,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -285,7 +286,7 @@ class MapViewModel @Inject constructor(
 
         val place = selectedPlace ?: return
         val location = PlaceLocation.fromSavedPlace(place)
-        recentPlacesStore.record(location, recentPlaceKind(location, isLaunchSite = false, favorites))
+        recentPlacesStore.recordOpened(location, favorites)
 
         viewModelScope.launch {
             mutableEvents.emit(MapEvent.OpenForecast(location))
@@ -469,16 +470,19 @@ class MapViewModel @Inject constructor(
 
     /** Shows what loads. The rest, without network and a local copy, follows once the network is back. */
     private suspend fun showLaunchSites(bounds: LaunchSiteBounds) {
-        var isFirstFailure = true
-        while (true) {
+        suspend fun load(): Boolean {
             val loaded = launchSiteRepository.loadLaunchSites(bounds)
             if (lastLaunchSiteBoundsKey == bounds.key) visibleLaunchSites.value = loaded.sites
-            if (loaded.isComplete) return
-            Timber.w("Not all launch sites of the map loaded")
-            // Later failures wait for a loss that is seen, so a failing server is not asked again and again.
-            if (isFirstFailure) networkReturns.noteLoss()
-            isFirstFailure = false
-            networkReturns.watch(awaitIdle = ::awaitMapOnScreen).first()
+            if (!loaded.isComplete) Timber.w("Not all launch sites of the map loaded")
+            return loaded.isComplete
+        }
+
+        if (load()) return
+        networkReturns.noteLoss()
+        // Stay subscribed during the retry. Later failures need a real return before another request.
+        networkReturns.watch(awaitIdle = ::awaitMapOnScreen).conflate().first {
+            awaitMapOnScreen()
+            load()
         }
     }
 

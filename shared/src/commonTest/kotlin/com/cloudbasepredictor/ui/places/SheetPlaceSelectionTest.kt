@@ -36,6 +36,27 @@ class SheetPlaceSelectionTest {
     }
 
     @Test
+    fun renamedRecentLaunchUsesItsOtherNameWithinReach() {
+        val renamed = site.copy(id = "merged", name = "New name", otherNames = listOf(site.name))
+        val row = recentRow(siteLocation)
+        assertEquals(SheetPlaceSelection.LaunchSite(renamed), row.selection(listOf(renamed)))
+        assertEquals(SheetPlaceSelection.LaunchSite(site), row.selection(listOf(renamed, site)))
+        assertTrue(row.selection(listOf(renamed.copy(latitude = site.latitude + 0.001))) is SheetPlaceSelection.Point)
+    }
+
+    @Test
+    fun searchedLaunchUsesItsIdOrMergedMemberEvenWithANeighborOfTheSameName() {
+        val merged = site.copy(id = "merged", members = listOf("searched"))
+        val exact = site.copy(id = "searched")
+        val row = recentRow(siteLocation).copy(searchedLaunchSiteId = exact.id)
+
+        assertEquals(SheetPlaceSelection.LaunchSite(exact), row.selection(listOf(site, merged, exact)))
+        assertEquals(SheetPlaceSelection.LaunchSite(merged), row.selection(listOf(site, merged)))
+        assertTrue(row.selection(listOf(site)) is SheetPlaceSelection.Point)
+        assertEquals(SheetPlaceSelection.Favorite(favorite), row.copy(favorite = favorite).selection(listOf(exact)))
+    }
+
+    @Test
     fun recentPlace_withAnotherName_staysAPointUnderItsName() {
         val selection = recentRow(siteLocation.copy(name = "Picnic")).selection(listOf(site))
         assertTrue(selection is SheetPlaceSelection.Point)

@@ -45,6 +45,50 @@ class LaunchSiteSnapshotModelsTest {
     }
 
     @Test
+    fun aTileMustSupplyLaunchesEvenWhenEmpty() {
+        assertFailsWith<kotlinx.serialization.SerializationException> {
+            json.decodeFromString<LaunchSiteTileFile>("{}")
+        }
+        assertTrue(json.decodeFromString<LaunchSiteTileFile>("""{"launches":[]}""").launches.isEmpty())
+    }
+
+    @Test
+    fun refusesManifestWithOnlyUnusableTiles() {
+        assertFailsWith<IllegalArgumentException> {
+            json.decodeFromString<LaunchSiteSnapshotManifest>(
+                """{"schemaVersion":2,"launches":{"tiles":[{}]}}""",
+            ).requireUsable()
+        }
+    }
+
+    @Test
+    fun keepsUsableTilesWhenOtherEntriesAreUnusableOrRepeated() {
+        val good = manifest.launches.tiles.single()
+        val invalid = LaunchSiteSnapshotTile(path = good.path)
+        val duplicate = LaunchSiteSnapshotTile(
+            good.path, good.south, good.west, good.north, good.east, sha256 = "duplicate",
+        )
+        val mixed = LaunchSiteSnapshotManifest(
+            schemaVersion = manifest.schemaVersion,
+            generatedAt = manifest.generatedAt,
+            sources = manifest.sources,
+            launches = LaunchSiteSnapshotSection(
+                names = manifest.launches.names,
+                otherNames = manifest.launches.otherNames,
+                tiles = listOf(invalid, good, duplicate),
+            ),
+        )
+
+        val usable = mixed.requireUsable()
+
+        assertEquals(listOf(good), usable.launches.tiles)
+        assertEquals(manifest.launches.names, usable.launches.names)
+        assertEquals(manifest.launches.otherNames, usable.launches.otherNames)
+        assertEquals(manifest.generatedAt, usable.generatedAt)
+        assertEquals(manifest.sources, usable.sources)
+    }
+
+    @Test
     fun acceptsOnlyThePathsOfTheFormat() {
         for (path in listOf("../secret.json", "launches/../1/5.json", "landings/17/55.json", "https://x/1/5.json")) {
             assertTrue(!LaunchSiteSnapshotTile.PATH_PATTERN.matches(path), path)

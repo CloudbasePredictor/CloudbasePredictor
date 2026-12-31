@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -19,7 +20,7 @@ import androidx.compose.ui.viewinterop.HtmlElementView
 import com.cloudbasepredictor.ui.panes.ForecastMapLoads
 import com.cloudbasepredictor.ui.panes.RestingMapLoader
 import com.cloudbasepredictor.ui.places.SheetPlaceSelection
-import com.cloudbasepredictor.ui.places.recentPlaceKind
+import com.cloudbasepredictor.ui.places.recordOpened
 import com.cloudbasepredictor.ui.places.selection
 import com.cloudbasepredictor.ui.places.toNewFavorite
 import com.cloudbasepredictor.ui.places.FlyTarget
@@ -42,7 +43,9 @@ import com.cloudbasepredictor.model.LaunchSiteSources
 import com.cloudbasepredictor.model.ManualFavoriteInputError
 import com.cloudbasepredictor.model.ManualFavoriteInputResult
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
+import com.cloudbasepredictor.model.FORECAST_MAP_LOCATION_UPDATE_MIN_DISTANCE_METERS
 import com.cloudbasepredictor.model.ForecastMapLocation
+import com.cloudbasepredictor.model.forecastMapDistanceMeters
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.nearestWithinReach
@@ -60,6 +63,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.await
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import androidx.compose.ui.tooling.preview.Preview
 import org.w3c.dom.HTMLButtonElement
@@ -89,6 +94,7 @@ internal actual fun WebMapDestination(
     onClose: () -> Unit,
     forecastLoader: RestingMapLoader,
     addressOpens: Int,
+    networkReturns: StateFlow<Int>,
 ) {
     val strings = LocalWebStrings.current
     var selectedLocation by remember(routeState.location) { mutableStateOf(routeState.location) }
@@ -98,10 +104,15 @@ internal actual fun WebMapDestination(
     }
     var selectedLaunchSite by remember { mutableStateOf<ParaglidingLaunchSite?>(null) }
     var launchSiteLocation by remember { mutableStateOf<PlaceLocation?>(null) }
+    var selectedMergedFavorite by remember { mutableStateOf(false) }
+    var pendingSearch by remember { mutableStateOf<Job?>(null) }
+    val searchScope = rememberMapSearchScope(
+        addressOpens, forecastLoader.loads.openings, routeState.location, launchSiteLocation, pendingSearch,
+    )
     var viewportBounds by remember { mutableStateOf<LaunchSiteBounds?>(null) }
     val showLaunchSites = preferences.showLaunchSites
     val translatedLaunchTexts by places.launchTextTranslations.translated.collectAsState()
-    val launchSites = rememberLaunchSites(launchSiteRepository, viewportBounds, showLaunchSites)
+    val launchSites = rememberLaunchSites(launchSiteRepository, viewportBounds, showLaunchSites, networkReturns)
     val waitingCenter = forecastLoader.waitingCenter
     val initialCamera =
         resolveInitialCamera(routeState, preferences, favoritePlaces, savedCamera, pane, waitingCenter)
@@ -120,12 +131,19 @@ internal actual fun WebMapDestination(
     // A forecast that opens counts as recent, with what was selected.
     val confirmLocation: (PlaceLocation) -> Unit = { location ->
         val launchSiteKnown = selectedLaunchSite != null && launchSiteLocation?.isSamePoint(location) == true
-        places.recent.record(location, recentPlaceKind(location, launchSiteKnown, favoritePlaces))
+        if (launchSiteKnown) {
+            places.recent.record(location, RecentPlaceKind.LAUNCH_SITE)
+        } else {
+            places.recent.recordOpened(location, favoritePlaces)
+        }
         onLocationConfirmed(location)
     }
+    val confirmCurrentLocation by rememberUpdatedState(confirmLocation)
 
     // A new selection, from a tap or a row, takes the place of the "My location" card.
-    fun select(location: PlaceLocation, site: ParaglidingLaunchSite?) {
+    fun select(location: PlaceLocation, site: ParaglidingLaunchSite?, isMergedFavorite: Boolean = false) {
+        pendingSearch?.cancel()
+        selectedMergedFavorite = isMergedFavorite
         selectedLaunchSite = site
         if (site != null) launchSiteLocation = location
         selectedLocation = location
@@ -135,11 +153,13 @@ internal actual fun WebMapDestination(
 
     // The card of Near me takes the place of that of the selection, and its pin goes with it.
     val shownLocation = selectedLocation.takeUnless { nearMe.isShown }
+    val favoriteAtLaunch = launchSiteLocation?.toSavedPlace()?.id.takeIf { selectedMergedFavorite }
     val renderState = WebMapRenderState(
         initialCamera = initialCamera,
         layer = preferences.mapLayer,
         markers = buildMarkers(favoritePlaces, launchSites, shownLocation, sheets.numbers),
         selectedLaunchSite = shownLaunchSite,
+        launchFavoriteName = favoritePlaces.firstOrNull { it.id == favoriteAtLaunch }?.name,
         translatedLaunchTexts = translatedLaunchTexts,
         newLaunchSources = LaunchSiteSources.newNames(launchSites),
         altitudeUnit = preferences.unitPreset.resolveDisplayUnits().altitude,
@@ -151,22 +171,22 @@ internal actual fun WebMapDestination(
         hasSheet = sheets.openSheet != null,
         search = places.searchView(sheets, strings.placeSheets.sheet.search),
     )
-    val searchScope = rememberCoroutineScope()
     // A row of a sheet or of the search: the place with its card. A launch site of the search carries only its
     // id and point, so its details load first.
     val showPlace: (PlaceSheetRow) -> Unit = { row ->
+        pendingSearch?.cancel()
+        selectedMergedFavorite = false
         val location = row.favorite?.toLocation() ?: row.location
         val known = (row.selection(sheets.sites + launchSites) as? SheetPlaceSelection.LaunchSite)?.site
         selectedLaunchSite = known
         launchSiteLocation = location
         selectedLocation = location
         nearMe.dismiss()
-        searchScope.launch {
+        pendingSearch = searchScope.launch {
             val site = row.launchSiteToLoad(known, launchSiteRepository)
-            // A newer selection while the site loaded keeps its own card and forecast.
-            if (selectedLocation != location) return@launch
+            ensureActive()
             if (site != null) selectedLaunchSite = site
-            if (pane != null) confirmLocation(location)
+            if (pane != null) confirmCurrentLocation(location)
         }
     }
 
@@ -179,11 +199,12 @@ internal actual fun WebMapDestination(
             sheets.forgetBehindCard()
             select(nearbyFavorite?.toLocation() ?: tapped, site = null)
         },
-        onLaunchSiteTap = { site, location ->
+        onLaunchSiteTap = { marker ->
             sheets.forgetBehindCard()
-            select(location, site)
+            select(marker.location, marker.launchSite, marker.kind == WebMapMarkerKind.FAVORITE_LAUNCH_SITE)
         },
         onSelectionClosed = {
+            pendingSearch?.cancel()
             selectedLaunchSite = null
             if (pane == null) selectedLocation = null
             // The card of a place of a sheet goes back to the sheet.
@@ -216,6 +237,7 @@ internal actual fun WebMapDestination(
             nearMe = nearMe,
             favoritePlaces = favoritePlaces,
             onStart = {
+                pendingSearch?.cancel()
                 selectedLaunchSite = null
                 if (pane == null) selectedLocation = null
                 sheets.forgetBehindCard()
@@ -233,6 +255,24 @@ internal actual fun WebMapDestination(
         onAddFavorite = { row -> onAddFavorite(row.location.toNewFavorite()) },
         onClearRecent = places.recent::clear,
     )
+}
+
+/** An explicit opening takes over from search. A map follow can finish the search's own flight. */
+@Composable
+internal fun rememberMapSearchScope(
+    addressOpens: Int,
+    forecastOpenings: Int,
+    location: PlaceLocation?,
+    searchTarget: PlaceLocation?,
+    pendingSearch: Job?,
+): CoroutineScope {
+    LaunchedEffect(location?.toMapLocation()) {
+        val stillAtTarget = location != null && searchTarget != null &&
+            forecastMapDistanceMeters(location.toMapLocation(), searchTarget.toMapLocation()) <
+            FORECAST_MAP_LOCATION_UPDATE_MIN_DISTANCE_METERS
+        if (!stillAtTarget) pendingSearch?.cancel()
+    }
+    return key(addressOpens, forecastOpenings) { rememberCoroutineScope() }
 }
 
 /**
@@ -259,25 +299,6 @@ private fun nearMeCallbacks(
     },
     onClosed = nearMe::dismiss,
 )
-
-@Composable
-private fun rememberLaunchSites(
-    repository: LaunchSiteRepository,
-    bounds: LaunchSiteBounds?,
-    isShown: Boolean,
-): List<ParaglidingLaunchSite> {
-    var launchSites by remember { mutableStateOf<List<ParaglidingLaunchSite>>(emptyList()) }
-    // Reloads whenever the toggle flips or the normalized viewport key changes; the previous request
-    // is cancelled automatically. When disabled, nothing is requested (not even the manifest).
-    LaunchedEffect(isShown, bounds?.key) {
-        launchSites = if (!isShown || bounds == null) {
-            emptyList()
-        } else {
-            runCatching { repository.getLaunchSites(bounds) }.getOrDefault(emptyList())
-        }
-    }
-    return launchSites
-}
 
 private fun buildMarkers(
     favoritePlaces: List<SavedPlace>,
@@ -368,7 +389,7 @@ private fun WebMapSurface(
     state: WebMapRenderState,
     strings: WebStrings,
     onMapTap: (PlaceLocation) -> Unit,
-    onLaunchSiteTap: (ParaglidingLaunchSite, PlaceLocation) -> Unit,
+    onLaunchSiteTap: (WebMapMarker) -> Unit,
     onSelectionClosed: () -> Unit,
     onViewportChanged: (LaunchSiteBounds?) -> Unit,
     onLayerSelected: (MapLayerPreference) -> Unit,
@@ -404,7 +425,7 @@ private fun WebMapSurface(
             scope = scope,
             strings = strings,
             onMapTap = { currentMapTap.value(it) },
-            onLaunchSiteTap = { site, location -> currentLaunchSiteTap.value(site, location) },
+            onLaunchSiteTap = { currentLaunchSiteTap.value(it) },
             onSelectionClosed = { currentSelectionClosed.value() },
             onViewportChanged = { currentViewportChanged.value(it) },
             onLayerSelected = { currentLayerSelected.value(it) },
@@ -471,7 +492,7 @@ private class MapLibreBinding(
     private val scope: CoroutineScope,
     private val strings: WebStrings,
     private val onMapTap: (PlaceLocation) -> Unit,
-    private val onLaunchSiteTap: (ParaglidingLaunchSite, PlaceLocation) -> Unit,
+    private val onLaunchSiteTap: (WebMapMarker) -> Unit,
     private val onSelectionClosed: () -> Unit,
     private val onViewportChanged: (LaunchSiteBounds?) -> Unit,
     private val onLayerSelected: (MapLayerPreference) -> Unit,
@@ -1040,7 +1061,7 @@ private class MapLibreBinding(
                 element.addEventListener("click", { event ->
                     event.stopPropagation()
                     // The flag of a favorite on a launch site shows the site but opens the favorite.
-                    markerModel.launchSite?.let { site -> onLaunchSiteTap(site, markerModel.location) }
+                    onLaunchSiteTap(markerModel)
                 })
             }
             WebMapMarkerKind.SELECTED -> Unit

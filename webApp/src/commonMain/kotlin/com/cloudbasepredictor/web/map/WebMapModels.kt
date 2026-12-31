@@ -73,6 +73,7 @@ data class WebMapRenderState(
     val layer: MapLayerPreference,
     val markers: List<WebMapMarker>,
     val selectedLaunchSite: ParaglidingLaunchSite? = null,
+    val launchFavoriteName: String? = null,
     /** The languages whose machine translation the card of a launch site shows. */
     val translatedLaunchTexts: Set<LaunchTextLanguages> = emptySet(),
     val altitudeUnit: AltitudeUnit = AltitudeUnit.METERS,
@@ -136,6 +137,7 @@ internal expect fun WebMapDestination(
     forecastLoader: RestingMapLoader = rememberWebRestingMapLoader(),
     /** The pages opened by the address; another number closes the sheets. */
     addressOpens: Int = 0,
+    networkReturns: StateFlow<Int> = MutableStateFlow(0),
 )
 
 /** What the DOM controls of the map tell about the sheets and the card of a launch site. */

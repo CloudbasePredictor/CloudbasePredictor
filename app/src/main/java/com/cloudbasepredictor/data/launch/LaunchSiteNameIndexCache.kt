@@ -2,6 +2,7 @@ package com.cloudbasepredictor.data.launch
 
 import com.cloudbasepredictor.data.remote.RemoteApiException
 import com.cloudbasepredictor.data.storage.readOrNull
+import com.cloudbasepredictor.data.storage.rethrowError
 import com.cloudbasepredictor.data.storage.writeAtomically
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
@@ -62,11 +63,18 @@ internal class LaunchSiteNameIndexCache(
      */
     private suspend fun refresh(manifest: LaunchSiteSnapshotManifest) {
         val wanted = manifest.launches.hashes()
-        val stored = listOf(storedNames, storedOtherNames).map { file -> readOrNull(file)?.let(::sha256) }
-        if (wanted == stored) {
-            // A first download has no date, and an older bundled index would count as newer.
+        val stored = listOf(storedNames, storedOtherNames).map(::readOrNull)
+        if (wanted == stored.map { it?.let(::sha256) }) {
+            // Older versions could download a pair without its date.
             val date = manifest.generatedAt.encodeToByteArray()
-            if (!date.contentEquals(readOrNull(storedDateFile))) writeAtomically(storedDateFile, date)
+            if (!date.contentEquals(readOrNull(storedDateFile))) {
+                val (names, otherNames) = stored
+                val primary = names?.let { LaunchSiteNameIndex.parse(it.decodeToString()) }
+                if (primary != null) {
+                    otherNames?.let { primary.withOtherNames(it.decodeToString()) }
+                    writeAtomically(storedDateFile, date)
+                }
+            }
             return
         }
         if (wanted == bundledManifest()?.launches?.hashes()) return
@@ -75,9 +83,9 @@ internal class LaunchSiteNameIndexCache(
 
     private fun LaunchSiteSnapshotSection.hashes(): List<String?> = listOf(names?.sha256, otherNames?.sha256)
 
-    /** The newest local copy, else a download of the index of [launches]. Used only when [loadLocal] found nothing. */
-    suspend fun load(launches: LaunchSiteSnapshotSection?): LaunchSiteNameIndex? =
-        newestLocal() ?: launches?.let { download(it, generatedAt = "") }
+    /** The newest local copy, else a download of the index of [manifest]. */
+    suspend fun load(manifest: LaunchSiteSnapshotManifest?): LaunchSiteNameIndex? =
+        newestLocal() ?: manifest?.let { download(it.launches, it.generatedAt) }
 
     private fun refreshLater() {
         if (!refreshRunning.compareAndSet(false, true)) return
@@ -99,15 +107,24 @@ internal class LaunchSiteNameIndexCache(
     }
 
     /**
-     * Downloads and checks both files; stores them when they are the ones the manifest names. Null when it names
-     * no index; throws on failure.
+     * Downloads and checks the index. Stores it when every named file is usable and matches the manifest.
+     * With only the primary file, search can still use the main names for this session.
      */
     private suspend fun download(launches: LaunchSiteSnapshotSection, generatedAt: String): LaunchSiteNameIndex? {
         val names = launches.names?.let { fetch(it) } ?: return null
-        val otherNames = launches.otherNames?.let { fetch(it) }
-        // A captive portal or an error page answered with HTTP 200 fails here and is never stored.
-        val index = parse(names, otherNames)
-        if (listOf(names, otherNames).map { bytes -> bytes?.let(::sha256) } == launches.hashes()) {
+        val primary = LaunchSiteNameIndex.parse(names.decodeToString())
+        val otherNames = launches.otherNames?.let { file ->
+            runCatching { fetch(file) }
+                .rethrowError()
+                .onFailure {
+                    if (it is CancellationException) throw it
+                    Timber.w(it, "Could not load the other launch-site names")
+                }
+                .getOrNull()
+        }
+        val withOtherNames = otherNames?.let { primary.readOtherNames(it) }
+        val isComplete = launches.otherNames == null || withOtherNames != null
+        if (isComplete && listOf(names, otherNames).map { bytes -> bytes?.let(::sha256) } == launches.hashes()) {
             // No date is better than the date of another file: without one the stored copy counts as oldest.
             storedDateFile.delete()
             storedOtherNames.delete()
@@ -115,7 +132,7 @@ internal class LaunchSiteNameIndexCache(
                 (otherNames == null || writeAtomically(storedOtherNames, otherNames))
             if (isStored) writeAtomically(storedDateFile, generatedAt.encodeToByteArray())
         }
-        return index
+        return withOtherNames ?: primary
     }
 
     private suspend fun fetch(file: LaunchSiteSnapshotFile): ByteArray {
@@ -125,13 +142,18 @@ internal class LaunchSiteNameIndexCache(
         return response.bodyAsBytes()
     }
 
-    private suspend fun parse(names: ByteArray, otherNames: ByteArray?): LaunchSiteNameIndex {
-        val index = LaunchSiteNameIndex.parse(names.decodeToString())
-        return if (otherNames == null) index else index.withOtherNames(otherNames.decodeToString())
+    private fun LaunchSiteNameIndex.readOtherNames(bytes: ByteArray): LaunchSiteNameIndex? = try {
+        withOtherNames(bytes.decodeToString())
+    } catch (error: IllegalArgumentException) {
+        Timber.w(error, "Ignoring unreadable other launch-site names")
+        null
     }
 
     private suspend fun parseOrNull(names: ByteArray?, otherNames: ByteArray?): LaunchSiteNameIndex? = try {
-        names?.let { parse(it, otherNames) }
+        names?.let {
+            val primary = LaunchSiteNameIndex.parse(it.decodeToString())
+            otherNames?.let { primary.readOtherNames(it) } ?: primary
+        }
     } catch (error: IllegalArgumentException) {
         Timber.w(error, "Ignoring an unreadable launch-site name index")
         null

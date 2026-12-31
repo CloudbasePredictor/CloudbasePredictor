@@ -444,6 +444,21 @@ class FoehnRepositoryTest {
     }
 
     @Test
+    fun aReturnDuringTheRequestRetriesOneOfflineFailureAgainstTheBudget() = runTest {
+        failure = IOException("offline")
+        answerDelayMillis = 5_000
+        val repository = repository()
+        backgroundScope.launch { repository.observe(INNSBRUCK.first, INNSBRUCK.second).collect {} }
+        runCurrent()
+
+        advanceTimeBy(2_000)
+        repository.retryAfterOffline()
+        advanceTimeBy(10_000)
+
+        assertEquals(listOf(false, true), unasked)
+    }
+
+    @Test
     fun aReturnOfTheNetworkLeavesTheBackoffAfterAnAnswerOfTheService() = runTest {
         failure = RemoteApiException(503, "Unavailable")
         val repository = repository()

@@ -84,6 +84,16 @@ class LaunchSitesDownloadTest {
     }
 
     @Test
+    fun duplicateNameIdsAreRefusedEvenWhenTheCountAndHashMatch() {
+        val duplicate = NAMES_TEXT.replace("pge:9\t", "pge:10\t")
+        first.files = published { it.replace(size(NAMES_TEXT), size(duplicate)) } + (NAMES to duplicate)
+
+        val error = assertThrows(LaunchSitesUnavailableException::class.java) { load() }
+
+        assertTrue(error.message, "the names have launch pge:10 twice" in error.message.orEmpty())
+    }
+
+    @Test
     fun aSetPublishedInBetweenIsLoadedAgain() {
         first.files = published() + (GEOJSON to "{}")
         first.onRequest = { if (first.requests.count { it == MANIFEST } == 2) first.files = published() }
