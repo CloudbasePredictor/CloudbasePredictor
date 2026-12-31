@@ -18,11 +18,13 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.floatOrNull
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.encodeToJsonElement
 
 object FavoritePlacesBackupContract {
     const val PREFS_NAME = "favorite_places_backup"
@@ -110,25 +112,28 @@ class FavoritePlacesBackupStore @Inject constructor(
         updatePayload { it.copy(showFoehn = JsonPrimitive(show)) }
     }
 
-    override fun readTopAltitudeKm(): Float? = readPayload()?.topAltitudeKm.asAltitude()
+    override fun readTopAltitudeKm(): Float? = readHeight(KEY_TOP_ALTITUDE)?.let(::clampTopAltitudeKm)
 
-    override fun saveTopAltitudeKm(value: Float) {
-        clampTopAltitudeKm(value)?.let { height -> updatePayload { it.copy(topAltitudeKm = JsonPrimitive(height)) } }
-    }
+    override fun saveTopAltitudeKm(value: Float) = saveHeight(KEY_TOP_ALTITUDE, value)
 
-    override fun readStuveTopAltitudeKm(): Float? = readPayload()?.stuveTopAltitudeKm.asAltitude()
+    override fun readStuveTopAltitudeKm(): Float? = readHeight(KEY_STUVE_TOP_ALTITUDE)?.let(::clampTopAltitudeKm)
 
-    override fun saveStuveTopAltitudeKm(value: Float) {
-        clampTopAltitudeKm(value)?.let { height ->
-            updatePayload { it.copy(stuveTopAltitudeKm = JsonPrimitive(height)) }
-        }
-    }
+    override fun saveStuveTopAltitudeKm(value: Float) = saveHeight(KEY_STUVE_TOP_ALTITUDE, value)
 
     private fun JsonElement?.asBoolean(): Boolean? =
         (this as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull
 
-    private fun JsonElement?.asAltitude(): Float? =
-        (this as? JsonPrimitive)?.takeUnless { it.isString }?.floatOrNull?.let(::clampTopAltitudeKm)
+    private fun readHeight(key: String): Float? = try {
+        prefs.getFloat(key, Float.NaN).takeIf(Float::isFinite)
+    } catch (_: ClassCastException) {
+        null
+    }
+
+    // Pinch gestures update these keys independently of the favorites and settings payload.
+    private fun saveHeight(key: String, value: Float) {
+        val height = clampTopAltitudeKm(value) ?: return
+        if (height != readHeight(key)) prefs.edit().putFloat(key, height).apply()
+    }
 
     /**
      * Writes replace the whole payload, and callers run on the main and I/O
@@ -162,9 +167,10 @@ class FavoritePlacesBackupStore @Inject constructor(
     }
 
     private fun FavoritePlacesBackupPayload.toFavoritePlaces(): List<SavedPlace> {
-        return places
-            .mapNotNull { place ->
+        return (places as? JsonArray).orEmpty()
+            .mapNotNull { entry ->
                 runCatching {
+                    val place = json.decodeFromJsonElement<FavoritePlaceBackupEntry>(entry)
                     SavedPlace.fromCoordinates(
                         latitude = place.latitude,
                         longitude = place.longitude,
@@ -177,8 +183,8 @@ class FavoritePlacesBackupStore @Inject constructor(
             .distinctBy(SavedPlace::id)
     }
 
-    private fun FavoritePlacesBackupPayload.withPlaces(places: List<SavedPlace>) = copy(
-        places = places
+    private fun FavoritePlacesBackupPayload.withPlaces(places: List<SavedPlace>): FavoritePlacesBackupPayload {
+        val entries = places
             .filter(SavedPlace::isFavorite)
             .distinctBy(SavedPlace::id)
             .map { place ->
@@ -187,11 +193,14 @@ class FavoritePlacesBackupStore @Inject constructor(
                     latitude = place.latitude,
                     longitude = place.longitude,
                 )
-            },
-    )
+            }
+        return copy(places = json.encodeToJsonElement(entries))
+    }
 
     private companion object {
         const val KEY_PAYLOAD = "payload"
+        const val KEY_TOP_ALTITUDE = "topAltitudeKm"
+        const val KEY_STUVE_TOP_ALTITUDE = "stuveTopAltitudeKm"
     }
 }
 
@@ -202,7 +211,7 @@ private const val BACKUP_SCHEMA_VERSION = 5
 private data class FavoritePlacesBackupPayload(
     @EncodeDefault
     val schemaVersion: Int = BACKUP_SCHEMA_VERSION,
-    val places: List<FavoritePlaceBackupEntry> = emptyList(),
+    val places: JsonElement = JsonArray(emptyList()),
     val unitPreset: JsonElement? = null,
     val mapLayer: JsonElement? = null,
     val themePreference: JsonElement? = null,
@@ -210,8 +219,6 @@ private data class FavoritePlacesBackupPayload(
     val forecastModel: JsonElement? = null,
     val showLaunchSites: JsonElement? = null,
     val showFoehn: JsonElement? = null,
-    val topAltitudeKm: JsonElement? = null,
-    val stuveTopAltitudeKm: JsonElement? = null,
 )
 
 @Serializable

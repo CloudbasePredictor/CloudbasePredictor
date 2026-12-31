@@ -177,7 +177,7 @@ class UserPreferencesTest {
     }
 
     @Test
-    fun storedSettingsComeBeforeTheBackup() {
+    fun storedSettingsReplaceStaleBackupValuesForTheNextRestore() {
         val storage = InMemoryKeyValueStorage().apply {
             putString("unit_preset", "IMPERIAL")
             putString("theme_preference", "LIGHT")
@@ -197,7 +197,8 @@ class UserPreferencesTest {
             showFoehn = false,
         )
 
-        val preferences = UserPreferences(storage, backup)
+        UserPreferences(storage, backup)
+        val preferences = UserPreferences(InMemoryKeyValueStorage(), backup)
 
         assertEquals(UnitPreset.IMPERIAL, preferences.unitPreset.value)
         assertEquals(ThemePreference.LIGHT, preferences.themePreference.value)
@@ -206,9 +207,6 @@ class UserPreferencesTest {
         assertEquals(ForecastModel.ECMWF_IFS, preferences.forecastModel.value)
         assertTrue(preferences.showLaunchSites.value)
         assertTrue(preferences.showFoehn.value)
-        assertEquals(ForecastModel.GFS_SEAMLESS, backup.forecastModel)
-        assertEquals(false, backup.showLaunchSites)
-        assertEquals(false, backup.showFoehn)
     }
 
     @Test

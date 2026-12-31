@@ -414,18 +414,61 @@ class FavoritePlacesBackupStoreTest {
     fun newSettingsRoundTripAlongsideFavorites() {
         store.saveFavoritePlaces(listOf(SavedPlace.fromCoordinates(46.68634, 7.86321).copy(isFavorite = true)))
         store.saveForecastModel(ForecastModel.GFS_SEAMLESS)
-        store.saveShowLaunchSites(false)
-        store.saveShowFoehn(false)
-        store.saveTopAltitudeKm(3f)
-        store.saveStuveTopAltitudeKm(8f)
-
         assertEquals(ForecastModel.GFS_SEAMLESS, store.readForecastModel())
-        assertEquals(false, store.readShowLaunchSites())
-        assertEquals(false, store.readShowFoehn())
-        assertEquals(3f, store.readTopAltitudeKm())
-        assertEquals(8f, store.readStuveTopAltitudeKm())
+        for ((launchSites, foehn) in listOf(false to true, true to false)) {
+            userPreferences(FakeSharedPreferences(), store).apply {
+                setShowLaunchSites(launchSites)
+                setShowFoehn(foehn)
+            }
+            val payload = prefs.getString("payload", null).orEmpty()
+            assertTrue(payload.contains("\"showLaunchSites\":$launchSites"))
+            assertTrue(payload.contains("\"showFoehn\":$foehn"))
+            val restored = userPreferences(FakeSharedPreferences(), store)
+            assertEquals(launchSites, restored.showLaunchSites.value)
+            assertEquals(foehn, restored.showFoehn.value)
+        }
         assertEquals(1, store.readFavoritePlaces().size)
         assertTrue(prefs.getString("payload", null).orEmpty().contains("\"forecastModel\":\"gfs_seamless\""))
+    }
+
+    @Test
+    fun heightsRoundTripIndependentlyWithoutRewritingThePayload() {
+        val payload = """{ "schemaVersion": 5, "places": [] }"""
+        prefs.edit().putString("payload", payload).apply()
+        val charts = ForecastChartViewportStore(SharedPreferencesKeyValueStorage(FakeSharedPreferences()), store)
+        for ((common, stuve) in listOf(3f to 8f, 8f to 3f)) {
+            charts.writeTopAltitudeKm(common)
+            charts.writeStuveTopAltitudeKm(stuve)
+            assertEquals(common, prefs.getFloat("topAltitudeKm", 0f))
+            assertEquals(stuve, prefs.getFloat("stuveTopAltitudeKm", 0f))
+
+            val restored = ForecastChartViewportStore(SharedPreferencesKeyValueStorage(FakeSharedPreferences()), store)
+            assertEquals(common, restored.readTopAltitudeKm())
+            assertEquals(stuve, restored.readStuveTopAltitudeKm())
+            assertEquals(payload, prefs.getString("payload", null))
+        }
+    }
+
+    @Test
+    fun malformedFavoriteDoesNotBreakOtherFavoritesOrSettingsDuringStartup() {
+        prefs.edit().putString(
+            "payload",
+            """
+                {
+                  "places": [
+                    {"name":"Interlaken","latitude":46.68634,"longitude":7.86321},
+                    {"name":"Incomplete","latitude":46.0},
+                    {"name":"Annecy","latitude":45.9,"longitude":6.1}
+                  ],
+                  "unitPreset":"AVIATION"
+                }
+            """.trimIndent(),
+        ).apply()
+        val local = FakeSharedPreferences().apply { edit().putBoolean("show_foehn", false).apply() }
+
+        assertEquals(UnitPreset.AVIATION, userPreferences(local, store).unitPreset.value)
+        assertEquals(listOf("Interlaken", "Annecy"), store.readFavoritePlaces().map(SavedPlace::name))
+        assertEquals(false, store.readShowFoehn())
     }
 
     @Test
@@ -434,8 +477,6 @@ class FavoritePlacesBackupStoreTest {
             Triple("forecastModel", "\"unknown_model\"", store::readForecastModel),
             Triple("showLaunchSites", "[]", store::readShowLaunchSites),
             Triple("showFoehn", "\"false\"", store::readShowFoehn),
-            Triple("topAltitudeKm", "1e100", store::readTopAltitudeKm),
-            Triple("stuveTopAltitudeKm", "{}", store::readStuveTopAltitudeKm),
         )
         for ((key, value, read) in damagedFields) {
             prefs.edit().putString(
@@ -459,12 +500,23 @@ class FavoritePlacesBackupStoreTest {
 
     @Test
     fun finiteBackupHeightsOutsideTheZoomRangeAreClampedOnRestore() {
-        prefs.edit().putString("payload", """{"topAltitudeKm":0,"stuveTopAltitudeKm":20}""").apply()
+        prefs.edit().putFloat("topAltitudeKm", 0f).putFloat("stuveTopAltitudeKm", 20f).apply()
         val local = SharedPreferencesKeyValueStorage(FakeSharedPreferences())
         ForecastChartViewportStore(local, store)
 
         assertEquals(MIN_TOP_ALTITUDE_KM, local.getFloat("forecast_visible_top_altitude_km"))
         assertEquals(MAX_TOP_ALTITUDE_KM, local.getFloat("forecast_stuve_top_altitude_km"))
+    }
+
+    @Test
+    fun wronglyTypedAndNonFiniteBackupHeightsCountAsMissing() {
+        prefs.edit().putString("topAltitudeKm", "5").putFloat("stuveTopAltitudeKm", Float.NaN).apply()
+        assertNull(store.readTopAltitudeKm())
+        assertNull(store.readStuveTopAltitudeKm())
+
+        prefs.edit().putFloat("topAltitudeKm", Float.POSITIVE_INFINITY).putInt("stuveTopAltitudeKm", 5).apply()
+        assertNull(store.readTopAltitudeKm())
+        assertNull(store.readStuveTopAltitudeKm())
     }
 
     @Test
@@ -492,6 +544,17 @@ class FavoritePlacesBackupStoreTest {
         val local = FakeSharedPreferences().apply { edit().putString("theme_preference", "AUTO").apply() }
         assertEquals(ThemePreference.AUTO, userPreferences(local, store).themePreference.value)
         assertNull(prefs.getString("payload", null))
+    }
+
+    @Test
+    fun localAutoThemeClearsStaleDarkThemeForTheNextRestore() {
+        store.saveThemePreference(ThemePreference.DARK)
+        val local = FakeSharedPreferences().apply { edit().putString("theme_preference", "AUTO").apply() }
+
+        userPreferences(local, store)
+
+        assertNull(store.readThemePreference())
+        assertEquals(ThemePreference.AUTO, userPreferences(FakeSharedPreferences(), store).themePreference.value)
     }
 
     private fun ruleSection(path: String, section: String): Element {

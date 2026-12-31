@@ -47,7 +47,7 @@ internal inline fun <T : Any> UserPreferencesBackup?.restoreOrBackUp(
 ): T? {
     if (this == null) return stored
     val backedUp = read()
-    if (stored != null && backedUp == null) save(stored)
+    if (stored != null && stored != backedUp) save(stored)
     return stored ?: backedUp?.also(restore)
 }
 

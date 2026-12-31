@@ -117,7 +117,7 @@ class ForecastChartViewportStoreTest {
     }
 
     @Test
-    fun startupKeepsBothLocalHeightsWhenTheBackupAlreadyHasThem() {
+    fun localHeightsReplaceStaleBackupValuesForTheNextRestore() {
         val storage = InMemoryKeyValueStorage().apply {
             putFloat("forecast_visible_top_altitude_km", 6f)
             putFloat("forecast_stuve_top_altitude_km", 9f)
@@ -127,11 +127,10 @@ class ForecastChartViewportStoreTest {
             stuveTopAltitudeKm = 7f
         }
 
-        val charts = ForecastChartViewportStore(storage, backup)
+        ForecastChartViewportStore(storage, backup)
+        val restored = ForecastChartViewportStore(InMemoryKeyValueStorage(), backup)
 
-        assertEquals(6f, charts.readTopAltitudeKm())
-        assertEquals(9f, charts.readStuveTopAltitudeKm())
-        assertEquals(3f, backup.topAltitudeKm)
-        assertEquals(7f, backup.stuveTopAltitudeKm)
+        assertEquals(6f, restored.readTopAltitudeKm())
+        assertEquals(9f, restored.readStuveTopAltitudeKm())
     }
 }

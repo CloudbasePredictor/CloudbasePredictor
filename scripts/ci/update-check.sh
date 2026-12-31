@@ -239,6 +239,8 @@ reveal_switch() {
     [ "$SECONDS" -lt "$deadline" ] || fail "Settings does not show the switch \"$1\""
     if read -r x y < <(find_node scrollable true); then
       adb shell input swipe "$x" "$y" "$x" "$((y / 2))" 300
+    else
+      dismiss_foreign_anr || true
     fi
     sleep 1
   done
