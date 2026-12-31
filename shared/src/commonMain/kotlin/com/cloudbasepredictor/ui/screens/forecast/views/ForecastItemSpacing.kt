@@ -29,8 +29,9 @@ internal fun <T> labelsWithRoom(
 ): List<Pair<Float, T>> {
     fun apart(gap: Float) = itemsWithoutOverlap(labels, gap) { (x, item) -> x - width(item) / 2f..x + width(item) / 2f }
     val spaced = apart(gap)
-    if (spaced.size > 1) return spaced
-    val (right, left) = apart(gap = 0f).takeIf { it.size > 1 } ?: return spaced
+    val lastTwo = if (spaced.size > 1) null else apart(gap = 0f).takeIf { it.size > 1 }
+    if (lastTwo == null) return spaced
+    val (right, left) = lastTwo
     val missing = gap - (right.first - left.first - (width(right.second) + width(left.second)) / 2f)
     return listOf(right.first + missing / 2f to right.second, left.first - missing / 2f to left.second)
 }

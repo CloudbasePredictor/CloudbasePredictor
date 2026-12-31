@@ -625,7 +625,7 @@ internal fun StuveDiagramCanvas(
             itemsWithoutOverlap(
                 visibleBarbs.sortedByDescending { (barb, _) -> barb.pressureHpa },
                 gap = WIND_SPEED_LABEL_GAP.toPx(),
-            ) { (barb, geometry) -> barbWithNumberSpan(geometry, pressureToY(barb.pressureHpa), speedDigitsHeight) }
+            ) { (barb, geometry) -> geometry.spanWithNumber(pressureToY(barb.pressureHpa), speedDigitsHeight) }
         } else if (spacesWindBarbs) {
             itemsWithoutOverlap(
                 visibleBarbs.sortedByDescending { (barb, _) -> barb.pressureHpa },

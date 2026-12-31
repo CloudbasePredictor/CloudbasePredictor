@@ -54,7 +54,7 @@ class LargeFontChartSpacingTest {
         for ((directionDeg, speedKmh) in listOf(270f to 28f, 0f to 28f, 0f to 0f)) {
             val barbs = levels.map { y -> y to buildWindBarbGeometry(16f, y, speedKmh, directionDeg, barbSize = 20f) }
 
-            val shown = itemsWithoutOverlap(barbs, gap = 2f) { (y, barb) -> barbWithNumberSpan(barb, y, digitsHeight) }
+            val shown = itemsWithoutOverlap(barbs, gap = 2f) { (y, barb) -> barb.spanWithNumber(y, digitsHeight) }
 
             assertEquals(levels.first(), shown.first().first, "the wind near the ground")
             assertTrue(shown.size > 1, "${shown.size} barbs from $directionDeg")

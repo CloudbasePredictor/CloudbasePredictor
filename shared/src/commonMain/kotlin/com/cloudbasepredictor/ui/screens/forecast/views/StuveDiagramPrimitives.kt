@@ -242,16 +242,6 @@ internal fun measureWithinWidth(
     return texts.map { textMeasurer.measureCanvasText(it, fitting) }
 }
 
-/** The height of [geometry] at [centerY] together with its number, whose digits are [digitsHeight] high. */
-internal fun barbWithNumberSpan(
-    geometry: WindBarbGeometry,
-    centerY: Float,
-    digitsHeight: Float,
-): ClosedFloatingPointRange<Float> {
-    val barb = geometry.verticalSpan
-    return min(barb.start, centerY - digitsHeight / 2f)..max(barb.endInclusive, centerY + digitsHeight / 2f)
-}
-
 internal data class WindBarbSpeedParts(
     val roundedKnots: Int,
     val flags: Int,
@@ -282,6 +272,12 @@ internal data class WindBarbGeometry(
                 flags.flatMap { flag -> flag.points.map { it.y } }
             return ys.min() - radius..ys.max() + radius
         }
+
+    /** [verticalSpan] together with the number of the barb at [centerY], whose digits are [digitsHeight] high. */
+    fun spanWithNumber(centerY: Float, digitsHeight: Float): ClosedFloatingPointRange<Float> {
+        val barb = verticalSpan
+        return min(barb.start, centerY - digitsHeight / 2f)..max(barb.endInclusive, centerY + digitsHeight / 2f)
+    }
 }
 
 internal fun windBarbSpeedParts(speedKmh: Float): WindBarbSpeedParts {
