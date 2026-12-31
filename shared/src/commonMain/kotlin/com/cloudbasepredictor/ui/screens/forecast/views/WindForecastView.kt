@@ -718,6 +718,9 @@ private fun WindChartCanvas(
             left.coerceIn(plotLeft, (plotRight - label.size.width).coerceAtLeast(plotLeft))
         }
         val legendGap = legendDigitWidth * CHART_LABEL_GAP_DIGITS
+        // A wide last label moves inwards. Numbers with decimals closer than a digit would read as one there.
+        val isLastMoved = legendLabels.last().size.width > legendItemWidth
+        val lastLabelLeft = labelLefts.last() - if (isLastMoved) legendDigitWidth else legendGap
         var nextLabelLeft = plotLeft
         val legendBaseline = legendY + swatchH + WIND_LEGEND_LABEL_GAP.toPx() + legendLabelFirstBaseline
         legendSteps.forEachIndexed { index, speedKmh ->
@@ -730,11 +733,11 @@ private fun WindChartCanvas(
                 cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
             )
             val labelLeft = labelLefts[index]
-            val nextLeft = labelLeft + legendLabels[index].size.width + legendGap
-            val fits = labelLeft >= nextLabelLeft && nextLeft <= labelLefts.last()
+            val labelRight = labelLeft + legendLabels[index].size.width
+            val fits = labelLeft >= nextLabelLeft && labelRight <= lastLabelLeft
             if (index == legendSteps.lastIndex || index % legendLabelStep == 0 && fits) {
                 drawCanvasLayout(legendLabels[index], labelLeft, legendBaseline)
-                nextLabelLeft = nextLeft
+                nextLabelLeft = labelRight + legendGap
             }
         }
         drawCanvasText(

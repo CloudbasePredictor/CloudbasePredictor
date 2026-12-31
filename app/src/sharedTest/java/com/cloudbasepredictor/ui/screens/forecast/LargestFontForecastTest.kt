@@ -112,6 +112,9 @@ class LargestFontForecastTest {
             if (mode == ForecastMode.WIND && windUnit == WindSpeedUnit.MPS) {
                 val last = row.single { (text, _) -> text == "16.7" }.second
                 require(last.right <= chartWidth) { "16.7 ends at ${last.right} px in a ${chartWidth} px chart" }
+                val (before, box) = row[row.lastIndex - 1]
+                val digit = last.width / "16.7".length
+                require(last.left - box.right >= digit - 1f) { "$before and 16.7 read as one number" }
             }
             row.zipWithNext().forEach { (left, right) ->
                 val digit = left.second.width / left.first.length
