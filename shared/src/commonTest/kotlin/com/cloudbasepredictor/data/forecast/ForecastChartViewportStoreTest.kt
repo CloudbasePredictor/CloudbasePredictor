@@ -1,5 +1,6 @@
 package com.cloudbasepredictor.data.forecast
 
+import com.cloudbasepredictor.data.preferences.FakeUserPreferencesBackup
 import com.cloudbasepredictor.data.storage.InMemoryKeyValueStorage
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -82,5 +83,54 @@ class ForecastChartViewportStoreTest {
         assertNull(store.readTopAltitudeKm())
         store.writeTopAltitudeKm(Float.POSITIVE_INFINITY)
         assertNull(store.readTopAltitudeKm())
+    }
+
+    @Test
+    fun chartHeightsRoundTripThroughTheBackupIntoEmptyStorage() {
+        val backup = FakeUserPreferencesBackup()
+        ForecastChartViewportStore(InMemoryKeyValueStorage(), backup).apply {
+            writeTopAltitudeKm(3f)
+            writeStuveTopAltitudeKm(8f)
+            writeStuveTopAltitudeKm(Float.NaN)
+        }
+
+        val restoredStorage = InMemoryKeyValueStorage()
+        ForecastChartViewportStore(restoredStorage, backup)
+        val restored = ForecastChartViewportStore(restoredStorage)
+
+        assertEquals(3f, restored.readTopAltitudeKm())
+        assertEquals(8f, restored.readStuveTopAltitudeKm())
+    }
+
+    @Test
+    fun startupBacksUpBothExistingHeightsWhenMissingFromTheBackup() {
+        val storage = InMemoryKeyValueStorage().apply {
+            putFloat("forecast_visible_top_altitude_km", 6f)
+            putFloat("forecast_stuve_top_altitude_km", 20f)
+        }
+        val backup = FakeUserPreferencesBackup()
+
+        ForecastChartViewportStore(storage, backup)
+
+        assertEquals(6f, backup.topAltitudeKm)
+        assertEquals(MAX_TOP_ALTITUDE_KM, backup.stuveTopAltitudeKm)
+    }
+
+    @Test
+    fun localHeightsReplaceStaleBackupValuesForTheNextRestore() {
+        val storage = InMemoryKeyValueStorage().apply {
+            putFloat("forecast_visible_top_altitude_km", 6f)
+            putFloat("forecast_stuve_top_altitude_km", 9f)
+        }
+        val backup = FakeUserPreferencesBackup().apply {
+            topAltitudeKm = 3f
+            stuveTopAltitudeKm = 7f
+        }
+
+        ForecastChartViewportStore(storage, backup)
+        val restored = ForecastChartViewportStore(InMemoryKeyValueStorage(), backup)
+
+        assertEquals(6f, restored.readTopAltitudeKm())
+        assertEquals(9f, restored.readStuveTopAltitudeKm())
     }
 }

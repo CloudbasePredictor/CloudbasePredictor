@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * A second copy of some settings that outlives the [KeyValueStorage], such as the Android backup of
  * the favorites. A setting missing from the storage, or no longer readable there, is taken from it.
  */
+@Suppress("TooManyFunctions")
 interface UserPreferencesBackup {
     fun readUnitPreset(): UnitPreset?
     fun saveUnitPreset(unitPreset: UnitPreset)
@@ -25,6 +26,29 @@ interface UserPreferencesBackup {
     fun saveMapLayer(mapLayer: MapLayerPreference)
     fun readStartWithFavorites(): Boolean?
     fun saveStartWithFavorites(startWithFavorites: Boolean)
+    fun readForecastModel(): ForecastModel?
+    fun saveForecastModel(model: ForecastModel)
+    fun readShowLaunchSites(): Boolean?
+    fun saveShowLaunchSites(show: Boolean)
+    fun readShowFoehn(): Boolean?
+    fun saveShowFoehn(show: Boolean)
+    fun readTopAltitudeKm(): Float?
+    fun saveTopAltitudeKm(value: Float)
+    fun readStuveTopAltitudeKm(): Float?
+    fun saveStuveTopAltitudeKm(value: Float)
+}
+
+/** Reconciles an explicit local choice with its backup before applying any default. */
+internal inline fun <T : Any> UserPreferencesBackup?.restoreOrBackUp(
+    stored: T?,
+    read: UserPreferencesBackup.() -> T?,
+    save: UserPreferencesBackup.(T) -> Unit,
+    restore: (T) -> Unit,
+): T? {
+    if (this == null) return stored
+    val backedUp = read()
+    if (stored != null && stored != backedUp) save(stored)
+    return stored ?: backedUp?.also(restore)
 }
 
 /**
@@ -42,21 +66,54 @@ class UserPreferences(
     offeredLanguages: Collection<AppLanguage> = AppLanguage.entries,
 ) {
     private val mutableUnitPreset = MutableStateFlow(
-        loadEnum(UNIT_PRESET_KEY, UnitPreset.METRIC_KMH, backup?.let { it::readUnitPreset }),
+        loadEnum(
+            UNIT_PRESET_KEY,
+            UnitPreset.METRIC_KMH,
+            UserPreferencesBackup::readUnitPreset,
+            UserPreferencesBackup::saveUnitPreset,
+        ),
     )
     private val mutableDisplayUnits = MutableStateFlow(mutableUnitPreset.value.resolveDisplayUnits())
     private val mutableThemePreference = MutableStateFlow(
-        loadEnum(THEME_PREFERENCE_KEY, ThemePreference.AUTO, backup?.let { it::readThemePreference }),
+        loadEnum(
+            THEME_PREFERENCE_KEY,
+            ThemePreference.AUTO,
+            UserPreferencesBackup::readThemePreference,
+            UserPreferencesBackup::saveThemePreference,
+        ),
     )
     private val mutableMapLayer = MutableStateFlow(
-        loadEnum(MAP_LAYER_KEY, MapLayerPreference.OPENFREEMAP, backup?.let { it::readMapLayer }),
+        loadEnum(
+            MAP_LAYER_KEY,
+            MapLayerPreference.OPENFREEMAP,
+            UserPreferencesBackup::readMapLayer,
+            UserPreferencesBackup::saveMapLayer,
+        ),
     )
-    private val mutableStartWithFavorites = MutableStateFlow(loadStartWithFavorites())
+    private val mutableStartWithFavorites = MutableStateFlow(
+        loadSwitch(
+            START_WITH_FAVORITES_KEY,
+            UserPreferencesBackup::readStartWithFavorites,
+            UserPreferencesBackup::saveStartWithFavorites,
+        ),
+    )
     private val mutableForecastModel = MutableStateFlow(
-        storage.getString(FORECAST_MODEL_KEY)?.let(ForecastModel::fromApiName) ?: ForecastModel.ICON_SEAMLESS,
+        backup.restoreOrBackUp(
+            storage.getString(FORECAST_MODEL_KEY)?.let(ForecastModel::fromApiName),
+            UserPreferencesBackup::readForecastModel,
+            UserPreferencesBackup::saveForecastModel,
+        ) { storage.putString(FORECAST_MODEL_KEY, it.apiName) } ?: ForecastModel.ICON_SEAMLESS,
     )
-    private val mutableShowLaunchSites = MutableStateFlow(storage.getBoolean(SHOW_LAUNCH_SITES_KEY) ?: true)
-    private val mutableShowFoehn = MutableStateFlow(storage.getBoolean(SHOW_FOEHN_KEY) ?: true)
+    private val mutableShowLaunchSites = MutableStateFlow(
+        loadSwitch(
+            SHOW_LAUNCH_SITES_KEY,
+            UserPreferencesBackup::readShowLaunchSites,
+            UserPreferencesBackup::saveShowLaunchSites,
+        ),
+    )
+    private val mutableShowFoehn = MutableStateFlow(
+        loadSwitch(SHOW_FOEHN_KEY, UserPreferencesBackup::readShowFoehn, UserPreferencesBackup::saveShowFoehn),
+    )
     private val mutableLanguage = MutableStateFlow(
         storage.getString(LANGUAGE_KEY)
             ?.let { value -> offeredLanguages.firstOrNull { it.name == value } }
@@ -103,16 +160,19 @@ class UserPreferences(
     fun selectForecastModel(value: ForecastModel) {
         mutableForecastModel.value = value
         storage.putString(FORECAST_MODEL_KEY, value.apiName)
+        backup?.saveForecastModel(value)
     }
 
     fun setShowLaunchSites(value: Boolean) {
         mutableShowLaunchSites.value = value
         storage.putBoolean(SHOW_LAUNCH_SITES_KEY, value)
+        backup?.saveShowLaunchSites(value)
     }
 
     fun setShowFoehn(value: Boolean) {
         mutableShowFoehn.value = value
         storage.putBoolean(SHOW_FOEHN_KEY, value)
+        backup?.saveShowFoehn(value)
     }
 
     fun selectLanguage(value: AppLanguage) {
@@ -120,16 +180,22 @@ class UserPreferences(
         storage.putString(LANGUAGE_KEY, value.name)
     }
 
-    /** The stored value, else the one of the [restore] copy, written back to the storage, else [default]. */
-    private inline fun <reified T : Enum<T>> loadEnum(key: String, default: T, noinline restore: (() -> T?)?): T =
-        storage.getString(key)?.let { value -> enumValues<T>().firstOrNull { it.name == value } }
-            ?: restore?.invoke()?.also { storage.putString(key, it.name) }
-            ?: default
+    private inline fun <reified T : Enum<T>> loadEnum(
+        key: String,
+        default: T,
+        read: UserPreferencesBackup.() -> T?,
+        save: UserPreferencesBackup.(T) -> Unit,
+    ): T = backup.restoreOrBackUp(
+        storage.getString(key)?.let { value -> enumValues<T>().firstOrNull { it.name == value } },
+        read,
+        save,
+    ) { storage.putString(key, it.name) } ?: default
 
-    private fun loadStartWithFavorites(): Boolean =
-        storage.getBoolean(START_WITH_FAVORITES_KEY)
-            ?: backup?.readStartWithFavorites()?.also { storage.putBoolean(START_WITH_FAVORITES_KEY, it) }
-            ?: true
+    private inline fun loadSwitch(
+        key: String,
+        read: UserPreferencesBackup.() -> Boolean?,
+        save: UserPreferencesBackup.(Boolean) -> Unit,
+    ): Boolean = backup.restoreOrBackUp(storage.getBoolean(key), read, save) { storage.putBoolean(key, it) } ?: true
 
     private companion object {
         const val UNIT_PRESET_KEY = "unit_preset"

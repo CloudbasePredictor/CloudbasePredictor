@@ -203,8 +203,11 @@ installs the APK over earlier published releases with saved data and checks that
 the favorites, the settings and the saved forecast are still there; it chooses
 the releases itself and names them in its log. It backs up those releases and the
 new APK with Android's backup manager and checks that a fresh install gets the
-favorites, theme, units, map layer and "Start with favorites" back. It also
-downloads a forecast from a local stand-in for Open-Meteo, which runs the
+favorites, theme, units, map layer and "Start with favorites" back. The
+new APK's own cloud and device-transfer backups must also restore the weather
+model and both display switches for launch sites and foehn in the Alps. Unit
+tests cover backup and restore of the common and Stüve chart heights. The check
+also downloads a forecast from a local stand-in for Open-Meteo, which runs the
 network path (Ktor, OkHttp) but does not prove today's format of the service,
 so look at a real forecast before the release.
 

@@ -1,6 +1,5 @@
 package com.cloudbasepredictor.data.forecast
 
-import com.cloudbasepredictor.data.storage.KeyValueStorage
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -19,9 +18,8 @@ interface ForecastViewportRepository {
 
 @SingleIn(AppScope::class)
 class SharedPrefsForecastViewportRepository @Inject constructor(
-    storage: KeyValueStorage,
+    private val store: ForecastChartViewportStore,
 ) : ForecastViewportRepository {
-    private val store = ForecastChartViewportStore(storage)
     private val mutableAltitude = MutableStateFlow(store.readTopAltitudeKm() ?: DEFAULT_TOP_ALTITUDE_KM)
 
     override val visibleTopAltitudeKm: StateFlow<Float> = mutableAltitude.asStateFlow()
