@@ -1,13 +1,15 @@
 package com.cloudbasepredictor.data.launch
 
 /**
- * Reads the combined launch-site database that the repository launch-sites publishes ([PUBLISHED_LAUNCH_SITES_URL]).
- * Implementations read only that published copy (or a local copy of it); the apps never contact the sources of the
- * data directly.
+ * Reads the combined launch-site database that the repository launch-sites publishes ([PUBLISHED_LAUNCH_SITES_URLS]).
+ * The apps use authenticated snapshots of that database.
  */
 interface LaunchSiteSnapshotSource {
     /** The manifest, checked by [LaunchSiteSnapshotManifest.requireUsable]. */
     suspend fun loadManifest(): LaunchSiteSnapshotManifest
+
+    /** Whether the repository can reuse this manifest on its next load. */
+    suspend fun isManifestCurrent(manifest: LaunchSiteSnapshotManifest): Boolean = true
 
     suspend fun loadTile(tile: LaunchSiteSnapshotTile): LaunchSiteTileFile
 

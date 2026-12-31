@@ -36,7 +36,7 @@ a{color:#7fcfe8}
 <main>
 <a class="home" href="../">Cloudbase Predictor</a>
 <h1>Privacy policy</h1>
-<p class="updated">Last updated: 29 December 2026</p>
+<p class="updated">Last updated: 31 December 2026</p>
 
 <p>Cloudbase Predictor is free, open-source software (GNU GPL v3.0 or later), published by CloudbasePredictor. Its complete source code is public at <a href="https://github.com/CloudbasePredictor/CloudbasePredictor">github.com/CloudbasePredictor/CloudbasePredictor</a>, so every statement in this policy can be checked in the code. This policy covers the Android app and the web app on this site.</p>
 
@@ -54,7 +54,7 @@ a{color:#7fcfe8}
 <h2>2. Your device location</h2>
 <ul>
 <li>Location permission is optional. The app asks for it when you tap the "my location" button on the map.</li>
-<li>While the map is open and the permission is granted, the app follows your device position. It uses the position on your device: to draw your position marker, to centre the map on it, and to sort launch sites and favourites by their distance from you. When the map centres on your position, the app loads map tiles and launch-site data for that area, so the map tile server and GitHub Pages receive requests for the area around you.</li>
+<li>While the map is open and the permission is granted, the app follows your device position. It uses the position on your device: to draw your position marker, to centre the map on it, and to sort launch sites and favourites by their distance from you. When the map centres on your position, the app loads map tiles and launch-site data for that area, so the map tile and launch-site servers receive requests for the area around you.</li>
 </ul>
 
 <h2>3. Connections the app makes</h2>
@@ -64,6 +64,7 @@ a{color:#7fcfe8}
 <li><strong>Open-Meteo Geocoding</strong> (geocoding-api.open-meteo.com), for towns in the map search: the text you type, from two characters on. On Android only while Settings &gt; Data source is Real, the default; the web app always uses real data. The search for launch sites and favourite places stays on your device.</li>
 <li><strong>Map tile servers</strong>, for the map area you view, from the map layer you choose: OpenFreeMap (default), OpenTopoMap, NASA GIBS or Esri World Imagery.</li>
 <li><strong>The project's website on GitHub Pages</strong> (cloudbasepredictor.github.io), for launch-site data of the area you view, which you can turn off in Settings, for the list of launch-site names that the map search looks through, loaded on the first search, and for the terrain heights around the place of a forecast: the address of the requested file names the cell of one degree of latitude and longitude that the place lies in.</li>
+<li><strong>The open launch-site database</strong> (openlaunches.org), for the same launch-site data when the address above fails.</li>
 <li><strong>Google Fonts</strong> (fonts.gstatic.com), in the web app only, for a font when a text on the screen has characters that the app's own fonts lack, such as Japanese, Georgian or Arabic letters or emoji: the address of the requested file names the font of that script and, for scripts with many characters and for emoji, the group of characters.</li>
 </ul>
 <p>Each service receives the request itself and your IP address. The Android app identifies itself in each request as <code>CloudbasePredictor/&lt;version&gt; (Android; +https://github.com/CloudbasePredictor/CloudbasePredictor)</code>. Each service handles this under its own terms and privacy policy:</p>

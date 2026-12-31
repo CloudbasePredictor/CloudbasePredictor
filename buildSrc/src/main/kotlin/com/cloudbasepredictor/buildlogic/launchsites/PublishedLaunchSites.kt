@@ -164,6 +164,7 @@ class PublishedLaunchSites private constructor(private val manifest: JsonObject)
             val parsed = Json.parseToJsonElement(manifest.decodeToString()).jsonObject
             val version = parsed["schemaVersion"]
             ensure(version?.toString() == "2") { "the manifest has the format $version, not 2" }
+            ensure(parsed.text("set") == "combined-by-sa") { "the manifest has an unexpected set" }
             PublishedLaunchSites(parsed)
         }
 

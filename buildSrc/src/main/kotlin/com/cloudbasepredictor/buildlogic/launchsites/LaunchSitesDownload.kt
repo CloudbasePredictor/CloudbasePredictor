@@ -4,6 +4,11 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
+import java.security.KeyFactory
+import java.security.Signature
+import java.security.SignatureException
+import java.security.spec.X509EncodedKeySpec
+import java.util.Base64
 import java.util.zip.GZIPInputStream
 
 /** No address has usable launch sites; the message names the reason of each. */
@@ -11,19 +16,21 @@ class LaunchSitesUnavailableException(message: String) : Exception(message)
 
 /**
  * Downloads the launch sites that ship in the APK from the first of [addresses] that has a complete and correct set.
- * The files of a set come from one address in one attempt. Each address gets [ATTEMPTS] of them when a new one can
- * help: after a failure of the network or the server, or when the files do not belong to the manifest, which happens
- * when new data is published in between.
+ * The manifest, its signature and the data files come from one address in one attempt.
  */
 class LaunchSitesDownload(
     private val addresses: List<String>,
     private val minLaunches: Int = MIN_LAUNCHES,
-    private val pauseMillis: Long = 3_000,
+    spkiKeys: List<String> = PUBLIC_KEYS,
 ) {
+    private val keys = spkiKeys.map {
+        KeyFactory.getInstance("Ed25519").generatePublic(X509EncodedKeySpec(Base64.getDecoder().decode(it)))
+    }
+
     fun load(): BundledLaunchSites {
         val reasons = addresses.map { address ->
             try {
-                return loadFrom(if (address.endsWith("/")) address else "$address/")
+                return loadOnce(address.trimEnd('/') + "/")
             } catch (error: IOException) {
                 "$address: ${error.message ?: error}"
             } catch (error: UnusableLaunchSitesException) {
@@ -33,22 +40,22 @@ class LaunchSitesDownload(
         throw LaunchSitesUnavailableException(reasons.joinToString("; "))
     }
 
-    private fun loadFrom(address: String): BundledLaunchSites {
-        repeat(ATTEMPTS - 1) {
-            try {
-                return loadOnce(address)
-            } catch (error: HttpStatusException) {
-                if (!error.isTemporary) throw error
-            } catch (_: IOException) {
-                // Tried again below.
-            }
-            Thread.sleep(pauseMillis)
-        }
-        return loadOnce(address)
-    }
-
     private fun loadOnce(address: String): BundledLaunchSites {
-        val published = PublishedLaunchSites.parse(get(address + PublishedLaunchSites.MANIFEST_PATH, MAX_MANIFEST_BYTES))
+        val manifest = get(address + PublishedLaunchSites.MANIFEST_PATH, MAX_MANIFEST_BYTES)
+        val signature = get(address + MANIFEST_SIGNATURE_PATH, SIGNATURE_BYTES)
+        val verified = signature.size == SIGNATURE_BYTES && keys.any { key ->
+            Signature.getInstance("Ed25519").run {
+                initVerify(key)
+                update(manifest)
+                try {
+                    verify(signature)
+                } catch (_: SignatureException) {
+                    false
+                }
+            }
+        }
+        if (!verified) throw UnusableLaunchSitesException("the manifest signature is invalid")
+        val published = PublishedLaunchSites.parse(manifest)
         val (names, otherNames, geoJson) = listOf(published.names, published.otherNames, published.geoJson).map { file ->
             if (file.bytes > MAX_FILE_BYTES) throw UnusableLaunchSitesException("${file.path} has ${file.bytes} bytes")
             get(address + file.path, file.bytes).also {
@@ -65,11 +72,12 @@ class LaunchSitesDownload(
         connection.connectTimeout = CONNECT_MILLIS
         connection.readTimeout = READ_MILLIS
         connection.useCaches = false
+        connection.instanceFollowRedirects = false
         connection.setRequestProperty("User-Agent", "Gradle")
         connection.setRequestProperty("Accept-Encoding", "gzip")
         try {
             if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                throw HttpStatusException(connection.responseCode, url)
+                throw IOException("HTTP ${connection.responseCode} for $url")
             }
             val body = connection.inputStream
             val content = if (connection.contentEncoding == "gzip") GZIPInputStream(body) else body
@@ -87,13 +95,14 @@ class LaunchSitesDownload(
         }
     }
 
-    private class HttpStatusException(status: Int, url: String) : IOException("HTTP $status for $url") {
-        val isTemporary = status == HTTP_TOO_MANY_REQUESTS || status == HttpURLConnection.HTTP_CLIENT_TIMEOUT ||
-            status >= HttpURLConnection.HTTP_INTERNAL_ERROR
-    }
-
     companion object {
-        const val ATTEMPTS = 2
+        // SPKI public keys from the launch-sites repository, working key followed by spare.
+        private val PUBLIC_KEYS = listOf(
+            "MCowBQYDK2VwAyEAO475iolHazDYUb6oIqd5yo4XnenKw2ZPzQdD1ADeDEs=",
+            "MCowBQYDK2VwAyEAp3YMEB8K6hcoctFSjxZPMbMvrIrfx1NRFlyRk3/OuoA=",
+        )
+        private const val MANIFEST_SIGNATURE_PATH = "manifest.json.sig"
+        private const val SIGNATURE_BYTES = 64
 
         /** The database has about 12,000 launches; far fewer are a truncated set. */
         const val MIN_LAUNCHES = 8_000
@@ -103,6 +112,5 @@ class LaunchSitesDownload(
         private const val MAX_MANIFEST_BYTES = 5_000_000
         private const val MAX_FILE_BYTES = 50_000_000
         private const val BUFFER_BYTES = 65_536
-        private const val HTTP_TOO_MANY_REQUESTS = 429
     }
 }

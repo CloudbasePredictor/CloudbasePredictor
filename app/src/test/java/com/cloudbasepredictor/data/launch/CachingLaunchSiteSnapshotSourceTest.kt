@@ -27,7 +27,10 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.IOException
+import java.security.KeyPairGenerator
 import java.security.MessageDigest
+import java.security.Signature
+import java.util.Base64
 
 class CachingLaunchSiteSnapshotSourceTest {
     @get:Rule
@@ -114,16 +117,158 @@ class CachingLaunchSiteSnapshotSourceTest {
     }
 
     @Test
-    fun tileFromAnotherDataset_servesTheRequestButIsNotStored() = runBlocking {
-        server.publish(dataset = "v1", tiles = mapOf(ALPS to tileJson("Beatenberg")))
-        val manifest = source().loadManifest()
-        server.publish(dataset = "v2", tiles = mapOf(ALPS to tileJson("Niederhorn")))
+    fun tilesFromAnotherPublicationAreRefusedAndTheNextViewportRefreshesTheManifest() = runBlocking {
+        server.publish("v1", mapOf(ALPS to tileJson("Beatenberg"), BERLIN to tileJson("Teufelsberg")))
+        val repository = StaticLaunchSiteRepository(source(mirrored = true))
+        server.beforeFile = { path ->
+            if (path == ALPS) server.bodies[ALPS] = tileJson("Niederhorn")
+        }
 
-        val first = source().loadTile(manifest.launches.tiles.single())
-        source().loadTile(manifest.launches.tiles.single())
-
-        assertEquals(listOf("Niederhorn"), first.siteNames())
+        val first = repository.loadLaunchSites(ALPS_BOUNDS)
+        assertFalse(first.isComplete)
+        assertEquals(listOf("Teufelsberg"), first.sites.map { it.name })
+        assertEquals(1, server.manifestRequests)
         assertEquals(2, server.tileRequests.count { it == ALPS })
+        assertFalse(File(cacheFolder.root, ALPS).exists())
+
+        server.beforeFile = {}
+        server.bodies.clear()
+        server.publish("v2", mapOf(ALPS to tileJson("Niederhorn"), BERLIN to tileJson("New Berlin")))
+        val second = repository.loadLaunchSites(ALPS_BOUNDS)
+
+        assertTrue(second.isComplete)
+        assertEquals(listOf("New Berlin", "Niederhorn"), second.sites.map { it.name })
+        assertEquals(2, server.manifestRequests)
+    }
+
+    @Test
+    fun wrongTilesOnBothAddressesLeaveTheStoredTileInUse() = runBlocking {
+        server.publish("v1", mapOf(ALPS to tileJson("Beatenberg")))
+        source().run { loadTile(loadManifest().launches.tiles.single()) }
+        server.publish("v2", mapOf(ALPS to tileJson("Niederhorn")))
+        server.bodies[ALPS] = tileJson("Unverified")
+        val source = source(mirrored = true)
+
+        assertEquals(listOf("Beatenberg"), source.loadTile(source.loadManifest().launches.tiles.single()).siteNames())
+        assertEquals(
+            listOf(FIRST_HOST to ALPS, FIRST_HOST to ALPS, SECOND_HOST to ALPS),
+            server.requests.filter { it.second == ALPS },
+        )
+        assertEquals(tileJson("Beatenberg"), File(cacheFolder.root, ALPS).readText())
+    }
+
+    @Test
+    fun aWrongTileOnTheFirstAddressUsesTheSecondAndPrefersItForTheNextTile() = runBlocking {
+        server.publish("v1", mapOf(ALPS to tileJson("Beatenberg"), BERLIN to tileJson("Teufelsberg")))
+        server.firstBodies[ALPS] = tileJson("Unverified")
+        val source = source(mirrored = true)
+        val manifest = source.loadManifest()
+
+        assertEquals(listOf("Beatenberg"), source.loadTile(manifest.launches.tiles.first()).siteNames())
+        source.loadTile(manifest.launches.tiles.last())
+
+        assertEquals(
+            listOf(FIRST_HOST to ALPS, SECOND_HOST to ALPS, SECOND_HOST to BERLIN),
+            server.requests.filter { it.second in listOf(ALPS, BERLIN) },
+        )
+        assertEquals(1, server.manifestRequests)
+    }
+
+    @Test
+    fun aDeadFirstHostDoesNotGetAskedForEveryFile() = runBlocking {
+        server.publish("v1", mapOf(ALPS to tileJson("Beatenberg")))
+        server.firstOffline = true
+        val source = source(mirrored = true)
+
+        assertEquals(listOf("Beatenberg"), source.loadTile(source.loadManifest().launches.tiles.single()).siteNames())
+        assertEquals(
+            listOf(FIRST_HOST to "manifest.json", SECOND_HOST to "manifest.json",
+                SECOND_HOST to "manifest.json.sig", SECOND_HOST to ALPS),
+            server.requests,
+        )
+    }
+
+    @Test
+    fun aMissingOrChangedManifestSignatureTriesTheOtherAddress() = runBlocking {
+        server.publish("v1", mapOf(ALPS to tileJson("Beatenberg")))
+        server.firstMissingSignature = true
+        assertEquals("v1", source(mirrored = true).loadManifest().launches.datasetId)
+        server.firstMissingSignature = false
+        server.firstBodies["manifest.json"] = server.firstManifest + "\n"
+        assertEquals("v1", source(mirrored = true).loadManifest().launches.datasetId)
+        assertEquals(2, server.requests.count { it == SECOND_HOST to "manifest.json.sig" })
+    }
+
+    @Test
+    fun aNotModifiedResponseUsesOnlyValidatorsForItsOwnAddressAndNeedsNoSignature() = runBlocking {
+        server.publish("v1", mapOf(ALPS to tileJson("Beatenberg")))
+        source(mirrored = true).loadManifest()
+
+        server.firstOffline = true
+        source(mirrored = true).loadManifest()
+        assertEquals(null to null, server.validators[SECOND_HOST])
+
+        server.firstOffline = false
+        server.answerNotModified = true
+        server.requests.clear()
+        val manifest = source(mirrored = true).loadManifest()
+
+        assertEquals("v1", manifest.launches.datasetId)
+        assertEquals(null to null, server.validators[FIRST_HOST])
+        // The first host's 200 replaced the second host's validators without sending them there.
+        assertEquals(listOf(FIRST_HOST to "manifest.json", FIRST_HOST to "manifest.json.sig"), server.requests)
+        server.requests.clear()
+        source(mirrored = true).loadManifest()
+        assertEquals(listOf(FIRST_HOST to "manifest.json"), server.requests)
+        assertEquals("\"v1\"" to LAST_MODIFIED, server.validators[FIRST_HOST])
+    }
+
+    @Test
+    fun olderAndWrongSetManifestsLeaveTheNewestLocalCopyInUse() = runBlocking {
+        val tiles = mapOf(ALPS to tileJson("Beatenberg"))
+        server.publish("v2", tiles)
+        source().loadManifest()
+
+        server.publish("v1", tiles)
+        assertEquals("v2", source(mirrored = true).loadManifest().launches.datasetId)
+        val bundled = bundledSnapshot("v3", tiles, namesTsv("Bundled"))
+        server.publish("v4", tiles, set = "another-set")
+        assertEquals("v3", source(bundled, mirrored = true).loadManifest().launches.datasetId)
+
+        server.publish("v2", tiles)
+        server.answerNotModified = true
+        assertEquals("v3", source(bundled, mirrored = true).loadManifest().launches.datasetId)
+    }
+
+    @Test
+    fun namesAndOtherNamesMustBothMatchTheManifest() = runBlocking {
+        server.publish("v1", mapOf(ALPS to tileJson("Beatenberg")), names = namesTsv("Beatenberg"))
+        server.firstBodies[NAMES] = namesTsv("Wrong main")
+        server.firstBodies[OTHER_NAMES] = otherNamesTsv(namesTsv("Wrong alias"))
+        val source = source(mirrored = true)
+
+        assertEquals(listOf("Beatenberg"), source.loadNameIndex(source.loadManifest())?.siteNames())
+        assertEquals(otherNamesTsv(namesTsv("Beatenberg")), File(cacheFolder.root, "other-names.tsv").readText())
+        assertEquals(
+            listOf(FIRST_HOST to NAMES, SECOND_HOST to NAMES, SECOND_HOST to OTHER_NAMES),
+            server.requests.filter { it.second.endsWith(".tsv") },
+        )
+    }
+
+    @Test
+    fun aWrongOtherNamesFileTriesTheSecondAddress() = runBlocking {
+        val names = namesTsv("Beatenberg")
+        server.publish("v1", mapOf(ALPS to tileJson("Beatenberg")), names = names)
+        server.firstBodies[OTHER_NAMES] = "id\tname\nBeatenberg\tUnverified\n"
+        val source = source(mirrored = true)
+
+        source.loadNameIndex(source.loadManifest())
+
+        assertEquals(otherNamesTsv(names), File(cacheFolder.root, "other-names.tsv").readText())
+        assertEquals(
+            listOf(FIRST_HOST to OTHER_NAMES, SECOND_HOST to OTHER_NAMES),
+            server.requests.filter { it.second == OTHER_NAMES },
+        )
     }
 
     @Test
@@ -212,6 +357,22 @@ class CachingLaunchSiteSnapshotSourceTest {
     }
 
     @Test
+    fun nameIndex_matchingStoredFilesKeepTheNewerManifestDateWithoutDownloadingAgain() = runBlocking {
+        val tiles = mapOf(ALPS to tileJson("Beatenberg"))
+        val names = namesTsv("Beatenberg")
+        server.publish("v1", tiles, names)
+        source().run { loadNameIndex(loadManifest()) }
+        server.publish("v2", tiles, names)
+
+        assertEquals(listOf("Beatenberg"), source().loadLocalNameIndex()?.siteNames())
+        awaitRefresh()
+
+        assertEquals(publishedAt("v2"), File(cacheFolder.root, NAMES_DATE).readText())
+        assertEquals(1, server.tileRequests.count { it == NAMES })
+        assertEquals(1, server.tileRequests.count { it == OTHER_NAMES })
+    }
+
+    @Test
     fun nameIndex_aBrokenOtherNamesFileLeavesThePrimaryIndexUsable() = runBlocking {
         server.publish(dataset = "v1", tiles = mapOf(ALPS to tileJson("Beatenberg")), names = namesTsv("Beatenberg"))
         server.otherNamesBody = "Not an index"
@@ -246,7 +407,7 @@ class CachingLaunchSiteSnapshotSourceTest {
 
     @Test
     fun nameIndex_anUpgradeOfflineWithAStoredManifestWithoutIndexUsesTheBundledIndex() = runBlocking {
-        // An older app version stored the published manifest of the same dataset, from before the index.
+        // The stored manifest of the same dataset does not list a name index.
         val tiles = mapOf(ALPS to tileJson("Beatenberg"))
         server.publish(dataset = "v1", tiles = tiles)
         source().loadManifest()
@@ -310,9 +471,9 @@ class CachingLaunchSiteSnapshotSourceTest {
         val bundled = bundledSnapshot("2026-12-01", mapOf(ALPS to tileJson("Beatenberg")), namesTsv("Bundled"))
         File(cacheFolder.root, STORED_NAMES).writeText(namesTsv("Stored"))
 
-        File(cacheFolder.root, NAMES_DATE).writeText("2026-10-19")
+        File(cacheFolder.root, NAMES_DATE).writeText(publishedAt("2026-10-19"))
         val olderStored = source(bundled).loadLocalNameIndex()
-        File(cacheFolder.root, NAMES_DATE).writeText("2026-12-08")
+        File(cacheFolder.root, NAMES_DATE).writeText(publishedAt("2026-12-08"))
         val newerStored = source(bundled).loadLocalNameIndex()
 
         assertEquals(listOf("Bundled"), olderStored?.siteNames())
@@ -345,11 +506,18 @@ class CachingLaunchSiteSnapshotSourceTest {
         return BundledLaunchSiteSnapshot { files[it] }
     }
 
-    private fun source(bundled: BundledLaunchSiteSnapshot = BundledLaunchSiteSnapshot { null }) =
+    private fun source(
+        bundled: BundledLaunchSiteSnapshot = BundledLaunchSiteSnapshot { null },
+        mirrored: Boolean = false,
+    ) =
         CachingLaunchSiteSnapshotSource(
-            httpClient = createCloudbaseHttpClient(server.engine, json),
+            download = LaunchSiteSnapshotDownload(
+                httpClient = createCloudbaseHttpClient(server.engine, json),
+                baseUrls = if (mirrored) listOf(BASE_URL, MIRROR_URL) else listOf(BASE_URL),
+                verifier = AndroidLaunchSiteSignatureVerifier(listOf(TEST_KEY)),
+                sha256 = ::sha256,
+            ),
             json = json,
-            baseUrl = BASE_URL,
             cacheDir = cacheFolder.root,
             bundled = bundled,
             refreshScope = refreshScope,
@@ -364,6 +532,9 @@ class CachingLaunchSiteSnapshotSourceTest {
 
     private class FakeSnapshotServer {
         var offline = false
+        var firstOffline = false
+        var firstMissingSignature = false
+        var answerNotModified = false
         var holdNames: CompletableDeferred<Unit>? = null
         var hang = false
         var manifestRequests = 0
@@ -371,42 +542,92 @@ class CachingLaunchSiteSnapshotSourceTest {
         var otherNamesBody: String? = null
         var lastIfNoneMatch: String? = null
         val tileRequests = mutableListOf<String>()
+        val requests = java.util.Collections.synchronizedList(mutableListOf<Pair<String, String>>())
+        val validators = mutableMapOf<String, Pair<String?, String?>>()
+        val firstBodies = mutableMapOf<String, String>()
+        val bodies = mutableMapOf<String, String>()
+        var beforeFile: (String) -> Unit = {}
         private var dataset = ""
-        private var manifest = ""
+        var firstManifest = ""
+            private set
+        private var signature = ByteArray(0)
         private var tiles = emptyMap<String, String>()
 
-        fun publish(dataset: String, tiles: Map<String, String>, names: String? = null, schemaVersion: Int = 2) {
+        fun publish(
+            dataset: String,
+            tiles: Map<String, String>,
+            names: String? = null,
+            schemaVersion: Int = 2,
+            set: String = "combined-by-sa",
+        ) {
             this.dataset = dataset
             this.tiles = if (names == null) tiles else tiles + (NAMES to names) + (OTHER_NAMES to otherNamesTsv(names))
-            manifest = manifestJson(dataset, tiles, names)
-                .replace("\"schemaVersion\":2", "\"schemaVersion\":$schemaVersion")
+            firstManifest = manifestJson(dataset, tiles, names)
+                .replace(""""schemaVersion":2""", """"schemaVersion":$schemaVersion""")
+                .replace("combined-by-sa", set)
+            signature = Signature.getInstance("Ed25519").run {
+                initSign(TEST_KEY_PAIR.private)
+                update(firstManifest.encodeToByteArray())
+                sign()
+            }
         }
 
         val engine = MockEngine { request ->
-            if (offline) throw IOException("offline")
             val path = request.url.encodedPath.removePrefix(BASE_PATH)
-            if (path == "manifest.json") manifestRequests++
-            if (hang) awaitCancellation()
-            if (path == "manifest.json") {
-                lastIfNoneMatch = request.headers[HttpHeaders.IfNoneMatch]
-                respond(manifest, HttpStatusCode.OK, headersOf(HttpHeaders.ETag, "\"$dataset\""))
-            } else {
-                tileRequests += path
-                if (path == NAMES) holdNames?.await()
-                val portalPage = when (path) {
-                    NAMES -> namesBody
-                    OTHER_NAMES -> otherNamesBody
-                    else -> null
+            val host = request.url.host
+            val first = host == FIRST_HOST
+            requests += host to path
+            if (offline || first && firstOffline) throw IOException("offline")
+            when (path) {
+                "manifest.json" -> {
+                    manifestRequests++
+                    if (hang) awaitCancellation()
+                    val etag = request.headers[HttpHeaders.IfNoneMatch]
+                    lastIfNoneMatch = etag
+                    validators[host] = etag to request.headers[HttpHeaders.IfModifiedSince]
+                    if (answerNotModified && etag == "\"$dataset\"") {
+                        respond("", HttpStatusCode.NotModified)
+                    } else {
+                        respond(
+                            if (first) firstBodies[path] ?: firstManifest else firstManifest,
+                            HttpStatusCode.OK,
+                            headersOf(
+                                HttpHeaders.ETag to listOf("\"$dataset\""),
+                                HttpHeaders.LastModified to listOf(LAST_MODIFIED),
+                            ),
+                        )
+                    }
                 }
-                if (portalPage != null) return@MockEngine respond(portalPage, HttpStatusCode.OK)
-                tiles[path]?.let { respond(it, HttpStatusCode.OK) } ?: respond("", HttpStatusCode.NotFound)
+                "manifest.json.sig" -> if (first && firstMissingSignature) {
+                    respond("", HttpStatusCode.NotFound)
+                } else {
+                    respond(signature)
+                }
+                else -> {
+                    tileRequests += path
+                    beforeFile(path)
+                    if (path == NAMES) holdNames?.await()
+                    val override = when (path) {
+                        NAMES -> namesBody
+                        OTHER_NAMES -> otherNamesBody
+                        else -> null
+                    }
+                    val body = firstBodies[path]?.takeIf { first } ?: bodies[path] ?: override ?: tiles[path]
+                    body?.let { respond(it) } ?: respond("", HttpStatusCode.NotFound)
+                }
             }
         }
     }
 
     private companion object {
         const val BASE_PATH = "/v2/combined-by-sa/"
-        const val BASE_URL = "https://snapshot.test$BASE_PATH"
+        const val FIRST_HOST = "snapshot.test"
+        const val SECOND_HOST = "mirror.test"
+        const val BASE_URL = "https://$FIRST_HOST$BASE_PATH"
+        const val MIRROR_URL = "https://$SECOND_HOST$BASE_PATH"
+        const val LAST_MODIFIED = "Tue, 29 Dec 2026 10:00:00 GMT"
+        val TEST_KEY_PAIR = KeyPairGenerator.getInstance("Ed25519").generateKeyPair()
+        val TEST_KEY = Base64.getEncoder().encodeToString(TEST_KEY_PAIR.public.encoded)
         const val ALPS = "launches/68/93.json"
         const val BERLIN = "launches/71/96.json"
         const val NAMES = "launches/names.tsv"
@@ -429,17 +650,22 @@ class CachingLaunchSiteSnapshotSourceTest {
 
         fun manifestJson(dataset: String, tiles: Map<String, String>, names: String? = null): String {
             val entries = tiles.entries.joinToString(",") { (path, body) ->
-                """{"path":"$path","sha256":"${sha256(body)}","south":46,"west":6,"north":48,"east":8}"""
+                """{"path":"$path","sha256":"${hashText(body)}","south":46,"west":6,"north":48,"east":8}"""
             }
             val nameFiles = names?.let {
-                """"names":{"path":"$NAMES","sha256":"${sha256(it)}"},""" +
-                    """"otherNames":{"path":"$OTHER_NAMES","sha256":"${sha256(otherNamesTsv(it))}"},"""
+                """"names":{"path":"$NAMES","sha256":"${hashText(it)}"},""" +
+                    """"otherNames":{"path":"$OTHER_NAMES","sha256":"${hashText(otherNamesTsv(it))}"},"""
             }.orEmpty()
-            return """{"schemaVersion":2,"generatedAt":"$dataset",""" +
+            return """{"schemaVersion":2,"set":"combined-by-sa","generatedAt":"${publishedAt(dataset)}",""" +
                 """"launches":{"datasetId":"$dataset",$nameFiles"tiles":[$entries]}}"""
         }
 
-        fun sha256(body: String): String = MessageDigest.getInstance("SHA-256")
+        fun publishedAt(dataset: String): String = when {
+            dataset.startsWith("2026-") -> "${dataset}T00:00:00.000Z"
+            else -> "2026-11-0${(dataset.removePrefix("v").toIntOrNull() ?: 0) + 1}T00:00:00.000Z"
+        }
+
+        fun hashText(body: String): String = MessageDigest.getInstance("SHA-256")
             .digest(body.encodeToByteArray())
             .joinToString("") { "%02x".format(it) }
     }

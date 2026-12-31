@@ -11,7 +11,11 @@ import java.io.Closeable
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.SocketException
+import java.security.KeyPair
+import java.security.KeyPairGenerator
 import java.security.MessageDigest
+import java.security.Signature
+import java.util.Base64
 import kotlin.concurrent.thread
 
 /** The build gets the launch sites of the APK from the published files (buildSrc), or none of them. */
@@ -94,21 +98,22 @@ class LaunchSitesDownloadTest {
     }
 
     @Test
-    fun aSetPublishedInBetweenIsLoadedAgain() {
+    fun aSetPublishedInBetweenFallsBackToTheOtherAddressOnce() {
         first.files = published() + (GEOJSON to "{}")
-        first.onRequest = { if (first.requests.count { it == MANIFEST } == 2) first.files = published() }
+        second.files = published(key = KEYS.last())
 
         assertEquals(TILES.size + 3, load().files.size)
-        assertEquals(emptyList<String>(), second.requests)
+        assertEquals(1, first.requests.count { it == MANIFEST })
+        assertEquals(1, second.requests.count { it == MANIFEST })
     }
 
     @Test
-    fun aFailingServerIsAskedTwiceAndAMissingFileOnce() {
+    fun aFailingServerAndAMissingFileAreAskedOnce() {
         first.failure = 503
 
         val error = assertThrows(LaunchSitesUnavailableException::class.java) { load() }
 
-        assertEquals(listOf(MANIFEST, MANIFEST), first.requests)
+        assertEquals(listOf(MANIFEST), first.requests)
         assertEquals(listOf(MANIFEST), second.requests)
         val message = error.message.orEmpty()
         assertTrue(message, "HTTP 503" in message && "HTTP 404" in message)
@@ -118,6 +123,9 @@ class LaunchSitesDownloadTest {
     fun aSetThatIsNotCompleteAndCorrectIsRefused() {
         val cases = mapOf(
             "HTTP 404" to published() - NAMES,
+            "HTTP 404 for ${first.address}/$SIGNATURE" to published() - SIGNATURE,
+            "signature is invalid" to published().let { it + (MANIFEST to it.getValue(MANIFEST) + "\n") },
+            "unexpected set" to published { it.replace("combined-by-sa", "another-set") },
             "names.tsv is not the file" to published() + (NAMES to NAMES_TEXT.replace("Alp", "Alb")),
             "more than the expected" to published() + (NAMES to NAMES_TEXT + "more"),
             "launches.geojson is not the file" to published() + (GEOJSON to GEOJSON_TEXT.replace("Alp", "Alb")),
@@ -132,7 +140,7 @@ class LaunchSitesDownloadTest {
             "unknown sources" to published { it.replace("\"key\":\"pge\"", "\"key\":\"abc\"") },
             "is in no tile" to published { it.replace("\"south\":46", "\"south\":47.4") },
             "\"sources\" is missing" to published { it.replace("\"sources\"", "\"origins\"") },
-            "not readable" to published() + (MANIFEST to "{"),
+            "not readable" to published { "{" },
         )
         cases.forEach { (reason, files) ->
             first.files = files
@@ -145,7 +153,11 @@ class LaunchSitesDownloadTest {
     }
 
     private fun load(minLaunches: Int = 5) =
-        LaunchSitesDownload(listOf(first.address, second.address), minLaunches, pauseMillis = 1).load()
+        LaunchSitesDownload(
+            listOf(first.address, second.address),
+            minLaunches,
+            spkiKeys = KEYS.map { Base64.getEncoder().encodeToString(it.public.encoded) },
+        ).load()
 
     /** Answers every request with the text of [files] at that path. */
     private class FilesServer : Closeable {
@@ -165,7 +177,8 @@ class LaunchSitesDownloadTest {
                         while (!lines.readLine().isNullOrEmpty()) Unit
                         requests += path
                         onRequest()
-                        val body = files[path].orEmpty().encodeToByteArray()
+                        val text = files[path].orEmpty()
+                        val body = if (path == SIGNATURE) Base64.getDecoder().decode(text) else text.encodeToByteArray()
                         val status = failure ?: if (path in files) 200 else 404
                         val head = "HTTP/1.1 $status S\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n"
                         client.getOutputStream().write(head.encodeToByteArray() + body)
@@ -182,6 +195,8 @@ class LaunchSitesDownloadTest {
     @Suppress("MaxLineLength") // The files as they are published.
     private companion object {
         const val MANIFEST = "manifest.json"
+        const val SIGNATURE = "manifest.json.sig"
+        val KEYS = List(2) { KeyPairGenerator.getInstance("Ed25519").generateKeyPair() }
         const val GEOJSON = "launches.geojson"
         const val NAMES = "launches/names.tsv"
         const val OTHER_NAMES = "launches/other-names.tsv"
@@ -215,18 +230,25 @@ class LaunchSitesDownloadTest {
         val DOWNLOADS = """"ids":{"path":"launches/ids.tsv"},"geojson":{"path":"$GEOJSON",${size(GEOJSON_TEXT)}},"csv":{"path":"launches.csv"},"""
 
         /** The published files, with a manifest changed by [change]. */
-        fun published(change: (String) -> String = { it }): Map<String, String> {
+        fun published(key: KeyPair = KEYS.first(), change: (String) -> String = { it }): Map<String, String> {
             val tiles = TILES.entries.joinToString(",") { (path, text) ->
                 val (south, west) = path.removePrefix("launches/").removeSuffix(".json").split("/").map { it.toInt() * 2 }
                     .let { (row, column) -> row - 90 to column - 180 }
                 """{"path":"$path","south":$south,"west":$west,"north":${south + 2},"east":${west + 2},"count":${text.split("\"lat\"").size - 1},${size(text)}}"""
             }
-            val manifest = """{"schemaVersion":2,"generatedAt":"2026-12-01T00:00:00.000Z","sources":[""" +
+            val manifest = """{"schemaVersion":2,"set":"combined-by-sa","generatedAt":"2026-12-01T00:00:00.000Z","sources":[""" +
                 """{"key":"pge","name":"S","attributionShort":"© S"},{"key":"ffvl","name":"F","attributionShort":"© F"}],""" +
                 """"launches":{"count":5,$DOWNLOADS"names":{"path":"$NAMES","entryCount":5,${size(NAMES_TEXT)}},""" +
                 """"otherNames":{"path":"$OTHER_NAMES",${size(OTHER_NAMES_TEXT)}},"tiles":[$tiles]}$LANDINGS}"""
+            val signed = change(manifest)
+            val signature = Signature.getInstance("Ed25519").run {
+                initSign(key.private)
+                update(signed.encodeToByteArray())
+                sign()
+            }
             return mapOf(
-                MANIFEST to change(manifest),
+                MANIFEST to signed,
+                SIGNATURE to Base64.getEncoder().encodeToString(signature),
                 GEOJSON to GEOJSON_TEXT,
                 NAMES to NAMES_TEXT,
                 OTHER_NAMES to OTHER_NAMES_TEXT,

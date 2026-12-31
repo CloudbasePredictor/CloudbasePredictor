@@ -1,9 +1,11 @@
 package com.cloudbasepredictor.data.launch
 
 import kotlinx.serialization.Serializable
+import kotlin.time.Instant
 
-/** Where the repository launch-sites publishes the combined database of launches; both apps read it from there. */
+/** Where the launch-sites repository publishes the combined database, in request order. */
 const val PUBLISHED_LAUNCH_SITES_URL = "https://cloudbasepredictor.github.io/launch-sites/v2/combined-by-sa/"
+val PUBLISHED_LAUNCH_SITES_URLS = listOf(PUBLISHED_LAUNCH_SITES_URL, "https://openlaunches.org/v2/combined-by-sa/")
 
 /**
  * Parsed `manifest.json` of the combined launch-site database, format 2. The apps read this file and the tiles of
@@ -13,18 +15,24 @@ const val PUBLISHED_LAUNCH_SITES_URL = "https://cloudbasepredictor.github.io/lau
 @Serializable
 class LaunchSiteSnapshotManifest(
     val schemaVersion: Int = 0,
+    val set: String = "",
     val generatedAt: String = "",
     val sources: List<LaunchSiteSnapshotSourceInfo> = emptyList(),
     val launches: LaunchSiteSnapshotSection = LaunchSiteSnapshotSection(),
 ) {
+    val publishedAt: Instant get() = Instant.parse(generatedAt)
+
     /** Keeps the first usable tile at each path. Refuses an unsupported format or a map with no usable tiles. */
     fun requireUsable(): LaunchSiteSnapshotManifest {
         require(schemaVersion == SCHEMA_VERSION) { "The launch-site manifest has format $schemaVersion." }
+        require(set == PUBLISHED_SET) { "Unexpected launch-site manifest set." }
+        require(Instant.parseOrNull(generatedAt) != null) { "Invalid launch-site manifest date." }
         val paths = HashSet<String>()
         val tiles = launches.tiles.filter { it.isUsable() && paths.add(it.path) }
         require(tiles.isNotEmpty()) { "The launch-site manifest lists no usable tiles." }
         return if (tiles.size == launches.tiles.size) this else LaunchSiteSnapshotManifest(
             schemaVersion = schemaVersion,
+            set = set,
             generatedAt = generatedAt,
             sources = sources,
             launches = LaunchSiteSnapshotSection(
@@ -39,6 +47,7 @@ class LaunchSiteSnapshotManifest(
 
     companion object {
         const val SCHEMA_VERSION = 2
+        private const val PUBLISHED_SET = "combined-by-sa"
     }
 }
 

@@ -56,7 +56,8 @@ class LaunchSiteSnapshotModelsTest {
     fun refusesManifestWithOnlyUnusableTiles() {
         assertFailsWith<IllegalArgumentException> {
             json.decodeFromString<LaunchSiteSnapshotManifest>(
-                """{"schemaVersion":2,"launches":{"tiles":[{}]}}""",
+                """{"schemaVersion":2,"set":"combined-by-sa","generatedAt":"2026-12-29T09:43:57.000Z",""" +
+                    """"launches":{"tiles":[{}]}}""",
             ).requireUsable()
         }
     }
@@ -70,6 +71,7 @@ class LaunchSiteSnapshotModelsTest {
         )
         val mixed = LaunchSiteSnapshotManifest(
             schemaVersion = manifest.schemaVersion,
+            set = manifest.set,
             generatedAt = manifest.generatedAt,
             sources = manifest.sources,
             launches = LaunchSiteSnapshotSection(
@@ -208,6 +210,7 @@ class LaunchSiteSnapshotModelsTest {
         val MANIFEST_JSON = """
             {
               "schemaVersion": 2,
+              "set": "combined-by-sa",
               "generatedAt": "2026-12-29T09:43:57.000Z",
               "sources": [
                 { "key": "pge", "name": "ParaglidingEarth", "url": "https://paragliding.earth/",

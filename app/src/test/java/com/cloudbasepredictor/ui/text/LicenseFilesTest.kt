@@ -10,7 +10,9 @@ class LicenseFilesTest {
     @Test
     fun androidNamesItsLibraries() {
         val text = notices("androidMain")
-        listOf("MapLibre Native", "MapLibre Compose", "SLF4J", "OkHttp").forEach { assertTrue(it, it in text) }
+        listOf("MapLibre Native", "MapLibre Compose", "SLF4J", "OkHttp", "Bouncy Castle").forEach {
+            assertTrue(it, it in text)
+        }
         listOf("metal-cpp", "MapLibre GL JS", "Skia", "Emscripten").forEach { assertFalse(it, it in text) }
     }
 
@@ -28,7 +30,7 @@ class LicenseFilesTest {
             "MapLibre GL JS", "js-joda", "Skia", "Emscripten",
             "quickselect", "cheap-ruler", "grid-index", "buffer", "node-buffer-more-ints", "wreck",
         ).forEach { assertTrue(it, it in sections) }
-        listOf("metal-cpp", "MapLibre Native", "OkHttp").forEach { assertFalse(it, it in text) }
+        listOf("metal-cpp", "MapLibre Native", "OkHttp", "Bouncy Castle").forEach { assertFalse(it, it in text) }
     }
 
     private fun notices(sourceSet: String): String = listOf(

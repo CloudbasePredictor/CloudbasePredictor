@@ -19,8 +19,29 @@ import { pageNow } from "./page-clock.mjs";
 const MAP_STYLE_HOST = "tiles.openfreemap.org";
 const GEOCODING_HOST = "geocoding-api.open-meteo.com";
 const OTHER_MAP_HOSTS = ["tile.opentopomap.org", "gibs.earthdata.nasa.gov", "server.arcgisonline.com"];
-/** Where the app finds the launch sites: the site of the repository launch-sites. */
-const LAUNCH_SITES_URL = "https://cloudbasepredictor.github.io/launch-sites/v2/combined-by-sa/";
+const LAUNCH_SITES_URLS = [
+  "https://cloudbasepredictor.github.io/launch-sites/v2/combined-by-sa/",
+  "https://openlaunches.org/v2/combined-by-sa/",
+];
+const MOCK_LAUNCH_SITES_SIGNATURE = Buffer.alloc(64);
+
+// Only gate pages accept the dummy signature. Digests and all other verification still use WebCrypto.
+export function installMockLaunchSiteVerification(client) {
+  return client.send("Page.addScriptToEvaluateOnNewDocument", {
+    source: `(() => {
+      const subtle = globalThis.crypto?.subtle;
+      if (!subtle) return;
+      const verify = subtle.verify.bind(subtle);
+      subtle.verify = (algorithm, key, signature, data) => {
+        if (algorithm === "Ed25519" && signature.byteLength === 64 &&
+            new Uint8Array(signature).every(byte => byte === 0)) {
+          return Promise.resolve(true);
+        }
+        return verify(algorithm, key, signature, data);
+      };
+    })();`,
+  });
+}
 // Nothing outside the distribution answers for real, so an outage elsewhere cannot fail this gate.
 export const EXTERNAL_REQUESTS = [{ urlPattern: "https://*", requestStage: "Request" }];
 // One transparent pixel.
@@ -149,6 +170,7 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
   }
   const method = params.request.method;
   const isPreflight = method === "OPTIONS";
+  const launchSitesBase = LAUNCH_SITES_URLS.find(base => url.href.startsWith(base));
   let body;
   if (url.hostname === "api.open-meteo.com" && MODEL_RUN_PATH.test(url.pathname)) {
     await fulfillModelRunRequest(client, params, url, state);
@@ -199,14 +221,16 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
       return;
     }
     body = isPreflight ? "{}" : terrainCellBody(Number(south), Number(west));
-  } else if (url.href.startsWith(LAUNCH_SITES_URL)) {
-    const path = url.pathname.slice(new URL(LAUNCH_SITES_URL).pathname.length);
+  } else if (launchSitesBase) {
+    const path = url.pathname.slice(new URL(launchSitesBase).pathname.length);
     if (!isPreflight) state.launchSiteRequests.push(path);
     if (state.offline) {
       await client.send("Fetch.failRequest", { requestId: params.requestId, errorReason: "InternetDisconnected" });
       return;
     }
-    body = isPreflight ? "{}" : readFileSync(join(launchSitesFixtureDirectory, path), "utf8");
+    body = isPreflight ? "{}" : path === "manifest.json.sig"
+      ? MOCK_LAUNCH_SITES_SIGNATURE
+      : readFileSync(join(launchSitesFixtureDirectory, path));
   } else if (url.hostname === MAP_STYLE_HOST) {
     const isTile = url.pathname.startsWith("/styles/tile/");
     if (state.mapProvider === "style-down" || (isTile && state.mapProvider === "tiles-down")) {
@@ -239,11 +263,17 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
       { name: "Access-Control-Allow-Methods", value: "GET, OPTIONS" },
       { name: "Access-Control-Allow-Origin", value: "*" },
       { name: "Cache-Control", value: "no-store" },
-      { name: "Content-Type", value: body === MAP_TILE ? "image/png" : "application/json; charset=utf-8" },
+      { name: "Content-Type", value: responseContentType(body) },
       { name: "Timing-Allow-Origin", value: "*" },
     ],
     body: Buffer.from(body, body === MAP_TILE ? "base64" : "utf8").toString("base64"),
   });
+}
+
+function responseContentType(body) {
+  if (body === MAP_TILE) return "image/png";
+  if (body === MOCK_LAUNCH_SITES_SIGNATURE) return "application/octet-stream";
+  return "application/json; charset=utf-8";
 }
 
 /** Towns of the mock geocoder: one town whose name starts with the typed text, none for anything else. */

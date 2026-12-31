@@ -119,6 +119,11 @@ export async function exerciseLaunchSites(client, appUrl, apiMocks) {
     launchRequests.join(", "),
   );
   check(
+    "launch-site manifest signature is fetched once",
+    count((path) => path === "manifest.json.sig") === 1,
+    launchRequests.join(", "),
+  );
+  check(
     "only tiles of launches are fetched, each once",
     count((path) => path.startsWith("launches/")) > 0 &&
       count((path) => path.startsWith("landings")) === 0 &&
