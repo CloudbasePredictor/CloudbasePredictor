@@ -20,7 +20,7 @@ const MAP_STYLE_HOST = "tiles.openfreemap.org";
 const GEOCODING_HOST = "geocoding-api.open-meteo.com";
 const OTHER_MAP_HOSTS = ["tile.opentopomap.org", "gibs.earthdata.nasa.gov", "server.arcgisonline.com"];
 const LAUNCH_SITES_URLS = [
-  "https://cloudbasepredictor.github.io/launch-sites/v2/",
+  "https://open-paragliding.github.io/launch-sites/v2/",
   "https://openlaunches.org/v2/",
 ];
 const MOCK_LAUNCH_SITES_SIGNATURE = Buffer.alloc(64);

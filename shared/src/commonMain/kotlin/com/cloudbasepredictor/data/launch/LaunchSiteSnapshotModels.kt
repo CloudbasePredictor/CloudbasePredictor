@@ -5,7 +5,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlin.time.Instant
 
 /** Where the launch-sites repository publishes the combined database, in request order. */
-const val PUBLISHED_LAUNCH_SITES_URL = "https://cloudbasepredictor.github.io/launch-sites/v2/combined-by-sa/"
+const val PUBLISHED_LAUNCH_SITES_URL = "https://open-paragliding.github.io/launch-sites/v2/combined-by-sa/"
 val PUBLISHED_LAUNCH_SITES_URLS = listOf(PUBLISHED_LAUNCH_SITES_URL, "https://openlaunches.org/v2/combined-by-sa/")
 
 /**

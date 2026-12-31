@@ -25,13 +25,13 @@ class BrowserLaunchSiteCryptoTest {
     }
 
     @Test
-    fun unsignedCompatibilityRequiresThePrimaryAddressAndItsOwnOrigin() {
+    fun unsignedCompatibilityRequiresThePrimaryAddressAndThePublishedApp() {
         val (primary, mirror) = PUBLISHED_LAUNCH_SITES_URLS
-        val primaryOrigin = "https://cloudbasepredictor.github.io"
+        val publishedApp = "https://cloudbasepredictor.github.io"
         val otherOrigin = "https://openlaunches.org"
-        assertTrue(allowsUnsignedLaunchSiteManifest(primary, primaryOrigin))
+        assertTrue(allowsUnsignedLaunchSiteManifest(primary, publishedApp))
         assertFalse(allowsUnsignedLaunchSiteManifest(primary, otherOrigin))
-        assertFalse(allowsUnsignedLaunchSiteManifest(mirror, primaryOrigin))
+        assertFalse(allowsUnsignedLaunchSiteManifest(mirror, publishedApp))
         assertFalse(allowsUnsignedLaunchSiteManifest(mirror, otherOrigin))
     }
 

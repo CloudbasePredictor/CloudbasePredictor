@@ -4,7 +4,7 @@ AntiFeatures:
       imagery service.
   TetheredNet:
     en-US: Forecasts use the fixed Open-Meteo API endpoint. Launch sites use
-      cloudbasepredictor.github.io, with openlaunches.org as the fallback. Terrain
+      open-paragliding.github.io, with openlaunches.org as the fallback. Terrain
       heights use the project's files at cloudbasepredictor.github.io. Bundled map layers use
       fixed hosted services from OpenFreeMap, OpenTopoMap, NASA GIBS, and Esri World
       Imagery. Users can choose between bundled map layers and can disable launch sites,

@@ -22,7 +22,7 @@ object LaunchSiteSources {
 
     /** The licences of the sources and what was changed in their data. */
     const val NOTICE_NAME = "NOTICE"
-    const val NOTICE_URL = "https://cloudbasepredictor.github.io/launch-sites/v2/combined-by-sa/NOTICE.txt"
+    const val NOTICE_URL = "https://open-paragliding.github.io/launch-sites/v2/combined-by-sa/NOTICE.txt"
 
     val all = listOf(
         LaunchSiteSource(

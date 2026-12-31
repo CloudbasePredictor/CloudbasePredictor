@@ -3,7 +3,7 @@
 import { execFileSync } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 
-export const REPOSITORY = "https://github.com/CloudbasePredictor/launch-sites";
+export const REPOSITORY = "https://github.com/open-paragliding/launch-sites";
 const ATTEMPTS = 3;
 
 export async function retry(action) {

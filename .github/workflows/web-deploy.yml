@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       launch-sites-ref:
-        description: Commit on master of CloudbasePredictor/launch-sites to take the launch sites from.
+        description: Commit on master of open-paragliding/launch-sites to take the launch sites from.
         type: string
         default: master
 

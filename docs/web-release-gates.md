@@ -502,12 +502,13 @@ not reported as a stale site.
 
 ## Where the launch sites come from
 
-Both apps read format 2 of [launch-sites](https://github.com/CloudbasePredictor/launch-sites),
+Both apps read format 2 of [launch-sites](https://github.com/open-paragliding/launch-sites),
 the launches of ParaglidingEarth, FFVL and HPGT flysteder in one set, straight from
-`https://cloudbasepredictor.github.io/launch-sites/v2/combined-by-sa/`, with
+`https://open-paragliding.github.io/launch-sites/v2/combined-by-sa/`, with
 `https://openlaunches.org/v2/combined-by-sa/` as a fallback. Both apps verify the manifest's
 Ed25519 signature and the SHA-256 of every tile, name file and English translation document they read.
-A browser without Ed25519 can use the GitHub Pages manifest when the app is served from that same origin.
+A browser without Ed25519 can use the GitHub Pages manifest when the app is served from
+`https://cloudbasepredictor.github.io`: both sites belong to this project.
 When neither address has a file matching the manifest, a hash mismatch lets the next
 viewport or search load recheck the manifest five minutes after the last manifest request.
 The apps try GitHub Pages first again after ten minutes on the fallback address.
@@ -524,7 +525,7 @@ The site of this repository goes on publishing format 1, which only versions of 
 up to 1.12.1 read. The rest of this section is about that copy.
 
 The data and the script that builds its files are in the public repository
-[launch-sites](https://github.com/CloudbasePredictor/launch-sites), which also asks the
+[launch-sites](https://github.com/open-paragliding/launch-sites), which also asks the
 source, ParaglidingEarth, for new data. Nothing here does. Every deploy runs
 
 ```bash
