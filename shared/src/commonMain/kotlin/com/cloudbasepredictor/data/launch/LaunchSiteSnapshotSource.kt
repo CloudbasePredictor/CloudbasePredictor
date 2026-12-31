@@ -16,15 +16,14 @@ interface LaunchSiteSnapshotSource {
 
     suspend fun loadTile(tile: LaunchSiteSnapshotTile): LaunchSiteTileFile
 
-    /** Reads an English index or area file. A null [index] restricts the read to the stored area file. */
     suspend fun <T : Any> loadTranslationFile(
-        index: LaunchSiteSnapshotFile?,
         file: LaunchSiteSnapshotFile,
+        localOnly: Boolean,
         parse: (ByteArray) -> T,
-    ): LaunchSiteTranslationRead<T> = error("This launch-site source has no translation files.")
+    ): T? = null
 
-    /** Keeps only files listed by the verified English index, including the index itself. */
-    suspend fun retainTranslationFiles(index: LaunchSiteSnapshotFile, paths: Set<String>) = Unit
+    /** Keeps the named children (or their ancestors). True when the source has a persistent cache. */
+    suspend fun pruneTranslations(directory: String, keep: Set<String>): Boolean = false
 
     /**
      * The name index that [manifest] names, parsed and checked by [LaunchSiteNameIndex.parse],
@@ -40,6 +39,3 @@ interface LaunchSiteSnapshotSource {
      */
     suspend fun loadLocalNameIndex(): LaunchSiteNameIndex? = null
 }
-
-/** A translation document read from the current publication or a locally stored fallback. */
-class LaunchSiteTranslationRead<T : Any>(val value: T, val isCurrent: Boolean = true)

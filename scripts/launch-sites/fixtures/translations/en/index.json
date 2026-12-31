@@ -3,7 +3,6 @@
   "files": [
     {
       "source": "ffvl",
-      "area": "46_10_2",
       "count": 2,
       "path": "ffvl/46_10_2.json",
       "bytes": 214,
@@ -11,7 +10,6 @@
     },
     {
       "source": "pge",
-      "area": "46_10_2",
       "count": 1,
       "path": "pge/46_10_2.json",
       "bytes": 126,

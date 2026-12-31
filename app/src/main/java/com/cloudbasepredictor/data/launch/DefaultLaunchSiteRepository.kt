@@ -8,6 +8,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.flowOn
 
 /**
  * Android launch sites: the shared snapshot repository on the IO dispatcher, skipped entirely while
@@ -25,8 +26,7 @@ class DefaultLaunchSiteRepository @Inject constructor(
         return sites.takeIf { userPreferences.showLaunchSites.value }.orEmpty()
     }
 
-    override suspend fun loadTranslatedSite(site: ParaglidingLaunchSite, appLanguage: String): ParaglidingLaunchSite =
-        withContext(ioDispatcher) { snapshotRepository.loadTranslatedSite(site, appLanguage) }
+    override fun translations(language: String) = snapshotRepository.translations(language).flowOn(ioDispatcher)
 
     override suspend fun loadLaunchSites(bounds: LaunchSiteBounds): LoadedLaunchSites {
         val hidden = LoadedLaunchSites(emptyList(), isComplete = true)

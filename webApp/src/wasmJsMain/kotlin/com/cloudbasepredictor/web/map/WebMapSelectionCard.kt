@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.web.map
 
 import com.cloudbasepredictor.model.LaunchTextLanguages
+import com.cloudbasepredictor.model.LaunchTextCatalog
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.ui.places.LaunchSiteCardContent
 import com.cloudbasepredictor.ui.places.NearMeCard
@@ -144,6 +145,7 @@ internal class WebMapSelectionCard(
             rowTexts = strings.placeSheets.sheet.rows,
             texts = strings.launchSiteCard,
             translated = state.translatedLaunchTexts,
+            catalog = state.translationCatalog ?: LaunchTextCatalog(strings.launchSiteCard.languageTag),
         )
         // The map renders often; a card that says the same keeps its place in the text.
         if (content == launchSite) return

@@ -1,6 +1,7 @@
 package com.cloudbasepredictor.ui.places
 
 import com.cloudbasepredictor.data.units.AltitudeUnit
+import com.cloudbasepredictor.model.LaunchTextCatalog
 import com.cloudbasepredictor.model.LaunchSiteText
 import com.cloudbasepredictor.model.LaunchSiteTopic
 import com.cloudbasepredictor.model.LaunchTextLanguages
@@ -24,6 +25,18 @@ class LaunchTextTranslationTest {
         assertNull(text("fr-ca").translationLanguages("fr-FR"))
         assertNull(text("zh").translationLanguages("zh-CN"), "the script is not told")
         assertNull(text("en-gb").translationLanguages("de"))
+    }
+
+    @Test
+    fun aLocalTranslationCanReplaceAnEnglishOriginalAndMatchesChineseScripts() {
+        val original = text("en-GB").copy(id = "text", translation = null)
+        val site = LaunchSitePreviewData.sparse.copy(texts = listOf(original))
+        val options = listOf("zh-Hans", "zh-Hant", "en").associateWith { tag ->
+            mapOf("text" to LaunchTextTranslation("in $tag", false, tag))
+        }
+        val catalog = LaunchTextCatalog("zh-TW", options)
+        assertEquals("zh-Hant", catalog.applyTo(site).texts.single().translation?.language)
+        assertNull(LaunchTextCatalog("en-US", options).applyTo(site).texts.single().translation)
     }
 
     @Test
@@ -67,7 +80,7 @@ class LaunchTextTranslationTest {
     @Test
     fun theMarkNamesEnglishInAGermanCard_andOnlyLabelsMachineTranslationsAsSuch() {
         val machine = text("fr")
-        val human = machine.copy(englishTranslation = LaunchTextTranslation("By a person", isMachine = false))
+        val human = machine.copy(translation = LaunchTextTranslation("By a person", isMachine = false))
         val translated = setOf(assertNotNull(machine.translationLanguages("de")))
 
         val card = card("de", translated, machine, human)
@@ -102,7 +115,7 @@ class LaunchTextTranslationTest {
 
     private fun text(language: String?) = LaunchSiteText(
         LaunchSiteTopic.DESCRIPTION, "FFVL", language, "original",
-        englishTranslation = LaunchTextTranslation("In English", isMachine = true),
+        translation = LaunchTextTranslation("In English", isMachine = true),
     )
 
     private fun card(app: String, translated: Set<LaunchTextLanguages>, vararg texts: LaunchSiteText) =

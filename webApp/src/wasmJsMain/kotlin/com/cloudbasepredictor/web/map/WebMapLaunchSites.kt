@@ -1,14 +1,19 @@
 package com.cloudbasepredictor.web.map
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.cloudbasepredictor.data.language.AppLanguage
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
+import com.cloudbasepredictor.model.LaunchTextCatalog
+import com.cloudbasepredictor.web.i18n.browserLanguageTag
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 
@@ -30,6 +35,18 @@ internal fun rememberLaunchSites(
         }
     }
     return launchSites
+}
+
+@Composable
+internal fun rememberLaunchTranslations(
+    repository: LaunchSiteRepository, isShown: Boolean, appLanguage: AppLanguage,
+): LaunchTextCatalog? {
+    val language = appLanguage.languageTag ?: browserLanguageTag() ?: "en"
+    val flow = remember(repository, isShown, language) {
+        if (isShown) repository.translations(language) else emptyFlow()
+    }
+    val catalog by flow.collectAsState(initial = null)
+    return catalog?.takeIf { isShown && it.language == language }
 }
 
 /** Shows partial results immediately and retries the same bounds on a return of the network. */

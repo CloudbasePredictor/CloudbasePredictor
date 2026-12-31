@@ -124,7 +124,7 @@ class LaunchSiteSnapshotDownload(
     }
 
     private fun refreshDue(): Boolean =
-        refreshRequested && nowMillis() - lastManifestRequest >= MANIFEST_REFRESH_MILLIS
+        refreshRequested && nowMillis() - lastManifestRequest >= LAUNCH_SITE_RECHECK_MILLIS
 
     inner class AddressAttempt internal constructor(val address: String, private val shortTimeout: Boolean) {
         suspend fun get(
@@ -212,7 +212,6 @@ class LaunchSiteSnapshotDownload(
         private const val SIGNATURE_BYTES = 64
         private const val MAX_RESPONSE_BYTES = 10_000_000L
         private const val FIRST_REQUEST_TIMEOUT_MILLIS = 20_000L
-        private const val MANIFEST_REFRESH_MILLIS = 300_000L
         private const val MIRROR_PREFERENCE_MILLIS = 600_000L
     }
 }
@@ -231,3 +230,5 @@ class SnapshotResponse(val status: HttpStatusCode, val headers: Headers, private
         return bytes
     }
 }
+
+internal const val LAUNCH_SITE_RECHECK_MILLIS = 300_000L

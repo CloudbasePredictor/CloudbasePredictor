@@ -55,6 +55,7 @@ import com.cloudbasepredictor.R
 import com.cloudbasepredictor.data.units.AltitudeUnit
 import com.cloudbasepredictor.model.LaunchSiteActivity
 import com.cloudbasepredictor.model.LaunchSiteTopic
+import com.cloudbasepredictor.model.LaunchTextCatalog
 import com.cloudbasepredictor.model.LaunchTextLanguages
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
@@ -67,7 +68,6 @@ import com.cloudbasepredictor.ui.places.LaunchSiteCreditLine
 import com.cloudbasepredictor.ui.places.LaunchSiteStatusChip
 import com.cloudbasepredictor.ui.places.WindRoseImage
 import com.cloudbasepredictor.ui.places.launchSiteCardContent
-import com.cloudbasepredictor.ui.places.rememberLaunchSiteCardTranslations
 import com.cloudbasepredictor.ui.preview.LaunchSitePreviewData
 import com.cloudbasepredictor.ui.theme.CloudbasePredictorTheme
 
@@ -88,13 +88,17 @@ internal fun LaunchSiteCard(
     /** The languages whose translation is shown in the place of the original. */
     translatedTexts: Set<LaunchTextLanguages> = emptySet(),
     onTextsTranslated: (Set<LaunchTextLanguages>, Boolean) -> Unit = { _, _ -> },
-    loadTranslations: suspend (ParaglidingLaunchSite, String) -> ParaglidingLaunchSite = { site, _ -> site },
+    translationCatalog: LaunchTextCatalog? = null,
 ) {
     val rowTexts = rememberPlacesSheetStrings().rows
     val cardTexts = rememberLaunchSiteCardTexts()
-    val site = rememberLaunchSiteCardTranslations(launchSite, cardTexts.languageTag, loadTranslations) ?: launchSite
-    val content = remember(site, favoritePlace?.name, altitudeUnit, rowTexts, cardTexts, translatedTexts) {
-        launchSiteCardContent(site, favoritePlace?.name, altitudeUnit, rowTexts, cardTexts, translatedTexts)
+    val content = remember(
+        launchSite, favoritePlace?.name, altitudeUnit, rowTexts, cardTexts, translatedTexts, translationCatalog,
+    ) {
+        launchSiteCardContent(
+            launchSite, favoritePlace?.name, altitudeUnit, rowTexts, cardTexts, translatedTexts,
+            translationCatalog ?: LaunchTextCatalog(cardTexts.languageTag),
+        )
     }
     var isOpen by rememberSaveable(launchSite.id) { mutableStateOf(startsOpen) }
 

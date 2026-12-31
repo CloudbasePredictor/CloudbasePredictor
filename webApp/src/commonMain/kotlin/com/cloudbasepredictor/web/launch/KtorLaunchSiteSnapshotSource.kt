@@ -9,7 +9,6 @@ import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotManifest
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotSource
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotTile
 import com.cloudbasepredictor.data.launch.LaunchSiteTileFile
-import com.cloudbasepredictor.data.launch.LaunchSiteTranslationRead
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 
@@ -38,14 +37,10 @@ class KtorLaunchSiteSnapshotSource(
         )
 
     override suspend fun <T : Any> loadTranslationFile(
-        index: LaunchSiteSnapshotFile?,
         file: LaunchSiteSnapshotFile,
+        localOnly: Boolean,
         parse: (ByteArray) -> T,
-    ): LaunchSiteTranslationRead<T> {
-        requireNotNull(index) { "No local translation index." }
-        val bytes = download.loadFile(file.path, LAUNCH_TRANSLATION_PATH_PATTERN, file.sha256)
-        return LaunchSiteTranslationRead(parse(bytes))
-    }
+    ): T? = if (localOnly) null else parse(download.loadFile(file.path, LAUNCH_TRANSLATION_PATH_PATTERN, file.sha256))
 
     /** Only the first search needs the name files; a missing other-names file leaves verified primary names usable. */
     override suspend fun loadNameIndex(manifest: LaunchSiteSnapshotManifest?): LaunchSiteNameIndex? {

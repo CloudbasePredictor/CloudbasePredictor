@@ -70,13 +70,22 @@ class LaunchSitesDownload(
         }
         if (!verified) throw IOException("the manifest signature is invalid")
         val published = PublishedLaunchSites.parse(manifest)
-        val (names, otherNames, geoJson) = listOf(published.names, published.otherNames, published.geoJson).map { file ->
-            if (file.bytes > MAX_FILE_BYTES) throw UnusableLaunchSitesException("${file.path} has ${file.bytes} bytes")
-            get(address + file.path, file.bytes).also {
-                if (!file.isIn(it)) throw IOException("${file.path} is not the file that the manifest lists")
-            }
+        val (names, otherNames, geoJson) = listOf(published.names, published.otherNames, published.geoJson)
+            .map { getPublished(address, it) }
+        val bundle = published.bundle(geoJson, names, otherNames, minLaunches)
+        val index = published.englishIndex() ?: return bundle
+        val english = getPublished(address, index)
+        val files = published.englishFiles(english).associate {
+            "translations/en/${it.path}" to getPublished(URI(address).resolve(index.path).toString(), it)
         }
-        return published.bundle(geoJson, names, otherNames, minLaunches)
+        return BundledLaunchSites(bundle.files + files + ("translations/en/index.json" to english), bundle.differentTiles)
+    }
+
+    private fun getPublished(address: String, file: PublishedFile): ByteArray {
+        if (file.bytes !in 0..MAX_FILE_BYTES) throw UnusableLaunchSitesException("${file.path} has ${file.bytes} bytes")
+        return get(URI(address).resolve(file.path).toString(), file.bytes).also {
+            if (!file.isIn(it)) throw IOException("${file.path} is not the file that the manifest lists")
+        }
     }
 
     private fun get(url: String, maxBytes: Int): ByteArray {

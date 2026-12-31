@@ -73,7 +73,7 @@ class CachingLaunchSiteSnapshotSource(
                 ?: throw error
             Timber.w(error, "Using the local launch-site manifest")
             fallback
-        }.also { files.setTranslationIndex(it.englishTranslationIndex) }
+        }
     }
 
     override suspend fun isManifestCurrent(manifest: LaunchSiteSnapshotManifest): Boolean =
@@ -86,13 +86,13 @@ class CachingLaunchSiteSnapshotSource(
     )
 
     override suspend fun <T : Any> loadTranslationFile(
-        index: LaunchSiteSnapshotFile?,
         file: LaunchSiteSnapshotFile,
+        localOnly: Boolean,
         parse: (ByteArray) -> T,
-    ): LaunchSiteTranslationRead<T> = files.loadTranslationFile(index, file, parse)
+    ): T? = files.loadTranslationFile(file, localOnly, parse)
 
-    override suspend fun retainTranslationFiles(index: LaunchSiteSnapshotFile, paths: Set<String>) =
-        files.retainTranslations(index, paths)
+    override suspend fun pruneTranslations(directory: String, keep: Set<String>) =
+        files.pruneTranslations(directory, keep)
 
     /** See [LaunchSiteNameIndexCache.load]. */
     override suspend fun loadNameIndex(manifest: LaunchSiteSnapshotManifest?): LaunchSiteNameIndex? =

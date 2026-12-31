@@ -150,13 +150,13 @@ object LaunchSitePreviewData {
         texts = twoSources.texts.map { text ->
             val translation = TRANSLATIONS[text.text]
             val english = translation?.let { LaunchTextTranslation(it, isMachine = true) }
-            text.copy(englishTranslation = english)
+            text.copy(translation = english)
         },
     )
 
     val translatedCard = translatable.copy(texts = translatable.texts.map { text ->
-        val humanWarning = text.englishTranslation?.takeIf { text.topic == LaunchSiteTopic.WARNINGS }
-        text.copy(englishTranslation = humanWarning?.copy(isMachine = false) ?: text.englishTranslation)
+        val humanWarning = text.translation?.takeIf { text.topic == LaunchSiteTopic.WARNINGS }
+        text.copy(translation = humanWarning?.copy(isMachine = false) ?: text.translation)
     })
 
     /** The choice that shows the translations of [translatable]. */

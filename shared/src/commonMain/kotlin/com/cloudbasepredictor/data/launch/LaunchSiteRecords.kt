@@ -65,10 +65,7 @@ class LaunchSiteRecordLink(val source: String = "", val url: String = "")
  * called by another name of it, or else by its position. The texts are cleaned here once: whatever the data holds,
  * a card gets plain text and https links.
  */
-fun LaunchSiteRecord.toDomainModel(
-    sources: List<LaunchSiteSnapshotSourceInfo>,
-    translationArea: String? = null,
-): ParaglidingLaunchSite? {
+fun LaunchSiteRecord.toDomainModel(sources: List<LaunchSiteSnapshotSourceInfo>): ParaglidingLaunchSite? {
     val siteId = id.trim()
     val latitude = lat?.takeIf { it.isFinite() && it in -MAXIMUM_LATITUDE..MAXIMUM_LATITUDE }
     val longitude = lon?.takeIf { it.isFinite() && it in -MAXIMUM_LONGITUDE..MAXIMUM_LONGITUDE }
@@ -93,7 +90,6 @@ fun LaunchSiteRecord.toDomainModel(
         },
         texts = domainTexts(sources),
         credits = credits(records, sources),
-        translationArea = translationArea,
     )
 }
 

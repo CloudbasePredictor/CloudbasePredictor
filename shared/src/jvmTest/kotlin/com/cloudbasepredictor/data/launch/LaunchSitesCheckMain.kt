@@ -4,7 +4,6 @@ import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotDownload.Companion.M
 import com.cloudbasepredictor.data.remote.RemoteApiException
 import com.cloudbasepredictor.data.remote.ciAlertOutputs
 import com.cloudbasepredictor.data.remote.createCloudbaseHttpClient
-import com.cloudbasepredictor.model.needsEnglishTranslation
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.request.header
@@ -99,32 +98,25 @@ private suspend fun inspectLaunchSites(download: LaunchSiteSnapshotDownload) {
     val names = requireNotNull(manifest.launches.names) { "No launch-site name index is listed" }
     val namesText = download.loadFile(names.path, LaunchSiteSnapshotFile.PATH_PATTERN, names.sha256).decodeToString()
     require(LaunchSiteNameIndex.parse(namesText).entries.isNotEmpty()) { "No usable launch-site names" }
-    val english = requireNotNull(manifest.englishTranslationIndex) { "No usable English index is listed" }
-    val indexBytes = download.loadFile(english.path, LAUNCH_TRANSLATION_PATH_PATTERN, english.sha256)
-    val parts = parseEnglishTranslationIndex(indexBytes)
     val sources = manifest.sources.map { it.key }.toSet()
-    val eligibleParts = parts.filter { it.source in sources }
-    val areas = eligibleParts.map { it.area }.toSet()
+    val english = manifest.translationIndexes.mapValues { (language, index) ->
+        val bytes = download.loadFile(index.path, LAUNCH_TRANSLATION_PATH_PATTERN, index.sha256)
+        translationFiles(parseTranslationDocument(bytes, language, index = true), language, sources)
+    }["en"].orEmpty()
+    val file = requireNotNull(english.firstOrNull()) { "No usable English translation file is listed" }
     val tiles = manifest.launches.tiles
-    val candidates = tiles.filter { it.translationArea in areas }
-    val textTile = requireNotNull(candidates.firstOrNull { it.path == TEXT_TILE } ?: candidates.firstOrNull()) {
-        "No English file matches a launch tile and source"
-    }
-    val sample = (listOf(textTile) + tiles.filter { it != textTile }.take(OTHER_TILES)).map { tile ->
+    val textTile = tiles.firstOrNull { it.path == TEXT_TILE } ?: tiles.first()
+    val sample = (listOf(textTile) + tiles.filter { it != textTile }.take(OTHER_TILES)).flatMap { tile ->
         val bytes = download.loadFile(tile.path, LaunchSiteSnapshotTile.PATH_PATTERN, tile.sha256)
         checkJson.decodeFromString<LaunchSiteTileFile>(bytes.decodeToString()).launches.mapNotNull {
-            it.toDomainModel(manifest.sources, tile.translationArea)
+            it.toDomainModel(manifest.sources)
         }.also { require(it.isNotEmpty()) { "No usable launches in ${tile.path}" } }
     }
-    val ids = sample.first().flatMap { site ->
-        site.texts.filter { it.needsEnglishTranslation("en") }.mapNotNull { it.id }
-    }.toSet()
-    require(ids.isNotEmpty()) { "No launch text with an id in ${textTile.path}" }
-    val areaParts = eligibleParts.filter { it.area == textTile.translationArea }
-    val file = (areaParts.firstOrNull { it.source == TEXT_SOURCE } ?: areaParts.first()).file
-    val fileBytes = download.loadFile(file.path, LAUNCH_TRANSLATION_PATH_PATTERN, file.sha256)
-    val translations = parseEnglishTranslations(fileBytes)
-    require(ids.any { it in translations }) { "No English translation for the sampled texts in ${file.path}" }
+    require(sample.any { site -> site.texts.any { it.id != null } }) { "No launch text with an id in the sample" }
+    val bytes = download.loadFile(file.path, LAUNCH_TRANSLATION_PATH_PATTERN, file.sha256)
+    require(translationTexts(parseTranslationDocument(bytes, "en", index = false), "en").isNotEmpty()) {
+        "No translations in ${file.path}"
+    }
 }
 
 private val checkJson = Json {
@@ -156,4 +148,3 @@ private const val OTHER_TILES = 2
 
 // The tile around Saint-Hilaire has many French originals and translations.
 private const val TEXT_TILE = "launches/67/92.json"
-private const val TEXT_SOURCE = "ffvl"

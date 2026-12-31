@@ -6,15 +6,34 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class LaunchTextLanguages(val original: String?, val translation: String)
 
-/** An English translation of a launch-site text. */
-data class LaunchTextTranslation(val text: String, val isMachine: Boolean)
+data class LaunchTextTranslation(val text: String, val isMachine: Boolean, val language: String = ENGLISH)
 
-internal fun LaunchSiteText.needsEnglishTranslation(appLanguageTag: String): Boolean =
-    language?.let { !it.isSameLanguageAs(ENGLISH) && !it.isSameLanguageAs(appLanguageTag) } ?: true
+class LaunchTextCatalog(
+    val language: String = ENGLISH,
+    private val texts: Map<String, Map<String, LaunchTextTranslation>> = emptyMap(),
+) {
+    fun applyTo(site: ParaglidingLaunchSite): ParaglidingLaunchSite {
+        if (texts.isEmpty()) return site
+        return site.copy(texts = site.texts.map { text ->
+            val options = texts.mapNotNull { (tag, entries) -> entries[text.id]?.let { tag to it } }.toMap()
+            val target = translationTarget(text.language, language, options.keys)
+            text.copy(translation = options[target])
+        })
+    }
+}
 
-internal fun LaunchSiteText.translationLanguages(appLanguageTag: String): LaunchTextLanguages? =
-    LaunchTextLanguages(language?.languageKey(), ENGLISH)
-        .takeIf { englishTranslation != null && needsEnglishTranslation(appLanguageTag) }
+internal fun LaunchSiteText.translationLanguages(userLanguage: String): LaunchTextLanguages? =
+    translation?.takeIf { translationTarget(language, userLanguage, setOf(it.language)) != null }
+        ?.let { LaunchTextLanguages(language?.languageKey(), it.language.languageKey()) }
+
+private fun translationTarget(original: String?, preferred: String, available: Set<String>): String? {
+    if (original?.isSameLanguageAs(preferred) == true) return null
+    val candidates = available.filterNot { original?.isSameLanguageAs(it) == true }
+    return candidates.closestTo(preferred) ?: candidates.closestTo(ENGLISH)
+}
+
+internal fun Iterable<String>.closestTo(tag: String): String? =
+    firstOrNull { it.languageKey() == tag.languageKey() } ?: firstOrNull { it.isSameLanguageAs(tag) }
 
 /** Regions count as one language, and so do scripts unless both codes name one, as "zh-Hans" and "zh-TW" do. */
 internal fun String.isSameLanguageAs(other: String): Boolean {

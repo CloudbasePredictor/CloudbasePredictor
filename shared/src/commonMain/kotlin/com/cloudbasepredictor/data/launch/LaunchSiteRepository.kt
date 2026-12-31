@@ -1,6 +1,9 @@
 package com.cloudbasepredictor.data.launch
 
+import com.cloudbasepredictor.model.LaunchTextCatalog
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 /**
  * Loads paragliding launch sites for a normalized [LaunchSiteBounds]. Both apps back this with
@@ -9,8 +12,8 @@ import com.cloudbasepredictor.model.ParaglidingLaunchSite
 interface LaunchSiteRepository {
     suspend fun getLaunchSites(bounds: LaunchSiteBounds): List<ParaglidingLaunchSite>
 
-    /** Adds the available English translations for the card of [site]. */
-    suspend fun loadTranslatedSite(site: ParaglidingLaunchSite, appLanguage: String): ParaglidingLaunchSite = site
+    /** Translations loaded in the background after the map has read its tiles. */
+    fun translations(language: String): Flow<LaunchTextCatalog> = emptyFlow()
 
     /**
      * As [getLaunchSites], but throws [LaunchSitesUnavailableException] when none of the sites of [bounds]

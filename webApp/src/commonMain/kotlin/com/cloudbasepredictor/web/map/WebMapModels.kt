@@ -8,6 +8,7 @@ import com.cloudbasepredictor.data.launch.LaunchTextTranslationStore
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapLayerPreference
 import com.cloudbasepredictor.data.place.RecentPlacesStore
+import com.cloudbasepredictor.model.LaunchTextCatalog
 import com.cloudbasepredictor.model.LaunchTextLanguages
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.PlaceLocation
@@ -75,6 +76,7 @@ data class WebMapRenderState(
     val selectedLaunchSite: ParaglidingLaunchSite? = null,
     val launchFavoriteName: String? = null,
     /** The languages whose machine translation the card of a launch site shows. */
+    val translationCatalog: LaunchTextCatalog? = null,
     val translatedLaunchTexts: Set<LaunchTextLanguages> = emptySet(),
     val altitudeUnit: AltitudeUnit = AltitudeUnit.METERS,
     val showLaunchSites: Boolean = false,

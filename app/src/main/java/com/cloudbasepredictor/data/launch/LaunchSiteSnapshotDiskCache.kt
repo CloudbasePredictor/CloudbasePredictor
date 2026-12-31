@@ -16,7 +16,6 @@ internal class LaunchSiteSnapshotDiskCache(
     private val bundled: BundledLaunchSiteSnapshot,
 ) {
     private val writeMutex = Mutex()
-    private var translationIndexHash: String? = null
 
     suspend fun loadTile(
         tile: LaunchSiteSnapshotTile,
@@ -40,59 +39,42 @@ internal class LaunchSiteSnapshotDiskCache(
     }
 
     suspend fun <T : Any> loadTranslationFile(
-        index: LaunchSiteSnapshotFile?,
         file: LaunchSiteSnapshotFile,
+        localOnly: Boolean,
         parse: (ByteArray) -> T,
-    ): LaunchSiteTranslationRead<T> {
+    ): T? {
         require(LAUNCH_TRANSLATION_PATH_PATTERN.matches(file.path)) { "Unexpected launch-site translation path." }
-        val stored = readOrNull(File(cacheDir, file.path.removePrefix("../")))
-        fun parseStored() = stored?.let { runCatching { parse(it) }.rethrowError().getOrNull() }
-        return if (index == null) {
-            val local = requireNotNull(parseStored()) { "No stored area file for the local index." }
-            LaunchSiteTranslationRead(local, isCurrent = false)
+        val path = file.path.removePrefix("../")
+        val stored = readOrNull(File(cacheDir, path))
+        val local = sequenceOf({ stored }, { bundled.read(path) }).firstNotNullOfOrNull { read ->
+            read()?.takeIf { localOnly || sha256(it) == file.sha256 }?.let {
+                runCatching { parse(it) }.rethrowError().getOrNull()
+            }
+        }
+        return local ?: if (localOnly) null else loadVerified(file, LAUNCH_TRANSLATION_PATH_PATTERN, parse)
+    }
+
+    suspend fun pruneTranslations(directory: String, keep: Set<String>) = writeMutex.withLock {
+        val root = File(cacheDir, directory)
+        if (directory == "translations") {
+            root.listFiles().orEmpty().filterNot { it.name in keep }.forEach { it.deleteRecursively() }
         } else {
-            val verified = stored?.takeIf { sha256(it) == file.sha256 }?.let { parseStored() }
-            verified?.let { LaunchSiteTranslationRead(it) } ?: runCatching {
-                val value = loadVerified(file, LAUNCH_TRANSLATION_PATH_PATTERN, parse) {
-                    translationIndexHash == index.sha256
-                }
-                LaunchSiteTranslationRead(value)
-            }.rethrowError().getOrElse { error ->
-                if (error is CancellationException) throw error
-                LaunchSiteTranslationRead(parseStored() ?: throw error, isCurrent = false)
-            }
+            root.walkTopDown().filter(File::isFile).filterNot { it.relativeTo(root).invariantSeparatorsPath in keep }
+                .forEach { it.delete() }
         }
-    }
-
-    suspend fun setTranslationIndex(index: LaunchSiteSnapshotFile?) = writeMutex.withLock {
-        translationIndexHash = index?.sha256
-        if (index == null) File(cacheDir, TRANSLATION_DIRECTORY).deleteRecursively()
-    }
-
-    suspend fun retainTranslations(index: LaunchSiteSnapshotFile, paths: Set<String>) = writeMutex.withLock {
-        if (translationIndexHash == index.sha256) {
-            val keep = paths.map { it.removePrefix("../") }.toSet()
-            File(cacheDir, TRANSLATION_DIRECTORY).walkTopDown().filter(File::isFile).forEach { file ->
-                if (file.relativeTo(cacheDir).invariantSeparatorsPath !in keep) file.delete()
-            }
-        }
+        true
     }
 
     private suspend fun <T : Any> loadVerified(
         file: LaunchSiteSnapshotFile,
         pattern: Regex,
         parse: (ByteArray) -> T?,
-        shouldStore: () -> Boolean = { true },
     ): T {
         val bytes = download.loadFile(file.path, pattern, file.sha256)
         val parsed = requireNotNull(parse(bytes)) { "Launch-site snapshot file ${file.path} is unreadable." }
         writeMutex.withLock {
-            if (shouldStore()) writeAtomically(File(cacheDir, file.path.removePrefix("../")), bytes)
+            writeAtomically(File(cacheDir, file.path.removePrefix("../")), bytes)
         }
         return parsed
-    }
-
-    private companion object {
-        const val TRANSLATION_DIRECTORY = "translations/en"
     }
 }

@@ -8,7 +8,7 @@ import com.cloudbasepredictor.model.LaunchSiteTopic
 import com.cloudbasepredictor.model.LaunchSiteWind
 import com.cloudbasepredictor.model.LaunchTextLanguages
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
-import com.cloudbasepredictor.model.ENGLISH
+import com.cloudbasepredictor.model.LaunchTextCatalog
 import com.cloudbasepredictor.model.isSameLanguageAs
 import com.cloudbasepredictor.model.primaryLanguage
 import com.cloudbasepredictor.model.translationLanguages
@@ -123,11 +123,13 @@ fun launchSiteCardContent(
     rowTexts: PlaceRowTexts,
     texts: LaunchSiteCardTexts,
     translated: Set<LaunchTextLanguages> = emptySet(),
+    catalog: LaunchTextCatalog = LaunchTextCatalog(texts.languageTag),
 ): LaunchSiteCardContent {
     val ownName = favoriteName?.trim()?.takeIf { it.isNotEmpty() && it != site.name.trim() }
-    val sorted = site.texts.sortedWith(compareBy({ it.topic }, { languageRank(it.language, texts.languageTag) }))
+    val order = compareBy<LaunchSiteText>({ it.topic }, { languageRank(it.language, texts.languageTag) })
+    val sorted = catalog.applyTo(site).texts.sortedWith(order)
     fun List<LaunchSiteText>.first(topic: LaunchSiteTopic) =
-        firstOrNull { it.topic == topic }?.toCardText(texts, translated)
+        firstOrNull { it.topic == topic }?.toCardText(texts, translated, catalog.language)
     return LaunchSiteCardContent(
         title = ownName ?: site.name,
         originalName = ownName?.let { texts.originalName.replace("%s", site.name) },
@@ -146,11 +148,11 @@ fun launchSiteCardContent(
             LaunchSiteCardSection(
                 title = texts.topics.getValue(topic),
                 isWarning = topic == LaunchSiteTopic.WARNINGS,
-                texts = topicTexts.map { it.toCardText(texts, translated) },
+                texts = topicTexts.map { it.toCardText(texts, translated, catalog.language) },
             )
         },
         credits = site.credits.map { it.toLine() },
-        translation = translationButton(site.texts, texts, translated),
+        translation = translationButton(sorted, texts, translated, catalog.language),
     )
 }
 
@@ -208,17 +210,18 @@ private fun languageName(language: String?, texts: LaunchSiteCardTexts): String?
 private fun LaunchSiteText.toCardText(
     texts: LaunchSiteCardTexts,
     translated: Set<LaunchTextLanguages>,
+    userLanguage: String,
 ): LaunchSiteCardText {
-    val shown = englishTranslation?.takeIf { translationLanguages(texts.languageTag) in translated }
+    val shown = translation?.takeIf { translationLanguages(userLanguage) in translated }
     val original = languageName(language, texts)
     val mark = shown?.let {
-        val languages = listOfNotNull(original, languageName(ENGLISH, texts)).joinToString(" – ").ifEmpty { null }
+        val languages = listOfNotNull(original, languageName(it.language, texts)).joinToString(" – ").ifEmpty { null }
         val label = if (it.isMachine) texts.machineTranslation else texts.showTranslation
         listOfNotNull(languages, label).joinToString(FACT_SEPARATOR)
     }
     return LaunchSiteCardText(
         origin = listOfNotNull(sourceName, mark ?: original).joinToString(FACT_SEPARATOR),
-        language = if (shown != null) ENGLISH else language,
+        language = shown?.language ?: language,
         text = shown?.text ?: text,
         translationMark = mark,
     )
@@ -229,8 +232,9 @@ private fun translationButton(
     siteTexts: List<LaunchSiteText>,
     texts: LaunchSiteCardTexts,
     translated: Set<LaunchTextLanguages>,
+    userLanguage: String,
 ): LaunchSiteTranslationButton? {
-    val languages = siteTexts.mapNotNull { it.translationLanguages(texts.languageTag) }.toSet()
+    val languages = siteTexts.mapNotNull { it.translationLanguages(userLanguage) }.toSet()
     if (languages.isEmpty()) return null
     val showsTranslation = !translated.containsAll(languages)
     val label = if (showsTranslation) texts.showTranslation else texts.showOriginal

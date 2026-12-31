@@ -2,7 +2,6 @@ package com.cloudbasepredictor.data.launch
 
 import com.cloudbasepredictor.data.forecast.isFatalRuntimeError
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
-import com.cloudbasepredictor.model.needsEnglishTranslation
 import com.cloudbasepredictor.model.normalizedLongitude
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -10,10 +9,15 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlin.concurrent.Volatile
+import kotlin.time.TimeSource
 
 /**
  * [LaunchSiteRepository] backed by the published launch-site snapshot, shared by Android and web.
@@ -30,11 +34,15 @@ class StaticLaunchSiteRepository(
     private val source: LaunchSiteSnapshotSource,
     private val maxResults: Int = MAX_RESULTS,
     private val maxCachedTiles: Int = MAX_CACHED_TILES,
+    translationClock: () -> Long = { translationStart.elapsedNow().inWholeMilliseconds },
 ) : LaunchSiteRepository {
     @Volatile
     private var cachedManifest: LaunchSiteSnapshotManifest? = null
 
-    private val translations = LaunchSiteTranslations(source)
+    private val translations = LaunchSiteTranslations(source, translationClock)
+    private val mapLoads = MutableSharedFlow<LaunchSiteSnapshotManifest>(
+        replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    )
     private val tileMutex = Mutex()
     private val cachedTiles = LinkedHashMap<TileKey, List<ParaglidingLaunchSite>>()
     private val pendingTiles = HashMap<TileKey, CompletableDeferred<TileSites?>>()
@@ -43,7 +51,7 @@ class StaticLaunchSiteRepository(
         loadLaunchSites(bounds).sites
 
     override suspend fun loadLaunchSites(bounds: LaunchSiteBounds): LoadedLaunchSites {
-        val tiles = loadSites(bounds) ?: return LoadedLaunchSites(emptyList(), isComplete = false)
+        val tiles = loadSites(bounds, forMap = true) ?: return LoadedLaunchSites(emptyList(), isComplete = false)
         val sites = selectVisibleSites(bounds, tiles.flatMap(TileSites::sites))
         return LoadedLaunchSites(sites, isComplete = tiles.none(TileSites::failed))
     }
@@ -54,28 +62,17 @@ class StaticLaunchSiteRepository(
         return selectVisibleSites(bounds, tiles.flatMap(TileSites::sites))
     }
 
-    override suspend fun loadTranslatedSite(site: ParaglidingLaunchSite, appLanguage: String): ParaglidingLaunchSite {
-        val area = site.translationArea?.takeIf {
-            site.texts.any { text -> text.id != null && text.needsEnglishTranslation(appLanguage) }
-        }
-        val manifest = area?.let { loadCurrentManifest() }
-        if (area == null || manifest == null) return site
-        val translated = runCatching { translations.load(manifest, area) }
-            .onFailure { if (it is CancellationException || it.isFatalRuntimeError()) throw it }
-            .getOrNull().orEmpty()
-        return site.copy(texts = site.texts.map { text ->
-            val translation = translated[text.id]?.takeIf { text.needsEnglishTranslation(appLanguage) }
-            translation?.let { text.copy(englishTranslation = it) } ?: text
-        })
+    override fun translations(language: String) = mapLoads.conflate().transform { manifest ->
+        translations.load(manifest, language) { emit(it) }
     }
 
     /** The tiles of [bounds]; null when the manifest did not load. */
-    private suspend fun loadSites(bounds: LaunchSiteBounds): List<TileSites>? {
+    private suspend fun loadSites(bounds: LaunchSiteBounds, forMap: Boolean = false): List<TileSites>? {
         val manifest = loadCurrentManifest() ?: return null
         val tiles = manifest.launches.tiles.filter { bounds.intersects(it.bounds()) }
         return coroutineScope {
             tiles.map { tile -> async { loadTileSites(TileKey(manifest, tile)) } }.awaitAll()
-        }
+        }.also { if (forMap && it.any { tile -> !tile.failed }) mapLoads.tryEmit(manifest) }
     }
 
     /**
@@ -147,8 +144,7 @@ class StaticLaunchSiteRepository(
         deferred: CompletableDeferred<TileSites?>,
     ): TileSites {
         val result = runCatching {
-            val area = key.tile.translationArea
-            source.loadTile(key.tile).launches.mapNotNull { it.toDomainModel(key.manifest.sources, area) }
+            source.loadTile(key.tile).launches.mapNotNull { it.toDomainModel(key.manifest.sources) }
         }
         val failure = result.exceptionOrNull()
         if (failure is CancellationException || failure?.isFatalRuntimeError() == true) {
@@ -195,3 +191,5 @@ private fun LaunchSiteBounds.squaredDistanceToCenter(site: ParaglidingLaunchSite
     val deltaLongitude = normalizedLongitude(site.longitude - (west + east) / 2.0)
     return deltaLatitude * deltaLatitude + deltaLongitude * deltaLongitude
 }
+
+private val translationStart = TimeSource.Monotonic.markNow()

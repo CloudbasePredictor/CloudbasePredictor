@@ -230,7 +230,7 @@ async function fulfillDeterministicApiRequest(client, params, forecastBody, stat
     }
     body = isPreflight ? "{}" : path === "manifest.json.sig"
       ? MOCK_LAUNCH_SITES_SIGNATURE
-      : readFileSync(path.startsWith("translations/en/")
+      : readFileSync(path.startsWith("translations/")
         ? join(launchSitesFixtureDirectory, "..", path)
         : join(launchSitesFixtureDirectory, path));
   } else if (url.hostname === MAP_STYLE_HOST) {

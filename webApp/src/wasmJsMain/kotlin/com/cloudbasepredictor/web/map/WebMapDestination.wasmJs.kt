@@ -31,7 +31,6 @@ import com.cloudbasepredictor.ui.places.NearMeState
 import com.cloudbasepredictor.ui.places.NearMeStatus
 import com.cloudbasepredictor.ui.places.kind
 import com.cloudbasepredictor.ui.places.rememberNearMeState
-import com.cloudbasepredictor.ui.places.rememberLaunchSiteCardTranslations
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraPosition
@@ -113,6 +112,7 @@ internal actual fun WebMapDestination(
     var viewportBounds by remember { mutableStateOf<LaunchSiteBounds?>(null) }
     val showLaunchSites = preferences.showLaunchSites
     val translatedLaunchTexts by places.launchTextTranslations.translated.collectAsState()
+    val catalog = rememberLaunchTranslations(launchSiteRepository, showLaunchSites, preferences.language)
     val launchSites = rememberLaunchSites(launchSiteRepository, viewportBounds, showLaunchSites, networkReturns)
     val waitingCenter = forecastLoader.waitingCenter
     val initialCamera =
@@ -159,9 +159,8 @@ internal actual fun WebMapDestination(
         initialCamera = initialCamera,
         layer = preferences.mapLayer,
         markers = buildMarkers(favoritePlaces, launchSites, shownLocation, sheets.numbers),
-        selectedLaunchSite = rememberLaunchSiteCardTranslations(
-            shownLaunchSite, strings.launchSiteCard.languageTag, launchSiteRepository::loadTranslatedSite,
-        ),
+        selectedLaunchSite = shownLaunchSite,
+        translationCatalog = catalog,
         launchFavoriteName = favoritePlaces.firstOrNull { it.id == favoriteAtLaunch }?.name,
         translatedLaunchTexts = translatedLaunchTexts,
         newLaunchSources = LaunchSiteSources.newNames(launchSites),

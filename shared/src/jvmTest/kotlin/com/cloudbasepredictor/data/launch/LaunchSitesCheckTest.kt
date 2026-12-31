@@ -23,21 +23,22 @@ class LaunchSitesCheckTest {
                 "/v2/combined/manifest.json.sig",
                 "/v2/combined/launches/names.tsv",
                 "/v2/translations/en/index.json",
+                "/v2/translations/it/index.json",
                 "/v2/combined/launches/67/92.json",
-                "/v2/translations/en/ffvl/area.json",
+                "/v2/translations/en/ffvl/sample.json",
             ),
             requests,
         )
     }
 
     @Test
-    fun reportsAnInvalidSignatureAndAnUnrelatedTranslationAsFailures() = runTest {
+    fun reportsAnInvalidSignatureAndAnEmptyTranslationAsFailures() = runTest {
         val invalid = check(fault = Fault.Signature)
-        val unrelated = check(fault = Fault.Unrelated)
+        val unrelated = check(fault = Fault.Empty)
         assertEquals("failure", invalid.status)
         assertTrue("signature" in invalid.details)
         assertEquals("failure", unrelated.status)
-        assertTrue("sampled texts" in unrelated.details)
+        assertTrue("No translations" in unrelated.details)
     }
 
     @Test
@@ -71,15 +72,15 @@ class LaunchSitesCheckTest {
         requests: MutableList<String> = mutableListOf(),
         fault: Fault? = null,
     ): LaunchSitesVerdict {
-        val translatedId = if (fault == Fault.Unrelated) "different" else "text-id"
-        val translation = """{"lang":"en","translations":{"$translatedId":"English text"}}""".encodeToByteArray()
-        if (fault == Fault.InvalidUtf8) translation[translation.indexOf('E'.code.toByte())] = 0xFF.toByte()
-        val index = """{"lang":"en","files":[{"source":"ffvl","area":"area","path":"ffvl/area.json",
+        val translation = translation(fault)
+        val index = """{"lang":"en","files":[{"source":"ffvl","path":"ffvl/sample.json",
             "sha256":"${hash(translation)}"}]}"""
+        val italian = """{"lang":"it","files":[]}"""
         val manifest = """{"schemaVersion":2,"set":"combined-by-sa","generatedAt":"2026-02-01T00:00:00Z",
             "sources":[{"key":"ffvl"}],"translations":[{"lang":"en","index":{"path":"../translations/en/index.json",
-            "sha256":"${hash(index)}"}}],"launches":{"names":{"path":"launches/names.tsv","sha256":"${hash(NAMES)}"},
-            "tiles":[{"path":"launches/67/92.json","sha256":"${hash(TILE)}","area":"area",
+            "sha256":"${hash(index)}"}},{"lang":"it","index":{"path":"../translations/it/index.json",
+            "sha256":"${hash(italian)}"}}],"launches":{"names":{"path":"launches/names.tsv","sha256":"${hash(NAMES)}"},
+            "tiles":[{"path":"launches/67/92.json","sha256":"${hash(TILE)}",
             "north":46,"south":44,"east":6,"west":4}]}}"""
         val engine = MockEngine {
             val path = it.url.encodedPath
@@ -90,7 +91,8 @@ class LaunchSitesCheckTest {
                 "/v2/combined/launches/names.tsv" -> respond(NAMES)
                 "/v2/combined/launches/67/92.json" -> respond(TILE)
                 "/v2/translations/en/index.json" -> respond(if (fault == Fault.IndexMismatch) "{}" else index)
-                "/v2/translations/en/ffvl/area.json" -> respond(translation)
+                "/v2/translations/it/index.json" -> respond(italian)
+                "/v2/translations/en/ffvl/sample.json" -> respond(translation)
                 else -> respond("", HttpStatusCode.NotFound)
             }
         }
@@ -101,7 +103,14 @@ class LaunchSitesCheckTest {
         }
     }
 
-    private enum class Fault { Signature, Unrelated, Unavailable, InvalidUtf8, IndexMismatch }
+    private fun translation(fault: Fault?): ByteArray {
+        val entries = if (fault == Fault.Empty) "{}" else """{"text-id":"English text"}"""
+        val translation = """{"lang":"en","translations":$entries}""".encodeToByteArray()
+        if (fault == Fault.InvalidUtf8) translation[translation.indexOf('E'.code.toByte())] = 0xFF.toByte()
+        return translation
+    }
+
+    private enum class Fault { Signature, Empty, Unavailable, InvalidUtf8, IndexMismatch }
 
     private companion object {
         const val NAMES = "#launch-site-names\t1\n#source\tLaunches\n#license\tCC BY-SA 4.0\n1\t45\t5\tfr\tLaunch\n"

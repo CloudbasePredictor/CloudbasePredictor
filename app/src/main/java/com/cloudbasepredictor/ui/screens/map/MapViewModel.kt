@@ -319,8 +319,9 @@ class MapViewModel @Inject constructor(
 
     fun updateDeviceLocation(location: PlaceLocation?) = deviceLocationState.update(location)
 
-    suspend fun loadTranslations(site: ParaglidingLaunchSite, appLanguage: String): ParaglidingLaunchSite =
-        launchSiteRepository.loadTranslatedSite(site, appLanguage)
+    val launchTextLanguage = userPreferences.language
+
+    fun translations(language: String) = launchSiteRepository.translations(language)
 
     /**
      * The launch sites of the Launch sites sheet within [bounds]; none while launch sites are turned off.

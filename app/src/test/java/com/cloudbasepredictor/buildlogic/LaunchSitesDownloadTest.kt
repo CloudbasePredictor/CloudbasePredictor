@@ -180,6 +180,27 @@ class LaunchSitesDownloadTest {
         assertEquals(LAUNCH_SITE_PUBLIC_KEYS, LaunchSitesDownload.PUBLIC_KEYS)
     }
 
+    @Test
+    fun packagesEnglishFromTheVerifiedIndexAndFallsBackForADamagedTranslation() {
+        val part = """{"lang":"en","translations":{"id":"English"}}"""
+        val index = """{"lang":"en","files":[{"source":"ffvl","path":"renamed/part.json",${size(part)}},
+            {"source":"unlisted","path":"other/part.json",${size(part)}}]}"""
+        val published = published { manifest ->
+            manifest.dropLast(1) + ""","translations":[{"lang":"en","index":
+                {"path":"../translations/en/index.json",${size(index)}}}]}"""
+        } + mapOf("/translations/en/index.json" to index, "/translations/en/renamed/part.json" to part)
+        first.files = published + ("/translations/en/renamed/part.json" to part.replace("English", "Damaged"))
+        second.files = published
+
+        val bundle = load()
+        assertEquals(index, bundle.files.getValue("translations/en/index.json").decodeToString())
+        assertEquals(part, bundle.files.getValue("translations/en/renamed/part.json").decodeToString())
+        assertEquals(
+            listOf("/translations/en/index.json", "/translations/en/renamed/part.json"),
+            second.requests.filter { it.startsWith("/translations/") },
+        )
+    }
+
     private fun load(minLaunches: Int = 5, addresses: List<String> = listOf(first.address, second.address)) =
         LaunchSitesDownload(
             addresses,

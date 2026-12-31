@@ -24,7 +24,7 @@ class LaunchSiteSnapshotManifest(
 ) {
     val publishedAt: Instant get() = Instant.parse(generatedAt)
 
-    val englishTranslationIndex: LaunchSiteSnapshotFile? get() = readEnglishTranslationIndex(translations)
+    internal val translationIndexes: Map<String, LaunchSiteSnapshotFile> get() = readTranslationIndexes(translations)
 
     /** Keeps the first usable tile at each path. Refuses an unsupported format or a map with no usable tiles. */
     fun requireUsable(): LaunchSiteSnapshotManifest {
@@ -101,10 +101,7 @@ class LaunchSiteSnapshotTile(
     val north: Double = 0.0,
     val east: Double = 0.0,
     val sha256: String = "",
-    private val area: JsonElement? = null,
 ) {
-    val translationArea: String? get() = area.stringOrNull()?.takeIf(TRANSLATION_SEGMENT::matches)
-
     internal fun isUsable(): Boolean =
         PATH_PATTERN.matches(path) && sha256.isNotBlank() && bounds().isValid() && east <= MAX_TILE_LONGITUDE
 
