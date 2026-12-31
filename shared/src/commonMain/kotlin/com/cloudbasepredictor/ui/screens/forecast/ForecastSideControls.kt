@@ -117,6 +117,7 @@ internal fun ForecastSideControls(
                     isOutdated = ready?.isOutdated == true,
                     onClick = onOpenModels,
                     width = widths.blockWidth(arrangement, room).dp,
+                    captionScales = arrangement.captionScales,
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 ForecastHelpButton(strings = strings, onClick = onOpenHelp, enabled = ready != null)

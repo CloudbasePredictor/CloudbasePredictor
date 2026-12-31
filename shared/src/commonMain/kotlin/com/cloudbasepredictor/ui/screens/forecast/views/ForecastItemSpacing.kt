@@ -16,3 +16,22 @@ internal fun <T> itemsWithoutOverlap(
         (itemSpan.endInclusive <= freeBelow).also { isClear -> if (isClear) freeBelow = itemSpan.start - gap }
     }
 }
+
+/**
+ * The labels of a row, from the right to the left, at least [gap] apart: each a center and its item, [width] wide.
+ * One without that room is left out. Where only one of two would then stay, which gives an axis no scale, both stay
+ * and move apart by what is missing, each by half of it.
+ */
+internal fun <T> labelsWithRoom(
+    labels: List<Pair<Float, T>>,
+    gap: Float,
+    width: (T) -> Int,
+): List<Pair<Float, T>> {
+    fun apart(gap: Float) = itemsWithoutOverlap(labels, gap) { (x, item) -> x - width(item) / 2f..x + width(item) / 2f }
+    val spaced = apart(gap)
+    val lastTwo = if (spaced.size > 1) null else apart(gap = 0f).takeIf { it.size > 1 }
+    if (lastTwo == null) return spaced
+    val (right, left) = lastTwo
+    val missing = gap - (right.first - left.first - (width(right.second) + width(left.second)) / 2f)
+    return listOf(right.first + missing / 2f to right.second, left.first - missing / 2f to left.second)
+}

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -43,10 +42,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.cloudbasepredictor.ui.preview.ForecastPreviewData
 import com.cloudbasepredictor.ui.preview.PreviewForecastScreenStrings
@@ -108,7 +109,7 @@ internal fun ForecastCompactBar(
                     name = uiState.selectedPlace?.name ?: strings.title,
                     day = dayChips.getOrNull(uiState.selectedDayIndex),
                     onClick = onOpenDays,
-                    modifier = Modifier.weight(1f).height(CONTROL_SIZE),
+                    modifier = Modifier.weight(1f).heightIn(min = CONTROL_SIZE),
                 )
                 ForecastModelBlock(
                     strings = strings,
@@ -120,6 +121,7 @@ internal fun ForecastCompactBar(
                     isOutdated = ready?.isOutdated == true,
                     onClick = onOpenModels,
                     width = widths.blockWidth(arrangement, room).dp,
+                    captionScales = arrangement.captionScales,
                 )
                 ForecastRefreshButton(strings, uiState.canRefresh, uiState.isRefreshing, onClick = actions.onRefresh)
                 actions.onOpenMap?.let { ForecastMapButton(strings, onClick = it) }
@@ -193,6 +195,11 @@ private fun PlaceAndDay(
     modifier: Modifier = Modifier,
 ) {
     val dayText = day?.let { "${it.title} ${it.subtitle}" }
+    val nameStyle = MaterialTheme.typography.titleSmall
+    val dayStyle = MaterialTheme.typography.labelMedium
+    // Two lines of a large font are higher than the buttons beside them: set tight, they take less from the chart.
+    val isTight = with(LocalDensity.current) { nameStyle.lineHeight.toDp() + dayStyle.lineHeight.toDp() } > CONTROL_SIZE
+    fun TextStyle.fitted() = if (isTight) copy(lineHeight = TextUnit.Unspecified) else this
     Column(
         modifier = modifier
             .testTag(ForecastTestTags.DAY_BUTTON)
@@ -204,7 +211,7 @@ private fun PlaceAndDay(
         // Like the name in the header: smaller before it is cut.
         BoxWithConstraints {
             val measurer = rememberTextMeasurer()
-            val style = MaterialTheme.typography.titleSmall
+            val style = nameStyle.fitted()
             val room = constraints.maxWidth
             val fontSize = remember(measurer, name, style, room) { placeNameFontSize(measurer, name, style, room) }
             Text(
@@ -214,7 +221,7 @@ private fun PlaceAndDay(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        DayLine(day)
+        DayLine(day, dayStyle.fitted())
     }
 }
 
@@ -223,9 +230,8 @@ private fun PlaceAndDay(
  * then the arrow that opens the list.
  */
 @Composable
-private fun DayLine(day: ForecastDayChipUiModel?) {
+private fun DayLine(day: ForecastDayChipUiModel?, style: TextStyle) {
     val color = MaterialTheme.colorScheme.onSurfaceVariant
-    val style = MaterialTheme.typography.labelMedium
     Layout(
         content = {
             Text(text = day?.title.orEmpty(), color = color, style = style, maxLines = 1, softWrap = false)

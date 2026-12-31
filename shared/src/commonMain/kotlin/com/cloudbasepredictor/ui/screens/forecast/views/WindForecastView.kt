@@ -704,6 +704,14 @@ private fun WindChartCanvas(
         val legendY = gustSlotBottom + WIND_LEGEND_TOP_GAP.toPx()
         val swatchH = WIND_LEGEND_SWATCH_HEIGHT.toPx()
         val legendItemWidth = (plotWidth) / legendSteps.size
+        val legendLabels = legendSteps.map { speedKmh ->
+            textMeasurer.measureCanvasText(formatWindSpeed(speedKmh, displayUnits, withUnit = false), legendLabelStyle)
+        }
+        val legendLabelStep = windLegendLabelStep(
+            itemWidth = legendItemWidth,
+            widestLabel = legendLabels.maxOf { it.size.width }.toFloat(),
+            digitWidth = textMeasurer.measureCanvasText("0", legendLabelStyle).size.width.toFloat(),
+        )
         val legendBaseline = legendY + swatchH + WIND_LEGEND_LABEL_GAP.toPx() + legendLabelFirstBaseline
         legendSteps.forEachIndexed { index, speedKmh ->
             val lx = plotLeft + index * legendItemWidth
@@ -714,14 +722,10 @@ private fun WindChartCanvas(
                 size = Size(swatchW, swatchH),
                 cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
             )
-            drawCanvasText(
-                textMeasurer = textMeasurer,
-                text = formatWindSpeed(speedKmh, displayUnits, withUnit = false),
-                x = lx + legendItemWidth / 2f,
-                baselineY = legendBaseline,
-                style = legendLabelStyle,
-                anchor = CanvasTextAnchor.CENTER,
-            )
+            if (index % legendLabelStep == 0) {
+                val center = lx + legendItemWidth / 2f
+                drawCanvasLayout(legendLabels[index], center, legendBaseline, CanvasTextAnchor.CENTER)
+            }
         }
         drawCanvasText(
             textMeasurer = textMeasurer,

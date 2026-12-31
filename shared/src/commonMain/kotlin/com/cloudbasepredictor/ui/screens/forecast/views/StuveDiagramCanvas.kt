@@ -616,7 +616,17 @@ internal fun StuveDiagramCanvas(
                 barbSize = WIND_BARB_SIZE.toPx(),
             )
         }
-        val shownBarbs = if (spacesWindBarbs) {
+        // Numbers taller than the barbs would stand beside only some of them, and beside which ones is hard to tell.
+        // Then each barb shown has its number, and the cursor gives the wind of every height between them.
+        val speedLabelHeight = textMeasurer.measureCanvasText("0", windLabelStyle).size.height
+        val numbersSetSpacing = speedLabelHeight > WIND_BARB_SIZE.toPx()
+        val speedDigitsHeight = windLabelStyle.fontSize.toPx() * CAP_HEIGHT_FRACTION
+        val shownBarbs = if (numbersSetSpacing) {
+            itemsWithoutOverlap(
+                visibleBarbs.sortedByDescending { (barb, _) -> barb.pressureHpa },
+                gap = WIND_SPEED_LABEL_GAP.toPx(),
+            ) { (barb, geometry) -> geometry.spanWithNumber(pressureToY(barb.pressureHpa), speedDigitsHeight) }
+        } else if (spacesWindBarbs) {
             itemsWithoutOverlap(
                 visibleBarbs.sortedByDescending { (barb, _) -> barb.pressureHpa },
                 gap = 1.dp.toPx(),
@@ -658,9 +668,11 @@ internal fun StuveDiagramCanvas(
             x in plotLeft..plotRight && abs(x - handleX) >= layout.size.width / 2f + handleClearance
         }
         // In a narrow plot with a large font the labels are wider than their distance.
-        itemsWithoutOverlap(temperatureLabels.sortedByDescending { (x, _) -> x }) { (x, layout) ->
-            x - layout.size.width / 2f..x + layout.size.width / 2f
-        }.forEach { (x, layout) -> drawCanvasLayout(layout, x, temperatureAxisBaseline, CanvasTextAnchor.CENTER) }
+        labelsWithRoom(
+            labels = temperatureLabels.sortedByDescending { (x, _) -> x },
+            gap = textMeasurer.measureCanvasText("0", tempLabelStyle).size.width * CHART_LABEL_GAP_DIGITS,
+        ) { layout -> layout.size.width }
+            .forEach { (x, layout) -> drawCanvasLayout(layout, x, temperatureAxisBaseline, CanvasTextAnchor.CENTER) }
 
         // Mixing ratio labels above the plot; one that would touch the label before it is left out.
         var mixingRatioLabelEnd = Float.NEGATIVE_INFINITY
@@ -700,6 +712,7 @@ internal fun StuveDiagramCanvas(
             left = plotRight + rightAltitudeWidth + WIND_SPEED_LABEL_X.toPx(),
             maxWidth = rightWindWidth - WIND_SPEED_LABEL_X.toPx(),
             style = windLabelStyle,
+            lineHeight = if (numbersSetSpacing) speedDigitsHeight else null,
         )
 
         spacedLabels.forEach { pressure ->
@@ -776,6 +789,9 @@ internal fun StuveDiagramCanvas(
 internal val WIND_BARB_SIZE = 20.dp
 internal val WIND_BARB_CENTER_X = 16.dp
 internal val WIND_SPEED_LABEL_X = 30.dp
+
+/** The least room between two barbs with their numbers where large numbers set the distance. */
+private val WIND_SPEED_LABEL_GAP = 2.dp
 
 /** Between an axis label and the plot. */
 private val STUVE_LABEL_GAP = 4.dp

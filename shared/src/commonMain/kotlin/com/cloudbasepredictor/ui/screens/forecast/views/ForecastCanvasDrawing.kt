@@ -100,6 +100,9 @@ internal val CHART_TEXT_MIN_SIZE = 11.sp
 // Digits and capitals of the chart fonts are about 0.7 of the font size high.
 internal const val CAP_HEIGHT_FRACTION = 0.7f
 
+/** The least room between two labels of a row, in digits of their font: less and the numbers read as one. */
+internal const val CHART_LABEL_GAP_DIGITS = 0.25f
+
 /**
  * Altitude axis ticks: both bounds plus every multiple of [stepKm] between them. A multiple closer
  * than a quarter step to a bound is left out, so it does not draw a second, nearly identical label

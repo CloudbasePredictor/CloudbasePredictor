@@ -65,6 +65,7 @@ import com.cloudbasepredictor.ui.screens.forecast.ForecastReadyUiState
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.sin
 import androidx.compose.ui.tooling.preview.Preview
 
@@ -426,6 +427,13 @@ private fun CloudSunshineCanvas(
 
 // ── Shortwave radiation row ───────────────────────────────────────
 
+/**
+ * The bar of the strongest sun in a radiation row [rowHeight] high: 70 % of it, or less where a large font needs
+ * more than the rest for the values above the bars.
+ */
+internal fun Density.cloudRadiationBarMaxHeight(rowHeight: Float): Float =
+    min(rowHeight * 0.7f, rowHeight - CHART_TEXT_MIN_SIZE.toPx() - RADIATION_VALUE_ROOM.toPx()).coerceAtLeast(0f)
+
 @Composable
 private fun CloudRadiationCanvas(
     chart: CloudForecastChartUiModel,
@@ -464,6 +472,7 @@ private fun CloudRadiationCanvas(
 
         val columnWidth = plotWidth / chart.hours.size
         val maxRadiation = 800f
+        val maxBarHeight = cloudRadiationBarMaxHeight(size.height)
 
         drawVerticalGrid(chart, plotLeft, columnWidth, outlineColor, 0f, size.height)
 
@@ -476,7 +485,7 @@ private fun CloudRadiationCanvas(
             val radiationWm2 = rad.radiationWm2 ?: return@forEach
 
             if (radiationWm2 > 0f) {
-                val barHeight = (radiationWm2 / maxRadiation).coerceIn(0f, 1f) * (size.height * 0.7f)
+                val barHeight = (radiationWm2 / maxRadiation).coerceIn(0f, 1f) * maxBarHeight
                 val barTop = size.height - barHeight - 2.dp.toPx()
                 drawRoundRect(
                     color = radiationColor(radiationWm2),
@@ -949,6 +958,9 @@ private val SUN_SYMBOL_RADIUS = 5.sp
 private val SUN_SYMBOL_COLOR = Color(0xFFFF8F00)
 private const val SUN_SYMBOL_RAY_COUNT = 8
 private val RADIATION_ROW_HEIGHT = 48.dp
+
+/** Beside the font size of a value: the gaps above and below its digits and the gap under the bars. */
+private val RADIATION_VALUE_ROOM = 3.dp
 private val CLOUD_LAYERS_HEIGHT = 144.dp
 private val RAIN_ROW_HEIGHT = 48.dp
 internal val TIME_AXIS_HEIGHT = 28.dp
