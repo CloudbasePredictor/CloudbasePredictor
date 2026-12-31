@@ -144,6 +144,7 @@ class MapViewModelSelectedFavoriteTest {
         placeRepository = repository,
         userPreferences = userPreferences(FakeSharedPreferences()).apply { setStartWithFavorites(false) },
         launchSiteRepository = object : LaunchSiteRepository {
+            override fun translations(language: String) = emptyFlow<Nothing>()
             override suspend fun getLaunchSites(bounds: LaunchSiteBounds) = launchSites
         },
         mapCameraStore = object : MapCameraStore {

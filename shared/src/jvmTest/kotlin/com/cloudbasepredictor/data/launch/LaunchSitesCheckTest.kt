@@ -68,6 +68,13 @@ class LaunchSitesCheckTest {
         assertTrue("UTF-8" in verdict.details)
     }
 
+    @Test
+    fun rejectsAnInvalidEntryEvenWhenEnglishIsUsable() = runTest {
+        val verdict = check(fault = Fault.InvalidEntry)
+        assertEquals("failure", verdict.status, verdict.details)
+        assertTrue("translation entry" in verdict.details)
+    }
+
     private suspend fun check(
         requests: MutableList<String> = mutableListOf(),
         fault: Fault? = null,
@@ -75,10 +82,11 @@ class LaunchSitesCheckTest {
         val translation = translation(fault)
         val index = """{"lang":"en","files":[{"source":"ffvl","path":"ffvl/sample.json",
             "sha256":"${hash(translation)}"}]}"""
+        val italianPath = if (fault == Fault.InvalidEntry) "invalid.json" else "../translations/it/index.json"
         val italian = """{"lang":"it","files":[]}"""
         val manifest = """{"schemaVersion":2,"set":"combined-by-sa","generatedAt":"2026-02-01T00:00:00Z",
             "sources":[{"key":"ffvl"}],"translations":[{"lang":"en","index":{"path":"../translations/en/index.json",
-            "sha256":"${hash(index)}"}},{"lang":"it","index":{"path":"../translations/it/index.json",
+            "sha256":"${hash(index)}"}},{"lang":"it","index":{"path":"$italianPath",
             "sha256":"${hash(italian)}"}}],"launches":{"names":{"path":"launches/names.tsv","sha256":"${hash(NAMES)}"},
             "tiles":[{"path":"launches/67/92.json","sha256":"${hash(TILE)}",
             "north":46,"south":44,"east":6,"west":4}]}}"""
@@ -110,7 +118,7 @@ class LaunchSitesCheckTest {
         return translation
     }
 
-    private enum class Fault { Signature, Empty, Unavailable, InvalidUtf8, IndexMismatch }
+    private enum class Fault { Signature, Empty, Unavailable, InvalidUtf8, IndexMismatch, InvalidEntry }
 
     private companion object {
         const val NAMES = "#launch-site-names\t1\n#source\tLaunches\n#license\tCC BY-SA 4.0\n1\t45\t5\tfr\tLaunch\n"

@@ -98,12 +98,12 @@ less when compressed) and the English translations, then puts them into the APK 
 `:app:downloadLaunchSites` verifies the manifest's Ed25519 signature, then checks the downloaded files against
 the sizes and SHA-256 values in the manifest and English translation index. Temporary failures get one retry per address.
 
-- Without a complete and correct set the build warns and goes on: the APK then has no launch sites and the app
-  loads them from the network. The next build tries again.
+- If the build can verify the launches but cannot load their English translations from either address, the APK
+  ships the launches and the build warns. If the launches also fail, the app loads them from the network.
 - A downloaded set is used again for a day, and with `--offline` for as long as it is there.
   `./gradlew :app:downloadLaunchSites --rerun` gets a new one.
-- With `-PrequireLaunchSites=true` the build always downloads and fails without the launch sites. The release
-  workflow builds this way.
+- With `-PrequireLaunchSites=true` the build always downloads and requires the launch sites and any listed
+  English translations. The release workflow builds this way.
 
 ## Testing
 

@@ -199,15 +199,28 @@ class LaunchSitesDownloadTest {
             listOf("/translations/en/index.json", "/translations/en/renamed/part.json"),
             second.requests.filter { it.startsWith("/translations/") },
         )
+
+        second.files = first.files
+        val warnings = mutableListOf<String>()
+        val fallback = downloader().load(requireTranslations = false, warn = warnings::add)
+        assertEquals(TILES.keys + setOf(MANIFEST, NAMES, OTHER_NAMES), fallback.files.keys)
+        assertTrue(warnings.single().contains("without English translations"))
+        assertThrows(LaunchSitesUnavailableException::class.java) { downloader().load(requireTranslations = true) }
+
+        first.files = published()
+        assertEquals(TILES.keys + setOf(MANIFEST, NAMES, OTHER_NAMES), downloader().load().files.keys)
     }
 
     private fun load(minLaunches: Int = 5, addresses: List<String> = listOf(first.address, second.address)) =
+        downloader(minLaunches, addresses).load()
+
+    private fun downloader(minLaunches: Int = 5, addresses: List<String> = listOf(first.address, second.address)) =
         LaunchSitesDownload(
             addresses,
             minLaunches,
             spkiKeys = KEYS.map { Base64.getEncoder().encodeToString(it.public.encoded) },
             pauseMillis = 1,
-        ).load()
+        )
 
     /** Answers every request with the text of [files] at that path. */
     private class FilesServer : Closeable {

@@ -2,9 +2,13 @@ package com.cloudbasepredictor.data.launch
 
 import com.cloudbasepredictor.model.LaunchTextTranslation
 import com.cloudbasepredictor.model.LaunchTextCatalog
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
@@ -16,7 +20,8 @@ class LaunchSiteTranslationsTest {
     fun loadsAllListedSourcesAfterTilesAndUsesTheUsersPublishedLanguage() = runTest {
         val ffvl = entry("ffvl", "renamed/italian-17.json")
         val otherIndex = """,{"lang":"it","index":{"path":"$ITALIAN_INDEX","sha256":"$HASH"}}"""
-        val source = fixture(manifest = MANIFEST.replace("}}],", "}}${otherIndex}],"))
+        val manifest = MANIFEST.replace("}}],", "}}${otherIndex}],")
+        val source = fixture(manifest = manifest)
         source.files[ITALIAN_INDEX] = """{"lang":"it","files":[$ffvl,${entry("other")}]}"""
         val path = "../translations/it/renamed/italian-17.json"
         source.files[path] = """{"lang":"it","translations":{"id":" Italiano\u202e da una persona "}}"""
@@ -33,6 +38,14 @@ class LaunchSiteTranslationsTest {
             catalogs.last().applyTo(site).texts.single().translation,
         )
         assertEquals(listOf(INDEX, FILE, ITALIAN_INDEX, path), source.reads)
+
+        val newHash = "1".repeat(HASH.length)
+        source.publish(manifest.replace(otherIndex, otherIndex.replace(HASH, newHash)))
+        source.files[ITALIAN_INDEX] = source.files.getValue(ITALIAN_INDEX).replace(HASH, newHash)
+        source.files.remove(path)
+        repository.loadLaunchSites(BOUNDS)
+        val refreshed = repository.translations("it-CH").take(2).toList()
+        assertEquals(listOf("it", "it"), refreshed.map { it.applyTo(site).texts.single().translation?.language })
     }
 
     @Test
@@ -56,6 +69,23 @@ class LaunchSiteTranslationsTest {
         assertEquals("From a person", offer(repository.translations("en").first()))
         assertEquals(2, source.reads.count { it == missing })
         assertEquals(1, source.reads.count { it == FILE })
+    }
+
+    @Test
+    fun stalledTranslationFilesLeaveTilesAndSearchAvailableAndUseAtMostFourRequests() = runTest {
+        val entries = (1..5).joinToString(",") { entry("pge", "pge/file-$it.json") }
+        val source = fixture(index = """{"lang":"en","files":[$entries]}""")
+        source.beforeRead = { if (it != INDEX) awaitCancellation() }
+        val repository = StaticLaunchSiteRepository(source)
+        backgroundScope.launch { repository.translations("en").collect {} }
+        assertEquals("Launch", repository.loadLaunchSites(BOUNDS).sites.single().name)
+        runCurrent()
+
+        withTimeout(1_000) {
+            assertEquals("Launch", repository.getNameIndex()?.entries?.single()?.name)
+            assertEquals("Launch", repository.loadLaunchSites(BOUNDS).sites.single().name)
+        }
+        assertEquals(4, source.reads.count { it != INDEX })
     }
 
     @Test
@@ -120,18 +150,27 @@ class LaunchSiteTranslationsTest {
 private class TranslationFixture(manifest: String, tile: String, val files: MutableMap<String, String>) :
     LaunchSiteSnapshotSource {
     private val json = Json { ignoreUnknownKeys = true }
-    private val manifest = json.decodeFromString<LaunchSiteSnapshotManifest>(manifest).requireUsable()
+    private var manifest = decodeManifest(manifest)
+    var beforeRead: suspend (String) -> Unit = {}
+
+    fun publish(contents: String) { manifest = decodeManifest(contents) }
+
+    private fun decodeManifest(contents: String) =
+        json.decodeFromString<LaunchSiteSnapshotManifest>(contents).requireUsable()
     private val tile = json.decodeFromString<LaunchSiteTileFile>(tile)
     val reads = mutableListOf<String>()
 
     override suspend fun loadManifest() = manifest
     override suspend fun loadTile(tile: LaunchSiteSnapshotTile) = this.tile
-    override suspend fun loadNameIndex(manifest: LaunchSiteSnapshotManifest?) = null
+    override suspend fun isManifestCurrent(manifest: LaunchSiteSnapshotManifest) = manifest === this.manifest
+    override suspend fun loadNameIndex(manifest: LaunchSiteSnapshotManifest?) =
+        LaunchSiteNameIndex.parse("#launch-site-names\t1\n#source\tLaunches\n#license\tCC\npge:1\t1\t1\t\tLaunch\n")
     override suspend fun <T : Any> loadTranslationFile(
         file: LaunchSiteSnapshotFile, localOnly: Boolean, parse: (ByteArray) -> T,
     ): T? {
         if (localOnly) return null
         reads += file.path
+        beforeRead(file.path)
         return parse(files.getValue(file.path).encodeToByteArray())
     }
 }

@@ -77,93 +77,76 @@ internal class LaunchSiteTranslations(
     private val nowMillis: () -> Long,
 ) {
     private val mutex = Mutex()
-    private val documentMutex = Mutex()
-    private val documents = mutableMapOf<Pair<String, String>, JsonObject>()
     private val results = mutableMapOf<String, LanguageResult>()
 
     suspend fun load(
         manifest: LaunchSiteSnapshotManifest, preferred: String, publish: suspend (LaunchTextCatalog) -> Unit,
-    ) {
-        mutex.withLock {
-            val indexes = manifest.translationIndexes
-            val wanted = setOfNotNull(indexes.keys.closestTo(preferred), indexes.keys.closestTo(ENGLISH))
-            if (source.pruneTranslations("translations", wanted)) {
-                results.keys.retainAll(wanted)
-                documents.keys.removeAll { (path, _) ->
-                    path.removePrefix("../translations/").substringBefore('/') !in wanted
-                }
-            }
-            val sources = manifest.sources.map { it.key }.toSet()
-            val texts = mutableMapOf<String, Map<String, LaunchTextTranslation>>()
-            // English can be shown while the preferred language is still loading.
-            for (language in wanted.reversed()) {
-                val index = indexes.getValue(language)
-                val previous = results[language]
-                val result = previous?.takeIf {
-                    it.hash == index.sha256 && it.sources == sources && nowMillis() < it.retryAt
-                } ?: loadLanguage(language, index, sources) { partial ->
-                    texts[language] = partial
-                    publish(LaunchTextCatalog(preferred, texts.toMap()))
-                }.also { results[language] = it }
-                texts[language] = result.texts
-                publish(LaunchTextCatalog(preferred, texts.toMap()))
-            }
-            if (wanted.isEmpty()) publish(LaunchTextCatalog(preferred))
+    ) = mutex.withLock {
+        val indexes = manifest.translationIndexes
+        val wanted = setOfNotNull(indexes.keys.closestTo(ENGLISH), indexes.keys.closestTo(preferred))
+        if (source.pruneTranslations("translations", wanted)) results.keys.retainAll(wanted)
+        val sources = manifest.sources.map { it.key }.toSet()
+        val texts = wanted.associateWith { results[it]?.texts.orEmpty() }.toMutableMap()
+        for (language in wanted) {
+            val index = indexes.getValue(language)
+            val previous = results[language]
+            val result = previous?.takeIf {
+                it.hash == index.sha256 && it.sources == sources && nowMillis() < it.retryAt
+            } ?: loadLanguage(language, index, sources, previous).also { results[language] = it }
+            texts[language] = result.texts
+            publish(LaunchTextCatalog(preferred, texts.toMap()))
         }
+        if (wanted.isEmpty()) publish(LaunchTextCatalog(preferred))
     }
 
     private suspend fun loadLanguage(
-        language: String,
-        index: LaunchSiteSnapshotFile,
-        sources: Set<String>,
-        progress: suspend (Map<String, LaunchTextTranslation>) -> Unit,
+        language: String, index: LaunchSiteSnapshotFile, sources: Set<String>, previous: LanguageResult?,
     ): LanguageResult = coroutineScope {
-        val currentIndex = read(index, language, index = true)
-        val localIndex = currentIndex ?: read(index, language, index = true, localOnly = true)
-        val parts = localIndex?.let { translationFiles(it, language, sources) }.orEmpty()
-        if (currentIndex != null) pruneLanguage(language, parts + index)
-        var complete = currentIndex != null
-        val texts = mutableMapOf<String, LaunchTextTranslation>()
-        val batches = parts.chunked(PARALLEL_FILES)
-        for ((position, batch) in batches.withIndex()) {
-            batch.map { part ->
-                async {
-                    val current = currentIndex?.let { read(part, language, index = false) }
-                    current to (current ?: read(part, language, index = false, localOnly = true))
-                }
-            }.awaitAll().forEach { (current, document) ->
-                if (current == null) complete = false
-                document?.let { texts.mergeTranslations(translationTexts(it, language)) }
-            }
-            if (position != batches.lastIndex) progress(texts.toMap())
+        fun parse(bytes: ByteArray) = parseTranslationDocument(bytes, language, index = true)
+        val current = previous?.takeIf { it.hash == index.sha256 }?.index ?: read(index, false, ::parse)
+        val parts = (current ?: read(index, true, ::parse))?.let { translationFiles(it, language, sources) }.orEmpty()
+        if (current != null) {
+            val keep = (parts + index).map { it.path.removePrefix("../translations/$language/") }.toSet()
+            source.pruneTranslations("translations/$language", keep)
         }
+        val files = previous?.files.orEmpty().toMutableMap()
+        for (batch in parts.chunked(PARALLEL_FILES)) {
+            batch.map { file ->
+                val old = files[file.path]
+                async { file.path to loadFile(language, file, old, current != null) }
+            }.awaitAll().forEach { (path, file) -> if (file != null) files[path] = file }
+        }
+        val complete = current != null && parts.all { files[it.path]?.hash == it.sha256 }
+        if (complete) files.keys.retainAll(parts.map { it.path }.toSet())
         val retryAt = if (complete) Long.MAX_VALUE else nowMillis() + LAUNCH_SITE_RECHECK_MILLIS
-        LanguageResult(index.sha256, sources, texts, retryAt)
+        LanguageResult(index.sha256, sources, current, files, retryAt)
     }
 
-    private suspend fun pruneLanguage(language: String, files: List<LaunchSiteSnapshotFile>) {
-        val prefix = "../translations/$language/"
-        source.pruneTranslations("translations/$language", files.map { it.path.removePrefix(prefix) }.toSet())
-        val listed = files.map { it.path to it.sha256 }.toSet()
-        documents.keys.removeAll { (path, hash) -> path.startsWith(prefix) && (path to hash) !in listed }
+    private suspend fun loadFile(
+        language: String, file: LaunchSiteSnapshotFile, old: FileTexts?, online: Boolean,
+    ): FileTexts? {
+        if (old?.hash == file.sha256) return old
+        fun parse(bytes: ByteArray) =
+            translationTexts(parseTranslationDocument(bytes, language, index = false), language)
+        val current = if (online) read(file, false, ::parse)?.let { FileTexts(file.sha256, it) } else null
+        return current ?: old ?: read(file, true, ::parse)?.let { FileTexts(null, it) }
     }
 
-    private suspend fun read(
-        file: LaunchSiteSnapshotFile, language: String, index: Boolean, localOnly: Boolean = false,
-    ): JsonObject? {
-        val key = file.path to file.sha256
-        return documentMutex.withLock { documents[key] } ?: runCatching {
-            source.loadTranslationFile(file, localOnly) { parseTranslationDocument(it, language, index) }
-        }.onFailure { if (it is CancellationException || it.isFatalRuntimeError()) throw it }
-            .getOrNull()?.also { if (!localOnly) documentMutex.withLock { documents[key] = it } }
-    }
+    private suspend fun <T : Any> read(file: LaunchSiteSnapshotFile, localOnly: Boolean, parse: (ByteArray) -> T): T? =
+        runCatching { source.loadTranslationFile(file, localOnly, parse) }
+            .onFailure { if (it is CancellationException || it.isFatalRuntimeError()) throw it }.getOrNull()
 
     private class LanguageResult(
         val hash: String,
         val sources: Set<String>,
-        val texts: Map<String, LaunchTextTranslation>,
+        val index: JsonObject?,
+        val files: Map<String, FileTexts>,
         val retryAt: Long,
-    )
+    ) {
+        val texts = buildMap { files.values.forEach { mergeTranslations(it.texts) } }
+    }
+
+    private class FileTexts(val hash: String?, val texts: Map<String, LaunchTextTranslation>)
 }
 
 private fun MutableMap<String, LaunchTextTranslation>.mergeTranslations(texts: Map<String, LaunchTextTranslation>) {
@@ -173,4 +156,4 @@ private fun MutableMap<String, LaunchTextTranslation>.mergeTranslations(texts: M
     }
 }
 
-private const val PARALLEL_FILES = 6
+private const val PARALLEL_FILES = 4

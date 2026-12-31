@@ -319,8 +319,6 @@ class MapViewModel @Inject constructor(
 
     fun updateDeviceLocation(location: PlaceLocation?) = deviceLocationState.update(location)
 
-    val launchTextLanguage = userPreferences.language
-
     fun translations(language: String) = launchSiteRepository.translations(language)
 
     /**

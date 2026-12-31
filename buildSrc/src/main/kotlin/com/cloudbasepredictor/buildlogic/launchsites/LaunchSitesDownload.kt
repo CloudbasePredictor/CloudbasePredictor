@@ -29,32 +29,38 @@ class LaunchSitesDownload(
         KeyFactory.getInstance("Ed25519").generatePublic(X509EncodedKeySpec(Base64.getDecoder().decode(it)))
     }
 
-    fun load(): BundledLaunchSites {
+    fun load(requireTranslations: Boolean = true, warn: (String) -> Unit = {}): BundledLaunchSites {
+        var verifiedLaunches: BundledLaunchSites? = null
         val reasons = addresses.map { address ->
             try {
-                return loadFrom(address.trimEnd('/') + "/")
+                return loadFrom(address.trimEnd('/') + "/") { if (verifiedLaunches == null) verifiedLaunches = it }
             } catch (error: IOException) {
                 "$address: ${error.message ?: error}"
             } catch (error: UnusableLaunchSitesException) {
                 "$address: ${error.message}"
             }
         }
-        throw LaunchSitesUnavailableException(reasons.joinToString("; "))
+        val reason = reasons.joinToString("; ")
+        if (!requireTranslations) verifiedLaunches?.let {
+            warn("The APK gets the launch sites without English translations. $reason")
+            return it
+        }
+        throw LaunchSitesUnavailableException(reason)
     }
 
-    private fun loadFrom(address: String): BundledLaunchSites {
+    private fun loadFrom(address: String, onVerified: (BundledLaunchSites) -> Unit): BundledLaunchSites {
         try {
-            return loadOnce(address)
+            return loadOnce(address, onVerified)
         } catch (error: HttpStatusException) {
             if (!error.isTemporary) throw error
         } catch (_: IOException) {
             // Retry the whole set, including the manifest and its signature.
         }
         Thread.sleep(pauseMillis)
-        return loadOnce(address)
+        return loadOnce(address, onVerified)
     }
 
-    private fun loadOnce(address: String): BundledLaunchSites {
+    private fun loadOnce(address: String, onVerified: (BundledLaunchSites) -> Unit): BundledLaunchSites {
         val manifest = get(address + PublishedLaunchSites.MANIFEST_PATH, MAX_MANIFEST_BYTES)
         val signature = get(address + MANIFEST_SIGNATURE_PATH, SIGNATURE_BYTES)
         val verified = signature.size == SIGNATURE_BYTES && keys.any { key ->
@@ -72,7 +78,7 @@ class LaunchSitesDownload(
         val published = PublishedLaunchSites.parse(manifest)
         val (names, otherNames, geoJson) = listOf(published.names, published.otherNames, published.geoJson)
             .map { getPublished(address, it) }
-        val bundle = published.bundle(geoJson, names, otherNames, minLaunches)
+        val bundle = published.bundle(geoJson, names, otherNames, minLaunches).also(onVerified)
         val index = published.englishIndex() ?: return bundle
         val english = getPublished(address, index)
         val files = published.englishFiles(english).associate {

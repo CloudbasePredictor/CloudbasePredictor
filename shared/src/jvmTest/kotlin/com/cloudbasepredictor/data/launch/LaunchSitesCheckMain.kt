@@ -99,7 +99,9 @@ private suspend fun inspectLaunchSites(download: LaunchSiteSnapshotDownload) {
     val namesText = download.loadFile(names.path, LaunchSiteSnapshotFile.PATH_PATTERN, names.sha256).decodeToString()
     require(LaunchSiteNameIndex.parse(namesText).entries.isNotEmpty()) { "No usable launch-site names" }
     val sources = manifest.sources.map { it.key }.toSet()
-    val english = manifest.translationIndexes.mapValues { (language, index) ->
+    val indexes = manifest.translationIndexes
+    require(indexes.size == manifest.translationEntryCount) { "Invalid translation entry in the manifest" }
+    val english = indexes.mapValues { (language, index) ->
         val bytes = download.loadFile(index.path, LAUNCH_TRANSLATION_PATH_PATTERN, index.sha256)
         translationFiles(parseTranslationDocument(bytes, language, index = true), language, sources)
     }["en"].orEmpty()

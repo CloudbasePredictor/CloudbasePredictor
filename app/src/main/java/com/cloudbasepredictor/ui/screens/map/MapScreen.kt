@@ -27,6 +27,8 @@ import com.cloudbasepredictor.ui.places.NearMeEffects
 import com.cloudbasepredictor.ui.places.NearMeState
 import com.cloudbasepredictor.ui.places.NearMeStatus
 import com.cloudbasepredictor.ui.places.rememberNearMeState
+import com.cloudbasepredictor.data.language.AppLanguage
+import com.cloudbasepredictor.data.language.current
 import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -189,8 +191,8 @@ fun MapRoute(
 
 @Composable
 private fun rememberLaunchTextCatalog(viewModel: MapViewModel, showLaunchSites: Boolean): LaunchTextCatalog? {
-    val language by viewModel.launchTextLanguage.collectAsStateWithLifecycle()
-    val languageTag = language.languageTag ?: Resources.getSystem().configuration.locales[0].toLanguageTag()
+    val languageTag = AppLanguage.current().languageTag
+        ?: Resources.getSystem().configuration.locales[0].toLanguageTag()
     val translationFlow = remember(viewModel, languageTag, showLaunchSites) {
         if (showLaunchSites) viewModel.translations(languageTag) else emptyFlow()
     }
