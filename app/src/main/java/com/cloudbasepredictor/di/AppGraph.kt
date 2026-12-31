@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import com.cloudbasepredictor.data.datasource.DataSourceRepository
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.local.LegacyDatabaseCleanup
+import com.cloudbasepredictor.data.forecast.ForecastChartViewportStore
 import com.cloudbasepredictor.data.forecast.ForecastModeRepository
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.place.SharedFavoritesInbox
@@ -39,6 +40,7 @@ import kotlin.reflect.KClass
 interface AppGraph : ViewModelGraph {
     val dataSourceRepository: DataSourceRepository
     val databaseErrorManager: DatabaseErrorManager
+    val forecastChartViewportStore: ForecastChartViewportStore
     val forecastMapLoads: ForecastMapLoads
     val forecastModeRepository: ForecastModeRepository
     val legacyDatabaseCleanup: LegacyDatabaseCleanup

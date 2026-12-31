@@ -148,11 +148,14 @@ class UserPreferencesTest {
     @Test
     fun backupFillsMissingAndUnreadableSettingsAndIsWrittenBack() {
         val storage = InMemoryKeyValueStorage().apply { putString("theme_preference", "SEPIA") }
-        val backup = FakeBackup(
+        val backup = FakeUserPreferencesBackup(
             unitPreset = UnitPreset.METRIC_MPS,
             themePreference = ThemePreference.DARK,
             mapLayer = MapLayerPreference.OPENTOPOMAP,
             startWithFavorites = false,
+            forecastModel = ForecastModel.GFS_SEAMLESS,
+            showLaunchSites = false,
+            showFoehn = false,
         )
 
         val preferences = UserPreferences(storage, backup)
@@ -165,45 +168,91 @@ class UserPreferencesTest {
         assertEquals("DARK", storage.getString("theme_preference"))
         assertEquals("OPENTOPOMAP", storage.getString("map_layer"))
         assertEquals(false, storage.getBoolean("start_with_favorites"))
+        assertEquals(ForecastModel.GFS_SEAMLESS, preferences.forecastModel.value)
+        assertFalse(preferences.showLaunchSites.value)
+        assertFalse(preferences.showFoehn.value)
+        assertEquals("gfs_seamless", storage.getString("selected_forecast_model"))
+        assertEquals(false, storage.getBoolean("show_launch_sites"))
+        assertEquals(false, storage.getBoolean("show_foehn"))
     }
 
     @Test
-    fun storedSettingsComeBeforeTheBackup() {
+    fun storedSettingsReplaceStaleBackupValuesForTheNextRestore() {
         val storage = InMemoryKeyValueStorage().apply {
             putString("unit_preset", "IMPERIAL")
             putString("theme_preference", "LIGHT")
             putString("map_layer", "OPENFREEMAP")
             putBoolean("start_with_favorites", true)
+            putString("selected_forecast_model", "ecmwf_ifs025")
+            putBoolean("show_launch_sites", true)
+            putBoolean("show_foehn", true)
         }
-        val backup = FakeBackup(
+        val backup = FakeUserPreferencesBackup(
             unitPreset = UnitPreset.AVIATION,
             themePreference = ThemePreference.DARK,
             mapLayer = MapLayerPreference.NASA_GIBS,
             startWithFavorites = false,
+            forecastModel = ForecastModel.GFS_SEAMLESS,
+            showLaunchSites = false,
+            showFoehn = false,
         )
 
-        val preferences = UserPreferences(storage, backup)
+        UserPreferences(storage, backup)
+        val preferences = UserPreferences(InMemoryKeyValueStorage(), backup)
 
         assertEquals(UnitPreset.IMPERIAL, preferences.unitPreset.value)
         assertEquals(ThemePreference.LIGHT, preferences.themePreference.value)
         assertEquals(MapLayerPreference.OPENFREEMAP, preferences.mapLayer.value)
         assertTrue(preferences.startWithFavorites.value)
+        assertEquals(ForecastModel.ECMWF_IFS, preferences.forecastModel.value)
+        assertTrue(preferences.showLaunchSites.value)
+        assertTrue(preferences.showFoehn.value)
     }
 
     @Test
     fun changesAreSavedToTheBackup() {
-        val backup = FakeBackup()
+        val backup = FakeUserPreferencesBackup()
         UserPreferences(InMemoryKeyValueStorage(), backup).apply {
             selectUnitPreset(UnitPreset.AVIATION)
             selectTheme(ThemePreference.LIGHT)
             selectMapLayer(MapLayerPreference.NASA_GIBS)
             setStartWithFavorites(false)
+            selectForecastModel(ForecastModel.GFS_SEAMLESS)
+            setShowLaunchSites(false)
+            setShowFoehn(false)
         }
 
         assertEquals(UnitPreset.AVIATION, backup.unitPreset)
         assertEquals(ThemePreference.LIGHT, backup.themePreference)
         assertEquals(MapLayerPreference.NASA_GIBS, backup.mapLayer)
         assertEquals(false, backup.startWithFavorites)
+        assertEquals(ForecastModel.GFS_SEAMLESS, backup.forecastModel)
+        assertEquals(false, backup.showLaunchSites)
+        assertEquals(false, backup.showFoehn)
+    }
+
+    @Test
+    fun startupBacksUpExplicitChoicesAlreadyInStorage() {
+        val storage = InMemoryKeyValueStorage().apply {
+            putString("unit_preset", "IMPERIAL")
+            putString("theme_preference", "DARK")
+            putString("map_layer", "OPENTOPOMAP")
+            putBoolean("start_with_favorites", false)
+            putString("selected_forecast_model", "meteofrance_arome_france_hd")
+            putBoolean("show_launch_sites", true)
+            putBoolean("show_foehn", false)
+        }
+        val backup = FakeUserPreferencesBackup()
+
+        UserPreferences(storage, backup)
+
+        assertEquals(UnitPreset.IMPERIAL, backup.unitPreset)
+        assertEquals(ThemePreference.DARK, backup.themePreference)
+        assertEquals(MapLayerPreference.OPENTOPOMAP, backup.mapLayer)
+        assertEquals(false, backup.startWithFavorites)
+        assertEquals(ForecastModel.METEOFRANCE_AROME, backup.forecastModel)
+        assertEquals(true, backup.showLaunchSites)
+        assertEquals(false, backup.showFoehn)
     }
 
     @Test
@@ -221,22 +270,39 @@ class UserPreferencesTest {
         assertEquals(ForecastModel.ECMWF_IFS, restored.forecastModel.value)
         assertEquals(AppLanguage.FRENCH, restored.language.value)
     }
+}
 
-    private class FakeBackup(
-        var unitPreset: UnitPreset? = null,
-        var themePreference: ThemePreference? = null,
-        var mapLayer: MapLayerPreference? = null,
-        var startWithFavorites: Boolean? = null,
-    ) : UserPreferencesBackup {
-        override fun readUnitPreset() = unitPreset
-        override fun saveUnitPreset(unitPreset: UnitPreset) { this.unitPreset = unitPreset }
-        override fun readThemePreference() = themePreference
-        override fun saveThemePreference(themePreference: ThemePreference) { this.themePreference = themePreference }
-        override fun readMapLayer() = mapLayer
-        override fun saveMapLayer(mapLayer: MapLayerPreference) { this.mapLayer = mapLayer }
-        override fun readStartWithFavorites() = startWithFavorites
-        override fun saveStartWithFavorites(startWithFavorites: Boolean) {
-            this.startWithFavorites = startWithFavorites
-        }
+internal class FakeUserPreferencesBackup(
+    var unitPreset: UnitPreset? = null,
+    var themePreference: ThemePreference? = null,
+    var mapLayer: MapLayerPreference? = null,
+    var startWithFavorites: Boolean? = null,
+    var forecastModel: ForecastModel? = null,
+    var showLaunchSites: Boolean? = null,
+    var showFoehn: Boolean? = null,
+) : UserPreferencesBackup {
+    var topAltitudeKm: Float? = null
+    var stuveTopAltitudeKm: Float? = null
+
+    override fun readUnitPreset() = unitPreset
+    override fun saveUnitPreset(unitPreset: UnitPreset) { this.unitPreset = unitPreset }
+    override fun readThemePreference() = themePreference
+    override fun saveThemePreference(themePreference: ThemePreference) { this.themePreference = themePreference }
+    override fun readMapLayer() = mapLayer
+    override fun saveMapLayer(mapLayer: MapLayerPreference) { this.mapLayer = mapLayer }
+    override fun readStartWithFavorites() = startWithFavorites
+    override fun saveStartWithFavorites(startWithFavorites: Boolean) {
+        this.startWithFavorites = startWithFavorites
     }
+
+    override fun readForecastModel() = forecastModel
+    override fun saveForecastModel(model: ForecastModel) { forecastModel = model }
+    override fun readShowLaunchSites() = showLaunchSites
+    override fun saveShowLaunchSites(show: Boolean) { showLaunchSites = show }
+    override fun readShowFoehn() = showFoehn
+    override fun saveShowFoehn(show: Boolean) { showFoehn = show }
+    override fun readTopAltitudeKm() = topAltitudeKm
+    override fun saveTopAltitudeKm(value: Float) { topAltitudeKm = value }
+    override fun readStuveTopAltitudeKm() = stuveTopAltitudeKm
+    override fun saveStuveTopAltitudeKm(value: Float) { stuveTopAltitudeKm = value }
 }

@@ -15,9 +15,9 @@
 #
 # Before the update the system backs up the earlier release (backup-device.sh). After the check the app is
 # uninstalled and the candidate installed: the system restores the backup, and the first start without
-# network must show the favorites and settings, the forecast and the weather model not being part of a
-# backup. The same is done with a backup of the candidate, as to the cloud and as to a new phone; to a
-# cloud without encryption nothing may go.
+# network must show the favorites and the settings those releases backed up. The candidate's own cloud
+# and device-transfer backups must also restore the weather model and the launch-site and foehn switches.
+# The saved forecast is outside the backup. A cloud without encryption must receive nothing.
 #
 # Only real data is ever saved, so a local stand-in answers for Open-Meteo (open-meteo-stand-in.mjs).
 # The candidate downloads one forecast from it too: that runs Ktor, OkHttp and the decoding in the
@@ -58,6 +58,8 @@ UNITS="Imperial (mph, ft)"
 THEME_BEFORE="Auto (system)"
 THEME="Dark"
 START="Start with favorites"
+LAUNCH_SITES="Show launch sites"
+FOEHN="Show foehn in the Alps"
 LAYER="Topo|OpenTopoMap"
 # How the line at the bottom of the map begins with that layer.
 LAYER_CREDIT="© OpenTopoMap"
@@ -230,6 +232,25 @@ sys.exit(1)
 PY
 }
 
+# The forecast section is below the fold on some phones.
+reveal_switch() {
+  local deadline=$((SECONDS + 30)) x y
+  until dump && find_switch "$1" >/dev/null; do
+    [ "$SECONDS" -lt "$deadline" ] || fail "Settings does not show the switch \"$1\""
+    if ! dismiss_foreign_anr && read -r x y < <(find_node scrollable true); then
+      adb shell input swipe "$x" "$y" "$x" "$((y / 2))" 300
+    fi
+    sleep 1
+  done
+}
+
+check_off() {
+  case "$(find_switch "$1")" in
+    *false) echo "see $1 off" ;;
+    *) fail "$2 lost the choice \"$1\": it is not off" ;;
+  esac
+}
+
 turn_off() {
   local deadline=$((SECONDS + 30)) found
   until found="" && dump && found="$(find_switch "$1")" && [ "${found##* }" = false ]; do
@@ -270,7 +291,7 @@ add_favorite() {
 choose() {
   step tap label "$1"
   step tap label "$2"
-  step see label "$2"
+  step see label "${3:-$2}"
 }
 
 # What an update and a backup both keep.
@@ -280,6 +301,12 @@ fill_saved() {
   choose "$THEME_BEFORE" "$THEME"
   choose "$UNITS_BEFORE" "$UNITS"
   turn_off "$START"
+  if [ "${1:-}" = candidate ]; then
+    reveal_switch "$LAUNCH_SITES"
+    turn_off "$LAUNCH_SITES"
+    reveal_switch "$FOEHN"
+    turn_off "$FOEHN"
+  fi
   step tap label "$BACK"
   choose_layer
   add_favorite "$FIRST" "$FIRST_AT"
@@ -301,16 +328,19 @@ fill() {
 
 # Starts the candidate and looks for all of fill_saved; the argument says what may have lost it.
 check_saved() {
-  local cause="$1" deadline
+  local cause="$1" scope="${2:-}" deadline
   start_app
   open_settings
   no_database_message "$cause"
   step see label "$THEME" 30 "$cause lost the theme: Settings does not show \"$THEME\""
   step see label "$UNITS" 30 "$cause lost the units: Settings does not show \"$UNITS\""
-  case "$(find_switch "$START")" in
-    *false) echo "see $START off" ;;
-    *) fail "$cause lost the choice \"$START\": it is not off" ;;
-  esac
+  check_off "$START" "$cause"
+  if [ "$scope" = candidate ]; then
+    reveal_switch "$LAUNCH_SITES"
+    check_off "$LAUNCH_SITES" "$cause"
+    reveal_switch "$FOEHN"
+    check_off "$FOEHN" "$cause"
+  fi
   step tap label "$BACK"
   deadline=$((SECONDS + 30))
   until dump && grep -q "text=\"$LAYER_CREDIT" "$OUT/ui.xml"; do
@@ -349,10 +379,14 @@ check_restore() {
     [ "$SECONDS" -lt "$deadline" ] || fail "the system restored nothing from the backup of $1"
     sleep 1
   done
-  check_saved "$cause"
+  check_saved "$cause" "${2:-}"
   DATABASE="$(describe_database)"
   case "$DATABASE" in *" $FIRST $FIRST_AT;"*) ;; *) fail "$cause moved the favorite $FIRST: $DATABASE" ;; esac
   case "$DATABASE" in *" $SECOND $SECOND_AT;"*) ;; *) fail "$cause moved the favorite $SECOND: $DATABASE" ;; esac
+  if [ "${2:-}" = candidate ]; then
+    step tap label "$FIRST"
+    step see label "$MODEL|GFS" 30 "$cause lost the weather model: forecast does not show \"$MODEL\""
+  fi
   adb exec-out screencap -p > "$OUT/restored.png"
   drop_backup || fail "the local backup transport was not emptied"
   app_is_healthy || finish 1
@@ -367,7 +401,10 @@ check_candidate_backup() {
   adb uninstall "$PKG" >/dev/null 2>&1 || true
   adb install --no-incremental "$APK" >/dev/null
   set_proxy :0
-  fill_saved
+  fill_saved candidate
+  open_favorites
+  step tap label "$FIRST"
+  choose "$MODEL_BEFORE|ICON" "$MODEL" "$MODEL|GFS"
   leave_app
   result="$(back_up unencrypted)" || fail "no backup (unencrypted) of the candidate: $result"
   case "$result" in
@@ -375,10 +412,10 @@ check_candidate_backup() {
     *) fail "a backup without encryption was not refused: ${result:-no result}" ;;
   esac
   back_up_as cloud "the candidate"
-  check_restore "the candidate (cloud)"
+  check_restore "the candidate (cloud)" candidate
   leave_app
   back_up_as transfer "the candidate"
-  check_restore "the candidate (transfer to a new phone)"
+  check_restore "the candidate (transfer to a new phone)" candidate
 }
 
 check_from() {

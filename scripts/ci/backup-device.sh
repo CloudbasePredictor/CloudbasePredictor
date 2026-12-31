@@ -27,7 +27,16 @@ prepare_backup() {
 
 # Every install restores the backup, also where a check wants an empty app. This empties the transport:
 # `bmgr wipe` says that it erases the backup of one app and keeps this kind of it.
-drop_backup() { adb shell bmgr init "$LOCAL_TRANSPORT" | grep "Initialization result: 0" >/dev/null; }
+# Now and then `bmgr init` prints -1000 for a success, when it ends before it has taken over the result
+# (22 of 150 calls on API 34), so an attempt without a success is repeated.
+drop_backup() {
+  local attempt
+  for attempt in 1 2 3 4 5; do
+    ! adb shell bmgr init "$LOCAL_TRANSPORT" | grep "Initialization result: 0" >/dev/null || return 0
+    echo "emptying the local backup transport: attempt $attempt reported no success" >&2
+  done
+  return 1
+}
 
 # back_up cloud|transfer|unencrypted: replaces the backup of the app by a new one and prints what the
 # system says about it, or, with status 1, what failed before that. The app must have been in use:

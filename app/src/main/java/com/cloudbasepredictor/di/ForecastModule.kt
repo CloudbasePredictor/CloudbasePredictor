@@ -6,13 +6,16 @@ import com.cloudbasepredictor.data.datasource.SimulatedForecastDataSource
 import com.cloudbasepredictor.data.datasource.fakeForecastData
 import com.cloudbasepredictor.data.forecast.DefaultForecastRepository
 import com.cloudbasepredictor.data.forecast.ForecastCacheStore
+import com.cloudbasepredictor.data.forecast.ForecastChartViewportStore
 import com.cloudbasepredictor.data.forecast.ForecastRepository
 import com.cloudbasepredictor.data.forecast.ModelRunLookup
 import com.cloudbasepredictor.data.forecast.hasCurrentForecast
 import com.cloudbasepredictor.data.local.DatabaseErrorManager
 import com.cloudbasepredictor.data.local.DatabaseGuardedForecastCacheStore
+import com.cloudbasepredictor.data.place.FavoritePlacesBackupStore
 import com.cloudbasepredictor.data.preferences.UserPreferences
 import com.cloudbasepredictor.data.remote.OpenMeteoRemoteDataSource
+import com.cloudbasepredictor.data.storage.KeyValueStorage
 import com.cloudbasepredictor.data.terrain.TerrainHeightsRepository
 import com.cloudbasepredictor.data.time.AppClock
 import com.cloudbasepredictor.model.ForecastModel
@@ -63,6 +66,13 @@ object ForecastModule {
         dispatcher = ioDispatcher,
         log = { message, failure -> if (failure == null) Timber.i(message) else Timber.e(failure, message) },
     )
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideForecastChartViewportStore(
+        storage: KeyValueStorage,
+        backupStore: FavoritePlacesBackupStore,
+    ): ForecastChartViewportStore = ForecastChartViewportStore(storage, backupStore)
 
     /** The pace and the clock of all maps that load forecasts. */
     @Provides
