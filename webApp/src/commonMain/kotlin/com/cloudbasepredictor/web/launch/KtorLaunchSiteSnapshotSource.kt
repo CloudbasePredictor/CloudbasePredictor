@@ -44,7 +44,8 @@ class KtorLaunchSiteSnapshotSource(
         val index = LaunchSiteNameIndex.parse(loadText(launches?.names ?: return null))
         return launches.otherNames?.let {
             runCatching { index.withOtherNames(loadText(it)) }
-                .onFailure { if (it is CancellationException || it is Error) throw it }
+                // Browser fetch failures can arrive as plain Errors.
+                .onFailure { if (it is CancellationException) throw it }
                 .getOrDefault(index)
         } ?: index
     }

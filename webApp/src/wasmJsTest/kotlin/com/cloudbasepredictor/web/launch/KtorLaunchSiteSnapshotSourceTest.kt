@@ -21,9 +21,11 @@ import kotlin.test.assertFailsWith
 class KtorLaunchSiteSnapshotSourceTest {
     private var manifest = MANIFEST
     private var otherNames = OTHER_NAMES
+    private var otherNamesFailure: Error? = null
     private val requests = mutableListOf<String>()
     private val engine = MockEngine { request ->
         requests += request.url.encodedPath
+        if (request.url.encodedPath.endsWith("/other-names.tsv")) otherNamesFailure?.let { throw it }
         when (request.url.encodedPath) {
             "/v2/manifest.json" -> respond(
                 manifest,
@@ -57,6 +59,14 @@ class KtorLaunchSiteSnapshotSourceTest {
     @Test
     fun aBrokenOtherNamesFileDoesNotHideThePrimaryNames() = runTest {
         otherNames = "Not an index"
+        val index = StaticLaunchSiteRepository(source).getNameIndex()
+
+        assertEquals(listOf("Säntis"), index?.entries?.map { it.name })
+    }
+
+    @Test
+    fun aFailedBrowserFetchOfOtherNamesLeavesThePrimaryNames() = runTest {
+        otherNamesFailure = Error("Fail to fetch")
         val index = StaticLaunchSiteRepository(source).getNameIndex()
 
         assertEquals(listOf("Säntis"), index?.entries?.map { it.name })

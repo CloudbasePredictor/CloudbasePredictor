@@ -17,14 +17,24 @@ class LaunchSiteSnapshotManifest(
     val sources: List<LaunchSiteSnapshotSourceInfo> = emptyList(),
     val launches: LaunchSiteSnapshotSection = LaunchSiteSnapshotSection(),
 ) {
-    /** This manifest, or an [IllegalArgumentException] when its format or tiles are unusable. */
-    fun requireUsable(): LaunchSiteSnapshotManifest = apply {
+    /** Keeps the first usable tile at each path. Refuses an unsupported format or a map with no usable tiles. */
+    fun requireUsable(): LaunchSiteSnapshotManifest {
         require(schemaVersion == SCHEMA_VERSION) { "The launch-site manifest has format $schemaVersion." }
-        require(launches.tiles.isNotEmpty()) { "The launch-site manifest lists no tiles." }
         val paths = HashSet<String>()
-        require(launches.tiles.all { it.isUsable() && paths.add(it.path) }) {
-            "The launch-site manifest lists an unusable or repeated tile."
-        }
+        val tiles = launches.tiles.filter { it.isUsable() && paths.add(it.path) }
+        require(tiles.isNotEmpty()) { "The launch-site manifest lists no usable tiles." }
+        return if (tiles.size == launches.tiles.size) this else LaunchSiteSnapshotManifest(
+            schemaVersion = schemaVersion,
+            generatedAt = generatedAt,
+            sources = sources,
+            launches = LaunchSiteSnapshotSection(
+                datasetId = launches.datasetId,
+                count = launches.count,
+                names = launches.names,
+                otherNames = launches.otherNames,
+                tiles = tiles,
+            ),
+        )
     }
 
     companion object {

@@ -19,19 +19,20 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.w3c.dom.HTMLDivElement
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class WebLaunchSelectionTest {
-    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun aReturnDuringAnIncompleteMapLoadRetriesTheCurrentBounds() = runTest {
         val finish = CompletableDeferred<Unit>()
@@ -85,31 +86,65 @@ class WebLaunchSelectionTest {
         }
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun openingAnotherForecastCancelsThePendingMapSearch() = runTest {
+    fun followingTheSearchFlightLetsThePendingSearchOpenTheLaunch() = runTest {
+        val center = PlaceLocation(site.latitude + 0.00005, site.longitude)
+        assertEquals(listOf(site.toPlaceLocation()), finishSearchAfterRouteChange(center))
+    }
+
+    @Test
+    fun followingTheMapElsewhereCancelsThePendingSearch() = runTest {
+        val elsewhere = PlaceLocation(48.0, 11.0)
+        assertTrue(finishSearchAfterRouteChange(elsewhere).isEmpty())
+    }
+
+    @Test
+    fun openingAnAddressEvenNearTheLaunchCancelsThePendingSearch() = runTest {
+        assertTrue(finishSearchAfterRouteChange(site.toPlaceLocation(), byAddress = true).isEmpty())
+    }
+
+    @Test
+    fun explicitlyOpeningAnotherForecastNearTheLaunchCancelsThePendingSearch() = runTest {
+        assertTrue(finishSearchAfterRouteChange(site.toPlaceLocation(), explicitOpening = true).isEmpty())
+    }
+
+    private fun TestScope.finishSearchAfterRouteChange(
+        destination: PlaceLocation,
+        byAddress: Boolean = false,
+        explicitOpening: Boolean = false,
+    ): List<PlaceLocation> {
         val frames = BroadcastFrameClock()
         val recomposer = Recomposer(backgroundScope.coroutineContext + frames)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler) + frames, CoroutineStart.UNDISPATCHED) {
             recomposer.runRecomposeAndApplyChanges()
         }
         val route = mutableStateOf(PlaceLocation(47.0, 11.0))
-        val addressedPlace = PlaceLocation(48.0, 11.0)
         val addressOpens = mutableStateOf(0)
+        val forecastOpenings = mutableStateOf(0)
+        val pendingSearch = mutableStateOf<Job?>(null)
         val composition = Composition(NoNodes, recomposer)
         lateinit var searchScope: CoroutineScope
         val tile = CompletableDeferred<Unit>()
-        var opened = false
+        val opened = mutableListOf<PlaceLocation>()
         try {
-            composition.setContent { searchScope = rememberMapSearchScope(addressOpens.value, route.value) }
-            val search = searchScope.launch {
+            composition.setContent {
+                searchScope = rememberMapSearchScope(
+                    addressOpens.value,
+                    forecastOpenings.value,
+                    route.value,
+                    site.toPlaceLocation(),
+                    pendingSearch.value,
+                )
+            }
+            pendingSearch.value = searchScope.launch {
                 tile.await()
-                opened = true
+                opened += site.toPlaceLocation()
             }
             runCurrent()
 
-            route.value = addressedPlace
-            addressOpens.value++
+            route.value = destination
+            if (byAddress) addressOpens.value++
+            if (explicitOpening) forecastOpenings.value++
             Snapshot.sendApplyNotifications()
             runCurrent()
             frames.sendFrame(0L)
@@ -117,8 +152,7 @@ class WebLaunchSelectionTest {
             tile.complete(Unit)
             runCurrent()
 
-            assertTrue(search.isCancelled)
-            assertFalse(opened)
+            return opened
         } finally {
             composition.dispose()
         }

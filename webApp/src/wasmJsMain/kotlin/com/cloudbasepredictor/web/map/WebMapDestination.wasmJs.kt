@@ -43,7 +43,9 @@ import com.cloudbasepredictor.model.LaunchSiteSources
 import com.cloudbasepredictor.model.ManualFavoriteInputError
 import com.cloudbasepredictor.model.ManualFavoriteInputResult
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
+import com.cloudbasepredictor.model.FORECAST_MAP_LOCATION_UPDATE_MIN_DISTANCE_METERS
 import com.cloudbasepredictor.model.ForecastMapLocation
+import com.cloudbasepredictor.model.forecastMapDistanceMeters
 import com.cloudbasepredictor.model.PlaceLocation
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.model.nearestWithinReach
@@ -103,8 +105,10 @@ internal actual fun WebMapDestination(
     var selectedLaunchSite by remember { mutableStateOf<ParaglidingLaunchSite?>(null) }
     var launchSiteLocation by remember { mutableStateOf<PlaceLocation?>(null) }
     var selectedMergedFavorite by remember { mutableStateOf(false) }
-    val searchScope = rememberMapSearchScope(addressOpens, routeState.location)
-    var pendingSearch by remember(searchScope) { mutableStateOf<Job?>(null) }
+    var pendingSearch by remember { mutableStateOf<Job?>(null) }
+    val searchScope = rememberMapSearchScope(
+        addressOpens, pane?.openings, routeState.location, launchSiteLocation, pendingSearch,
+    )
     var viewportBounds by remember { mutableStateOf<LaunchSiteBounds?>(null) }
     val showLaunchSites = preferences.showLaunchSites
     val translatedLaunchTexts by places.launchTextTranslations.translated.collectAsState()
@@ -134,6 +138,7 @@ internal actual fun WebMapDestination(
         }
         onLocationConfirmed(location)
     }
+    val confirmCurrentLocation by rememberUpdatedState(confirmLocation)
 
     // A new selection, from a tap or a row, takes the place of the "My location" card.
     fun select(location: PlaceLocation, site: ParaglidingLaunchSite?, isMergedFavorite: Boolean = false) {
@@ -181,7 +186,7 @@ internal actual fun WebMapDestination(
             val site = row.launchSiteToLoad(known, launchSiteRepository)
             ensureActive()
             if (site != null) selectedLaunchSite = site
-            if (pane != null) confirmLocation(location)
+            if (pane != null) confirmCurrentLocation(location)
         }
     }
 
@@ -252,10 +257,23 @@ internal actual fun WebMapDestination(
     )
 }
 
-/** A forecast opened by navigation takes over from any launch search still loading. */
+/** An explicit opening takes over from search. A map follow can finish the search's own flight. */
 @Composable
-internal fun rememberMapSearchScope(addressOpens: Int, location: PlaceLocation?): CoroutineScope =
-    key(addressOpens, location) { rememberCoroutineScope() }
+internal fun rememberMapSearchScope(
+    addressOpens: Int,
+    forecastOpenings: Int?,
+    location: PlaceLocation?,
+    searchTarget: PlaceLocation?,
+    pendingSearch: Job?,
+): CoroutineScope {
+    LaunchedEffect(location) {
+        val stillAtTarget = location != null && searchTarget != null &&
+            forecastMapDistanceMeters(location.toMapLocation(), searchTarget.toMapLocation()) <
+            FORECAST_MAP_LOCATION_UPDATE_MIN_DISTANCE_METERS
+        if (!stillAtTarget) pendingSearch?.cancel()
+    }
+    return key(addressOpens, forecastOpenings) { rememberCoroutineScope() }
+}
 
 /**
  * Near me of the map: [onStart] takes the selection away for the "My location" card, whose "Show forecast"
