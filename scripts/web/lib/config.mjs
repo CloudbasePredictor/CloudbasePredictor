@@ -26,8 +26,6 @@ export const forecastFixturePath = resolve(
 // The launch sites of the gate. They lie around the mock location; the nearest is 120 m north of it, so it has a flag
 // beside the pin of the favorite.
 export const launchSitesFixtureDirectory = resolve(repositoryRoot, "scripts/launch-sites/fixtures/combined");
-// The whole database as the APK ships it.
-export const bundledLaunchSitesDirectory = resolve(repositoryRoot, "app/src/main/assets/launch-sites");
 export const MOCK_LOCATION = Object.freeze({
   name: "Brauneck, Bavaria, Germany",
   latitude: 47.6631,

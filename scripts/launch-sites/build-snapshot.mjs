@@ -4,7 +4,7 @@
 // and the script that turns it into the files of format 1 (manifest.json, tiles/ and names.tsv).
 //
 // The web deploy publishes the snapshot for the installed Android versions up to 1.12, which read format 1. The current
-// apps read format 2 from the site of launch-sites itself; build-bundle.mjs builds the copy in the APK.
+// apps read format 2 from the site of launch-sites itself; the Android build puts a copy into the APK.
 // source.txt names the commit. Nothing is written unless the whole snapshot passes verify-snapshot.mjs.
 //
 // Usage: node scripts/launch-sites/build-snapshot.mjs --output <dir> [--ref <commit on master>] [--published-url <url>]

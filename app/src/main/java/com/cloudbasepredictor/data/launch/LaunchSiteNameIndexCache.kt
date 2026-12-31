@@ -63,7 +63,13 @@ internal class LaunchSiteNameIndexCache(
     private suspend fun refresh(manifest: LaunchSiteSnapshotManifest) {
         val wanted = manifest.launches.hashes()
         val stored = listOf(storedNames, storedOtherNames).map { file -> readOrNull(file)?.let(::sha256) }
-        if (wanted == stored || wanted == bundledManifest()?.launches?.hashes()) return
+        if (wanted == stored) {
+            // A first download has no date, and an older bundled index would count as newer.
+            val date = manifest.generatedAt.encodeToByteArray()
+            if (!date.contentEquals(readOrNull(storedDateFile))) writeAtomically(storedDateFile, date)
+            return
+        }
+        if (wanted == bundledManifest()?.launches?.hashes()) return
         download(manifest.launches, manifest.generatedAt)
     }
 

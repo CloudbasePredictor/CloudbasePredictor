@@ -137,15 +137,9 @@ versionName = "<newVersion>"
 versionCode = <nextBaseCode>        // increment
 ```
 
-Update the launch sites bundled in the APK, which the app uses until it can download the
-published ones, to the newest commit of
-[launch-sites](https://github.com/CloudbasePredictor/launch-sites):
-
-```bash
-node scripts/launch-sites/build-bundle.mjs --output app/src/main/assets/launch-sites
-```
-
-The commit is recorded in `source.txt` there. CI builds the files from it again and compares.
+The launch sites in the APK need no update: the release build downloads the newest ones and fails without
+them ([Launch sites in the APK](README.md#launch-sites-in-the-apk)). When both addresses are down, re-run the
+failed job later.
 
 ### 2. Add the store changelog
 
@@ -333,7 +327,7 @@ To submit the app to F-Droid:
 1. Fork [fdroiddata](https://gitlab.com/fdroid/fdroiddata)
 2. Copy `metadata/com.cloudbasepredictor.yml` to the fork
 3. Submit a merge request
-4. F-Droid will verify the build is reproducible
+4. F-Droid builds the app from source and signs it with its own key
 
 After initial acceptance, new versions are picked up automatically via `AutoUpdateMode: Version`.
 
@@ -347,8 +341,8 @@ export KEYSTORE_PASSWORD=<password>
 export KEY_ALIAS=cloudbase
 # KEY_PASSWORD is needed only when the key password differs from KEYSTORE_PASSWORD.
 
-./gradlew :app:assembleRelease
-./gradlew :app:bundleRelease
+./gradlew -PrequireLaunchSites=true :app:assembleRelease
+./gradlew -PrequireLaunchSites=true :app:bundleRelease
 ```
 
 The signed universal and ABI APKs will be at `app/build/outputs/apk/release/`.

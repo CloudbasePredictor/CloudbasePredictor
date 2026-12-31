@@ -6,7 +6,7 @@ import { EXTERNAL_REQUESTS, installDeterministicApiMocks } from "./api-mocks.mjs
 import { CdpClient } from "./cdp-client.mjs";
 import { check } from "./checks.mjs";
 import { createPage, launchChrome, removeTemporary, stopChrome } from "./chrome.mjs";
-import { bundledLaunchSitesDirectory, config, cpuThrottleRate } from "./config.mjs";
+import { config, cpuThrottleRate } from "./config.mjs";
 import { parseGateArguments } from "./gate-runner.mjs";
 import { installPageClock, startPageClockAt } from "./page-clock.mjs";
 import { INTERACTIVE_ROLES, accessibilitySnapshot, evaluate, waitForExpression } from "./page.mjs";
@@ -116,7 +116,6 @@ async function openScenarioPage(debuggerUrl, port) {
     if (requestedUrl) requestedUrls.push(requestedUrl);
   });
   const apiMocks = installDeterministicApiMocks(client);
-  if (scenario.bundledLaunchSites) apiMocks.launchSitesDirectory = bundledLaunchSitesDirectory;
   await Promise.all([
     client.send("Page.enable"),
     client.send("Runtime.enable"),
