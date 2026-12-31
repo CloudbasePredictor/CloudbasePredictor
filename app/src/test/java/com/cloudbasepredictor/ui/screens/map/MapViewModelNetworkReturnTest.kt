@@ -11,6 +11,7 @@ import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotSection
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotSource
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotTile
 import com.cloudbasepredictor.data.launch.LaunchSiteTileFile
+import com.cloudbasepredictor.data.launch.LaunchTextTranslationStore
 import com.cloudbasepredictor.data.launch.LoadedLaunchSites
 import com.cloudbasepredictor.data.launch.StaticLaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraPosition
@@ -197,6 +198,7 @@ class MapViewModelNetworkReturnTest {
         sharedFavoritesInbox = SharedFavoritesInbox(),
         recentPlacesStore = RecentPlacesStore(InMemoryKeyValueStorage()) { 1_000L },
         deviceLocationState = DeviceLocationState(),
+        launchTextTranslations = LaunchTextTranslationStore(InMemoryKeyValueStorage()),
         networkConnection = NetworkConnection { isOnline },
         placeSearch = object : PlaceSearch {
             override fun results(queries: Flow<String>, origin: () -> SearchOrigin?) = emptyFlow<PlaceSearchState>()

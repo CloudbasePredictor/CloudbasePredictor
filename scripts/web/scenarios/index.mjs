@@ -100,7 +100,6 @@ export const SCENARIOS = Object.freeze([
   { name: "saved-favorite", seconds: 16, run: ({ client, appUrl }) => exerciseSavedFavorite(client, appUrl) },
   { name: "preferences", seconds: 14, run: ({ client, appUrl }) => exercisePreferences(client, appUrl) },
   { name: "launch-sites", seconds: 10, run: ({ client, appUrl, apiMocks }) => exerciseLaunchSites(client, appUrl, apiMocks) },
-  {
   { name: "launch-translations", seconds: 10, run: ({ client, appUrl }) => exerciseLaunchTranslations(client, appUrl) },
   {
     name: "places-sheets",
