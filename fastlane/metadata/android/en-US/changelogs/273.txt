@@ -1,0 +1,9 @@
+New in 1.13.0:
+
+- Launch sites from three sources in one map, with a wind rose, warnings and descriptions.
+- Translations of launch descriptions, also offline.
+- The search finds other names of a launch.
+- A forecast loads by itself when the network returns.
+- Chart labels stay readable at the largest font.
+- The backup keeps the weather model, map switches and chart heights.
+- Launches in Recent and in the search open the right card.
