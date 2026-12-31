@@ -507,6 +507,9 @@ the launches of ParaglidingEarth, FFVL and HPGT flysteder in one set, straight f
 `https://openlaunches.org/v2/combined-by-sa/` as a fallback. Both apps verify the manifest's
 Ed25519 signature and the SHA-256 of every tile and name file they read. A browser without
 Ed25519 can use the GitHub Pages manifest when the app is served from that same origin.
+When neither address has a file matching the manifest, a hash mismatch lets the next
+viewport or search load recheck the manifest five minutes after the last manifest request.
+The apps try GitHub Pages first again after ten minutes on the fallback address.
 The Android app ships the same launches for use without network (see
 [Launch sites in the APK](../README.md#launch-sites-in-the-apk)). New data there needs no deploy here.
 The landing places of the set are neither loaded nor shipped.

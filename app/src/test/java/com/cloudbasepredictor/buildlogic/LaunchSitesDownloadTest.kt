@@ -2,6 +2,7 @@ package com.cloudbasepredictor.buildlogic
 
 import com.cloudbasepredictor.buildlogic.launchsites.LaunchSitesDownload
 import com.cloudbasepredictor.buildlogic.launchsites.LaunchSitesUnavailableException
+import com.cloudbasepredictor.data.launch.LAUNCH_SITE_PUBLIC_KEYS
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -98,22 +99,28 @@ class LaunchSitesDownloadTest {
     }
 
     @Test
-    fun aSetPublishedInBetweenFallsBackToTheOtherAddressOnce() {
+    fun aSetPublishedInBetweenIsLoadedAgainWithItsSignature() {
         first.files = published() + (GEOJSON to "{}")
-        second.files = published(key = KEYS.last())
+        first.onRequest = {
+            if (first.requests.count { it == MANIFEST } == 2) {
+                val newDate = "2026-12-02"
+                first.files = published(key = KEYS.last()) { it.replace("2026-12-01", newDate) }
+            }
+        }
 
         assertEquals(TILES.size + 3, load().files.size)
-        assertEquals(1, first.requests.count { it == MANIFEST })
-        assertEquals(1, second.requests.count { it == MANIFEST })
+        assertEquals(2, first.requests.count { it == MANIFEST })
+        assertEquals(2, first.requests.count { it == SIGNATURE })
+        assertEquals(emptyList<String>(), second.requests)
     }
 
     @Test
-    fun aFailingServerAndAMissingFileAreAskedOnce() {
+    fun aTemporaryServerFailureIsRetriedButAMissingFileIsAskedOnce() {
         first.failure = 503
 
         val error = assertThrows(LaunchSitesUnavailableException::class.java) { load() }
 
-        assertEquals(listOf(MANIFEST), first.requests)
+        assertEquals(listOf(MANIFEST, MANIFEST), first.requests)
         assertEquals(listOf(MANIFEST), second.requests)
         val message = error.message.orEmpty()
         assertTrue(message, "HTTP 503" in message && "HTTP 404" in message)
@@ -152,11 +159,17 @@ class LaunchSitesDownloadTest {
         assertTrue(tooFew.message, "below the minimum of 6" in tooFew.message.orEmpty())
     }
 
+    @Test
+    fun theBuildAndTheAppsUseTheSamePublisherKeys() {
+        assertEquals(LAUNCH_SITE_PUBLIC_KEYS, LaunchSitesDownload.PUBLIC_KEYS)
+    }
+
     private fun load(minLaunches: Int = 5) =
         LaunchSitesDownload(
             listOf(first.address, second.address),
             minLaunches,
             spkiKeys = KEYS.map { Base64.getEncoder().encodeToString(it.public.encoded) },
+            pauseMillis = 1,
         ).load()
 
     /** Answers every request with the text of [files] at that path. */

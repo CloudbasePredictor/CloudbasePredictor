@@ -39,6 +39,7 @@ class CachingLaunchSiteSnapshotSourceTest {
     private val retiredCache by lazy { cacheFolder.newFolder("format-1") }
     private val json = Json { ignoreUnknownKeys = true }
     private val server = FakeSnapshotServer()
+    private var nowMillis = 0L
     private val refreshJob = SupervisorJob()
     private val refreshScope = CoroutineScope(refreshJob + Dispatchers.IO)
 
@@ -131,6 +132,11 @@ class CachingLaunchSiteSnapshotSourceTest {
         assertEquals(2, server.tileRequests.count { it == ALPS })
         assertFalse(File(cacheFolder.root, ALPS).exists())
 
+        assertFalse(repository.loadLaunchSites(ALPS_BOUNDS).isComplete)
+        assertEquals(1, server.manifestRequests)
+        assertEquals(2, server.tileRequests.count { it == ALPS })
+
+        nowMillis += REFRESH_MILLIS
         server.beforeFile = {}
         server.bodies.clear()
         server.publish("v2", mapOf(ALPS to tileJson("Niederhorn"), BERLIN to tileJson("New Berlin")))
@@ -139,6 +145,22 @@ class CachingLaunchSiteSnapshotSourceTest {
         assertTrue(second.isComplete)
         assertEquals(listOf("New Berlin", "Niederhorn"), second.sites.map { it.name })
         assertEquals(2, server.manifestRequests)
+    }
+
+    @Test
+    fun aMismatchAfterStartingOfflineRefreshesTheLocalManifest() = runBlocking {
+        val oldManifest = manifestJson("v1", mapOf(ALPS to tileJson("Beatenberg"))).encodeToByteArray()
+        val bundled = BundledLaunchSiteSnapshot { path -> oldManifest.takeIf { path == "manifest.json" } }
+        server.offline = true
+        val repository = StaticLaunchSiteRepository(source(bundled, mirrored = true))
+        assertFalse(repository.loadLaunchSites(ALPS_BOUNDS).isComplete)
+
+        server.offline = false
+        server.publish("v2", mapOf(ALPS to tileJson("Niederhorn")))
+        assertFalse(repository.loadLaunchSites(ALPS_BOUNDS).isComplete)
+
+        nowMillis += REFRESH_MILLIS
+        assertEquals(listOf("Niederhorn"), repository.loadLaunchSites(ALPS_BOUNDS).sites.map { it.name })
     }
 
     @Test
@@ -516,6 +538,7 @@ class CachingLaunchSiteSnapshotSourceTest {
                 baseUrls = if (mirrored) listOf(BASE_URL, MIRROR_URL) else listOf(BASE_URL),
                 verifier = AndroidLaunchSiteSignatureVerifier(listOf(TEST_KEY)),
                 sha256 = ::sha256,
+                nowMillis = { nowMillis },
             ),
             json = json,
             cacheDir = cacheFolder.root,
@@ -620,6 +643,7 @@ class CachingLaunchSiteSnapshotSourceTest {
     }
 
     private companion object {
+        const val REFRESH_MILLIS = 300_000L
         const val BASE_PATH = "/v2/combined-by-sa/"
         const val FIRST_HOST = "snapshot.test"
         const val SECOND_HOST = "mirror.test"

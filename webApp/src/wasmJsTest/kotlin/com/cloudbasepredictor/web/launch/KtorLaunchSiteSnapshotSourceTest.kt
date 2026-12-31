@@ -7,6 +7,7 @@ import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotFile
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotManifest
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotSection
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotTile
+import com.cloudbasepredictor.data.launch.PUBLISHED_LAUNCH_SITES_URLS
 import com.cloudbasepredictor.data.launch.StaticLaunchSiteRepository
 import com.cloudbasepredictor.data.remote.createCloudbaseHttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -16,14 +17,18 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
+import kotlin.io.encoding.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.test.assertSame
 
 class KtorLaunchSiteSnapshotSourceTest {
     private lateinit var manifest: String
+    private var nowMillis = 0L
+    private var manifestFailure = false
     private var tile = TILE
     private var otherNames = OTHER_NAMES
     private var otherNamesFailure: Error? = null
@@ -32,7 +37,7 @@ class KtorLaunchSiteSnapshotSourceTest {
         requests += request.url.encodedPath
         if (request.url.encodedPath.endsWith("/other-names.tsv")) otherNamesFailure?.let { throw it }
         when (request.url.encodedPath) {
-            "/v2/manifest.json" -> respond(
+            "/v2/manifest.json" -> if (manifestFailure) respond("", HttpStatusCode.ServiceUnavailable) else respond(
                 manifest,
                 HttpStatusCode.OK,
                 headersOf(HttpHeaders.ContentType, "application/json"),
@@ -54,6 +59,7 @@ class KtorLaunchSiteSnapshotSourceTest {
             baseUrls = listOf("https://site.test/v2"),
             verifier = { _, _, _ -> true },
             sha256 = ::browserLaunchSiteSha256,
+            nowMillis = { nowMillis },
         ),
         json = json,
     )
@@ -125,6 +131,7 @@ class KtorLaunchSiteSnapshotSourceTest {
         assertFalse(first.isComplete)
         assertEquals(emptyList(), first.sites)
 
+        nowMillis += REFRESH_MILLIS
         manifest = manifestJson(tile = tile, date = "2026-12-30")
         val second = repository.loadLaunchSites(bounds)
         assertTrue(second.isComplete)
@@ -136,6 +143,44 @@ class KtorLaunchSiteSnapshotSourceTest {
     fun aFalseWebCryptoSignatureIsNotTreatedAsUnsupported() = runTest {
         val result = verifyBrowserEd25519("manifest".encodeToByteArray(), ByteArray(ED25519_SIGNATURE_BYTES))
         assertEquals(BrowserEd25519Result.INVALID, result)
+    }
+
+    @Test
+    fun aFailedRefreshAndAnUnchangedManifestKeepTheVerifiedInstance() = runTest {
+        manifest = manifestJson()
+        val previous = source.loadManifest()
+        tile = TILE.replace("Säntis", "Alp")
+        assertFailsWith<IllegalArgumentException> { source.loadTile(previous.launches.tiles.single()) }
+
+        nowMillis += REFRESH_MILLIS
+        manifestFailure = true
+        assertSame(previous, source.loadManifest())
+
+        nowMillis += REFRESH_MILLIS
+        manifestFailure = false
+        val requestsBefore = requests.size
+        assertSame(previous, source.loadManifest())
+        assertEquals(listOf("/v2/manifest.json", "/v2/manifest.json.sig"), requests.drop(requestsBefore))
+    }
+
+    @Test
+    fun nativeWebCryptoVerifiesThePublishersIndexAndRejectsOneChangedByte() = runTest {
+        val index = Base64.decode(SIGNED_INDEX)
+        val signature = Base64.decode(INDEX_SIGNATURE)
+        assertEquals(BrowserEd25519Result.VALID, verifyBrowserEd25519(index, signature))
+        index[0] = (index[0].toInt() xor 1).toByte()
+        assertEquals(BrowserEd25519Result.INVALID, verifyBrowserEd25519(index, signature))
+    }
+
+    @Test
+    fun unsignedCompatibilityRequiresThePrimaryAddressAndItsOwnOrigin() {
+        val (primary, mirror) = PUBLISHED_LAUNCH_SITES_URLS
+        val primaryOrigin = "https://cloudbasepredictor.github.io"
+        val otherOrigin = "https://openlaunches.org"
+        assertTrue(allowsUnsignedLaunchSiteManifest(primary, primaryOrigin))
+        assertFalse(allowsUnsignedLaunchSiteManifest(primary, otherOrigin))
+        assertFalse(allowsUnsignedLaunchSiteManifest(mirror, primaryOrigin))
+        assertFalse(allowsUnsignedLaunchSiteManifest(mirror, otherOrigin))
     }
 
     private suspend fun manifestJson(tile: String = TILE, date: String = "2026-12-29"): String {
@@ -152,6 +197,7 @@ class KtorLaunchSiteSnapshotSourceTest {
     }
 
     private companion object {
+        const val REFRESH_MILLIS = 300_000L
         const val ED25519_SIGNATURE_BYTES = 64
         const val TILE = """{"launches":[{"id":"pge:5","name":"Säntis","lat":47.25,"lon":9.34}]}"""
         const val OTHER_NAMES = "id\tname\n5\tAlp\n"

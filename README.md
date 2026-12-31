@@ -96,7 +96,7 @@ The build downloads the published [launch sites](https://github.com/CloudbasePre
 less when compressed) and puts them into the APK for the first start without network. The addresses are in
 `gradle.properties` (`launchSitesAddresses`); the second one is asked when the first has no usable set. The task
 `:app:downloadLaunchSites` verifies the manifest's Ed25519 signature, then checks the downloaded files against
-the sizes and SHA-256 values in the manifest.
+the sizes and SHA-256 values in the manifest. Temporary failures get one retry per address.
 
 - Without a complete and correct set the build warns and goes on: the APK then has no launch sites and the app
   loads them from the network. The next build tries again.

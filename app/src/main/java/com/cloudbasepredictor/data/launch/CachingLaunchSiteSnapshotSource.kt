@@ -33,8 +33,8 @@ fun interface BundledLaunchSiteSnapshot {
  *   without the launch sites, none; its copy is used while the bundled manifest lists the same hash,
  *   which spares the download.
  * - Without network, a stored tile of an older dataset, then the bundled tile, is used instead.
- * - If neither address has a file matching the current manifest, a hash mismatch makes the next load
- *   of the manifest look for a new publication.
+ * - If neither address has a file matching the current manifest, a hash mismatch schedules a manifest refresh
+ *   at least five minutes after the last request.
  * - The name index answers from a local copy at once, before any request. See [loadLocalNameIndex].
  *
  * Callers run this on an IO dispatcher. [refreshScope] outlives a screen (the application scope).
@@ -64,17 +64,16 @@ class CachingLaunchSiteSnapshotSource(
     private var bundledManifestLoaded = false
     private var bundledManifest: LaunchSiteSnapshotManifest? = null
 
-    override suspend fun loadManifest(): LaunchSiteSnapshotManifest = runCatching {
-        download.loadManifest {
-            retiredCacheDir?.deleteRecursively()
-            fetchManifest()
+    override suspend fun loadManifest(): LaunchSiteSnapshotManifest = download.loadManifest { previous ->
+        retiredCacheDir?.deleteRecursively()
+        runCatching { fetchManifest(previous) }.rethrowError().getOrElse { error ->
+            if (error is CancellationException || previous != null) throw error
+            val stored = readOrNull(manifestFile)?.let { json.decodeManifestOrNull(it) }
+            val fallback = listOfNotNull(stored, loadBundledManifest()).maxByOrNull { it.publishedAt }
+                ?: throw error
+            Timber.w(error, "Using the local launch-site manifest")
+            fallback
         }
-    }.rethrowError().getOrElse { error ->
-        if (error is CancellationException) throw error
-        val stored = readOrNull(manifestFile)?.let { json.decodeManifestOrNull(it) }
-        val fallback = listOfNotNull(stored, loadBundledManifest()).maxByOrNull { it.publishedAt } ?: throw error
-        Timber.w(error, "Using the local launch-site manifest")
-        fallback
     }
 
     override suspend fun isManifestCurrent(manifest: LaunchSiteSnapshotManifest): Boolean =
@@ -128,14 +127,15 @@ class CachingLaunchSiteSnapshotSource(
         fallback
     }
 
-    private suspend fun fetchManifest(): LaunchSiteSnapshotManifest {
+    private suspend fun fetchManifest(previous: LaunchSiteSnapshotManifest?): LaunchSiteSnapshotManifest {
         val storedBytes = readOrNull(manifestFile)
         val stored = storedBytes?.let { json.decodeManifestOrNull(it) }
-        val newest = listOfNotNull(stored, loadBundledManifest()).maxByOrNull { it.publishedAt }
+        val newest = listOfNotNull(previous, stored, loadBundledManifest()).maxByOrNull { it.publishedAt }
         val validators = storedBytes?.takeIf { stored != null }?.let(::readValidators)
-        return download.fromAvailableAddress { address ->
+        return download.fromAvailableAddress { attempt ->
+            val address = attempt.address
             val conditional = validators?.takeIf { it.address == address }
-            val response = download.get(address, MANIFEST_PATH) {
+            val response = attempt.get(MANIFEST_PATH) {
                 conditional?.etag?.let { header(HttpHeaders.IfNoneMatch, it) }
                 conditional?.lastModified?.let { header(HttpHeaders.IfModifiedSince, it) }
             }
@@ -143,7 +143,7 @@ class CachingLaunchSiteSnapshotSource(
                 return@fromAvailableAddress stored.requireAtLeastAsNewAs(newest)
             }
             val bytes = response.snapshotBytes()
-            val manifest = download.readManifest(address, bytes, json).requireAtLeastAsNewAs(newest)
+            val manifest = attempt.readManifest(bytes, json).requireAtLeastAsNewAs(newest)
             if (writeAtomically(manifestFile, bytes)) {
                 val validatorsText = listOf(
                     address,

@@ -3,15 +3,21 @@ package com.cloudbasepredictor.data.launch
 import com.cloudbasepredictor.data.forecast.isFatalRuntimeError
 import com.cloudbasepredictor.data.remote.RemoteApiException
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.request.HttpRequestBuilder
-import io.ktor.client.request.get
-import io.ktor.client.statement.HttpResponse
-import io.ktor.client.statement.bodyAsBytes
+import io.ktor.client.request.prepareGet
+import io.ktor.client.statement.bodyAsChannel
+import io.ktor.http.Headers
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
+import io.ktor.utils.io.readBuffer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.io.readByteArray
 import kotlinx.serialization.json.Json
+import kotlin.time.TimeSource
 
 /** Public keys from the launch-sites repository, in SPKI format. */
 val LAUNCH_SITE_PUBLIC_KEYS = listOf(
@@ -23,31 +29,43 @@ fun interface LaunchSiteSignatureVerifier {
     suspend fun verify(baseUrl: String, manifest: ByteArray, signature: ByteArray): Boolean
 }
 
-/** One attempt per address, with the last working address first on subsequent requests. */
+private val clockStart = TimeSource.Monotonic.markNow()
+
+/** One attempt per address, temporarily favoring the working mirror after the first address fails. */
 class LaunchSiteSnapshotDownload(
     httpClient: HttpClient,
     baseUrls: List<String>,
     private val verifier: LaunchSiteSignatureVerifier,
     private val sha256: suspend (ByteArray) -> String,
-    private val configureRequest: HttpRequestBuilder.() -> Unit = {},
+    private val nowMillis: () -> Long = { clockStart.elapsedNow().inWholeMilliseconds },
+    private val revalidate: HttpRequestBuilder.() -> Unit = {},
 ) {
     // Following redirects can split a manifest and its signature between hosts, or leak a host's validators.
     private val client = httpClient.config { followRedirects = false }
     private val addresses = baseUrls.map { it.trimEnd('/') + "/" }.distinct().also { require(it.isNotEmpty()) }
     private val addressMutex = Mutex()
     private var preferredAddress = addresses.first()
+    private var leftFirstAt = 0L
     private val manifestMutex = Mutex()
     private var cachedManifest: LaunchSiteSnapshotManifest? = null
     private var refreshRequested = false
+    private var lastManifestRequest = 0L
+    private val mismatchedFiles = HashSet<Pair<String, String>>()
 
-    suspend fun <T> fromAvailableAddress(load: suspend (String) -> T): T {
-        val first = addressMutex.withLock { preferredAddress }
+    suspend fun <T> fromAvailableAddress(load: suspend (AddressAttempt) -> T): T {
+        val primary = addresses.first()
+        val first = addressMutex.withLock {
+            if (nowMillis() - leftFirstAt < MIRROR_PREFERENCE_MILLIS) preferredAddress else primary
+        }
         val ordered = listOf(first) + addresses.filterNot { it == first }
         var failure: Throwable? = null
-        for (address in ordered) {
-            val result = runCatching { load(address) }
+        for ((index, address) in ordered.withIndex()) {
+            val result = runCatching { load(AddressAttempt(address, index != ordered.lastIndex)) }
             result.onSuccess {
-                addressMutex.withLock { preferredAddress = address }
+                addressMutex.withLock {
+                    preferredAddress = address
+                    if (first == primary && address != primary) leftFirstAt = nowMillis()
+                }
                 return it
             }.onFailure {
                 if (it is CancellationException || it.isFatalRuntimeError()) throw it
@@ -57,57 +75,101 @@ class LaunchSiteSnapshotDownload(
         throw checkNotNull(failure)
     }
 
-    suspend fun loadManifest(fetch: suspend () -> LaunchSiteSnapshotManifest): LaunchSiteSnapshotManifest =
-        manifestMutex.withLock {
-            if (!refreshRequested) cachedManifest?.let { return@withLock it }
-            cachedManifest = null
-            refreshRequested = false
-            fetch().also { cachedManifest = it }
+    suspend fun loadManifest(
+        fetch: suspend (LaunchSiteSnapshotManifest?) -> LaunchSiteSnapshotManifest,
+    ): LaunchSiteSnapshotManifest = manifestMutex.withLock {
+        val previous = cachedManifest
+        if (previous != null && !refreshDue()) return@withLock previous
+        mismatchedFiles.clear()
+        val fresh = runCatching { fetch(previous) }.getOrElse {
+            refreshRequested = true
+            if (it is CancellationException || it.isFatalRuntimeError() || previous == null) throw it
+            return@withLock previous
         }
+        refreshRequested = false
+        (previous?.takeIf { it.publishedAt == fresh.publishedAt } ?: fresh).also { cachedManifest = it }
+    }
 
     suspend fun isManifestCurrent(manifest: LaunchSiteSnapshotManifest): Boolean = manifestMutex.withLock {
-        !refreshRequested && (cachedManifest == null || cachedManifest === manifest)
+        !refreshDue() && cachedManifest === manifest
     }
 
-    suspend fun get(
-        baseUrl: String,
-        path: String,
-        configure: HttpRequestBuilder.() -> Unit = {},
-    ): HttpResponse = client.get(baseUrl + path) {
-        configureRequest()
-        configure()
-    }
+    private fun refreshDue(): Boolean =
+        refreshRequested && nowMillis() - lastManifestRequest >= MANIFEST_REFRESH_MILLIS
 
-    /** Authenticate the exact response bytes before decoding any fields. */
-    suspend fun readManifest(baseUrl: String, bytes: ByteArray, json: Json): LaunchSiteSnapshotManifest {
-        val signature = get(baseUrl, MANIFEST_SIGNATURE_PATH).snapshotBytes()
-        require(signature.size == SIGNATURE_BYTES && verifier.verify(baseUrl, bytes, signature)) {
-            "The launch-site manifest signature is invalid."
+    inner class AddressAttempt internal constructor(val address: String, private val shortTimeout: Boolean) {
+        suspend fun get(
+            path: String,
+            afterMismatch: Boolean = false,
+            configure: HttpRequestBuilder.() -> Unit = {},
+        ): SnapshotResponse {
+            if (path == MANIFEST_PATH) lastManifestRequest = nowMillis()
+            val url = address + path
+            val request = client.prepareGet(url) {
+                if (path == MANIFEST_PATH || path == MANIFEST_SIGNATURE_PATH || afterMismatch) revalidate()
+                configure()
+            }
+            val read = suspend {
+                request.execute { response ->
+                    val bytes = if (response.status.isSuccess()) {
+                        val channel = response.bodyAsChannel()
+                        val body = channel.readBuffer(MAX_RESPONSE_BYTES).readByteArray()
+                        require(!channel.awaitContent()) { "Launch-site response exceeds $MAX_RESPONSE_BYTES bytes." }
+                        body
+                    } else {
+                        ByteArray(0)
+                    }
+                    SnapshotResponse(response.status, response.headers, bytes)
+                }
+            }
+            return if (shortTimeout) {
+                withTimeoutOrNull(FIRST_REQUEST_TIMEOUT_MILLIS) { read() }
+                    ?: throw HttpRequestTimeoutException(url, FIRST_REQUEST_TIMEOUT_MILLIS)
+            } else {
+                read()
+            }
         }
-        return json.decodeFromString<LaunchSiteSnapshotManifest>(bytes.decodeToString()).requireUsable()
+
+        /** Authenticate the exact response bytes before decoding any fields. */
+        suspend fun readManifest(bytes: ByteArray, json: Json): LaunchSiteSnapshotManifest {
+            val signature = get(MANIFEST_SIGNATURE_PATH).snapshotBytes()
+            require(signature.size == SIGNATURE_BYTES && verifier.verify(address, bytes, signature)) {
+                "The launch-site manifest signature is invalid."
+            }
+            return json.decodeFromString<LaunchSiteSnapshotManifest>(bytes.decodeToString()).requireUsable()
+        }
     }
 
-    /** Refuse mismatched bytes. If neither host has this version, the next manifest load checks for a publication. */
+    /** Refuse mismatched bytes and recheck the manifest after the publication has had time to settle. */
     suspend fun loadFile(path: String, pattern: Regex, hash: String): ByteArray {
         require(pattern.matches(path)) { "Unexpected launch-site snapshot path." }
-        var mismatch = false
+        val key = path to hash
+        manifestMutex.withLock {
+            require(refreshDue() || key !in mismatchedFiles) {
+                "Waiting to recheck the launch-site manifest for $path."
+            }
+        }
+        var mismatches = 0
         return runCatching {
-            fromAvailableAddress { address ->
-                get(address, path).snapshotBytes().also {
+            fromAvailableAddress { attempt ->
+                attempt.get(path, afterMismatch = mismatches > 0).snapshotBytes().also {
                     if (sha256(it) != hash) {
-                        mismatch = true
+                        mismatches++
                         throw IllegalArgumentException("The launch-site file $path does not match the manifest.")
                     }
                 }
             }
         }.onFailure {
-            if (mismatch && it !is CancellationException && !it.isFatalRuntimeError()) {
+            if (mismatches > 0 && it !is CancellationException && !it.isFatalRuntimeError()) {
                 manifestMutex.withLock {
                     val launches = cachedManifest?.launches
                     val listedTile = launches?.tiles?.any { it.path == path && it.sha256 == hash } == true
                     val listedName = listOfNotNull(launches?.names, launches?.otherNames)
                         .any { it.path == path && it.sha256 == hash }
-                    if (listedTile || listedName) refreshRequested = true
+                    if (listedTile || listedName || launches == null) {
+                        refreshRequested = true
+                        if (mismatches == addresses.size && addresses.size > 1) mismatchedFiles += key
+                    }
                 }
             }
         }.getOrThrow()
@@ -117,12 +179,18 @@ class LaunchSiteSnapshotDownload(
         const val MANIFEST_PATH = "manifest.json"
         private const val MANIFEST_SIGNATURE_PATH = "manifest.json.sig"
         private const val SIGNATURE_BYTES = 64
+        private const val MAX_RESPONSE_BYTES = 10_000_000L
+        private const val FIRST_REQUEST_TIMEOUT_MILLIS = 20_000L
+        private const val MANIFEST_REFRESH_MILLIS = 300_000L
+        private const val MIRROR_PREFERENCE_MILLIS = 600_000L
     }
 }
 
-suspend fun HttpResponse.snapshotBytes(): ByteArray {
-    if (!status.isSuccess()) {
-        throw RemoteApiException(status.value, "Launch-site snapshot request returned HTTP ${status.value}.")
+class SnapshotResponse(val status: HttpStatusCode, val headers: Headers, private val bytes: ByteArray) {
+    fun snapshotBytes(): ByteArray {
+        if (!status.isSuccess()) {
+            throw RemoteApiException(status.value, "Launch-site snapshot request returned HTTP ${status.value}.")
+        }
+        return bytes
     }
-    return bodyAsBytes()
 }

@@ -114,7 +114,6 @@ actual fun createWebAppEnvironment(): WebAppEnvironment {
             download = LaunchSiteSnapshotDownload(
                 httpClient, PUBLISHED_LAUNCH_SITES_URLS, ::verifyBrowserLaunchSiteManifest, ::browserLaunchSiteSha256,
             ) {
-                // Revalidate cached responses so a publication can recover on the next viewport load.
                 fetchOptions { cache = "no-cache".toJsString() }
             },
             json = json,

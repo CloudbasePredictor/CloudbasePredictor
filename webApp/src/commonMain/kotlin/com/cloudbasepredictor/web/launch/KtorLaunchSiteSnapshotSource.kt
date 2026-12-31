@@ -8,7 +8,6 @@ import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotManifest
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotSource
 import com.cloudbasepredictor.data.launch.LaunchSiteSnapshotTile
 import com.cloudbasepredictor.data.launch.LaunchSiteTileFile
-import com.cloudbasepredictor.data.launch.snapshotBytes
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 
@@ -17,26 +16,15 @@ class KtorLaunchSiteSnapshotSource(
     private val download: LaunchSiteSnapshotDownload,
     private val json: Json,
 ) : LaunchSiteSnapshotSource {
-    // Accessed only under the download's manifest lock, including during a refresh.
-    private var latest: LaunchSiteSnapshotManifest? = null
-
-    override suspend fun loadManifest(): LaunchSiteSnapshotManifest = download.loadManifest {
-        val previous = latest
-        var sawOlderManifest = false
-        runCatching {
-            download.fromAvailableAddress { address ->
-                val bytes = download.get(address, MANIFEST_PATH).snapshotBytes()
-                download.readManifest(address, bytes, json).also {
-                    if (previous != null && it.publishedAt < previous.publishedAt) {
-                        sawOlderManifest = true
-                        throw IllegalArgumentException("The launch-site manifest is older than the local copy.")
-                    }
+    override suspend fun loadManifest(): LaunchSiteSnapshotManifest = download.loadManifest { previous ->
+        download.fromAvailableAddress { attempt ->
+            val bytes = attempt.get(MANIFEST_PATH).snapshotBytes()
+            attempt.readManifest(bytes, json).also {
+                require(previous == null || it.publishedAt >= previous.publishedAt) {
+                    "The launch-site manifest is older than the local copy."
                 }
             }
-        }.getOrElse {
-            if (it is CancellationException || !sawOlderManifest || previous == null) throw it
-            previous
-        }.also { latest = it }
+        }
     }
 
     override suspend fun isManifestCurrent(manifest: LaunchSiteSnapshotManifest): Boolean =

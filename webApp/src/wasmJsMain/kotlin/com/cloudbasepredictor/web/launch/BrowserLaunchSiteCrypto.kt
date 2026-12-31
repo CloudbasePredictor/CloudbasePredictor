@@ -6,7 +6,7 @@ import com.cloudbasepredictor.data.launch.LAUNCH_SITE_PUBLIC_KEYS
 import com.cloudbasepredictor.data.launch.PUBLISHED_LAUNCH_SITES_URL
 import kotlinx.browser.window
 import kotlinx.coroutines.await
-import kotlin.io.encoding.Base64
+import org.khronos.webgl.Uint8Array
 import kotlin.js.Promise
 
 internal suspend fun verifyBrowserLaunchSiteManifest(
@@ -16,20 +16,25 @@ internal suspend fun verifyBrowserLaunchSiteManifest(
 ): Boolean = when (verifyBrowserEd25519(manifest, signature)) {
     BrowserEd25519Result.VALID -> true
     BrowserEd25519Result.INVALID -> false
-    BrowserEd25519Result.UNSUPPORTED ->
-        baseUrl == PUBLISHED_LAUNCH_SITES_URL && window.location.origin == "https://cloudbasepredictor.github.io"
+    BrowserEd25519Result.UNSUPPORTED -> allowsUnsignedLaunchSiteManifest(baseUrl, window.location.origin)
 }
 
+internal fun allowsUnsignedLaunchSiteManifest(baseUrl: String, origin: String): Boolean =
+    baseUrl == PUBLISHED_LAUNCH_SITES_URL && origin == "https://cloudbasepredictor.github.io"
+
 internal enum class BrowserEd25519Result { VALID, INVALID, UNSUPPORTED }
+
+private val importedKeys = LAUNCH_SITE_PUBLIC_KEYS.map { key -> lazy { importEd25519Key(key) } }
 
 internal suspend fun verifyBrowserEd25519(
     bytes: ByteArray,
     signature: ByteArray,
 ): BrowserEd25519Result {
-    val message = Base64.encode(bytes)
-    val rawSignature = Base64.encode(signature)
+    val message = byteView(*bytes)
+    val rawSignature = byteView(*signature)
     var checked = false
-    for (key in LAUNCH_SITE_PUBLIC_KEYS) {
+    for (imported in importedKeys) {
+        val key = imported.value.await<JsAny?>() ?: continue
         when (verifyEd25519(key, message, rawSignature).await<JsString>().toString()) {
             "valid" -> return BrowserEd25519Result.VALID
             "invalid" -> checked = true
@@ -41,15 +46,26 @@ internal suspend fun verifyBrowserEd25519(
 }
 
 internal suspend fun browserLaunchSiteSha256(bytes: ByteArray): String =
-    sha256(Base64.encode(bytes)).await<JsString>().toString()
+    sha256(byteView(*bytes)).await<JsString>().toString()
 
-private fun verifyEd25519(key: String, message: String, signature: String): Promise<JsString> = js(
+private fun byteView(vararg bytes: Byte): Uint8Array = js("new Uint8Array(bytes)")
+
+private fun importEd25519Key(key: String): Promise<JsAny?> = js(
     """(async () => {
-        const bytes = text => Uint8Array.from(atob(text), character => character.charCodeAt(0));
-        const subtle = globalThis.crypto.subtle;
+        const spki = Uint8Array.from(atob(key), character => character.charCodeAt(0));
         try {
-            const publicKey = await subtle.importKey("spki", bytes(key), "Ed25519", false, ["verify"]);
-            return await subtle.verify("Ed25519", publicKey, bytes(signature), bytes(message)) ? "valid" : "invalid";
+            return await globalThis.crypto.subtle.importKey("spki", spki, "Ed25519", false, ["verify"]);
+        } catch (error) {
+            if (error.name === "NotSupportedError") return null;
+            throw error;
+        }
+    })()""",
+)
+
+private fun verifyEd25519(key: JsAny, message: Uint8Array, signature: Uint8Array): Promise<JsString> = js(
+    """(async () => {
+        try {
+            return await globalThis.crypto.subtle.verify("Ed25519", key, signature, message) ? "valid" : "invalid";
         } catch (error) {
             if (error.name === "NotSupportedError") return "unsupported";
             throw error;
@@ -57,10 +73,9 @@ private fun verifyEd25519(key: String, message: String, signature: String): Prom
     })()""",
 )
 
-private fun sha256(message: String): Promise<JsString> = js(
+private fun sha256(message: Uint8Array): Promise<JsString> = js(
     """(async () => {
-        const bytes = Uint8Array.from(atob(message), character => character.charCodeAt(0));
-        const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+        const digest = await globalThis.crypto.subtle.digest("SHA-256", message);
         return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
     })()""",
 )

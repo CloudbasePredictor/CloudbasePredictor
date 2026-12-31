@@ -1,3 +1,4 @@
+import java.util.Base64
 import groovy.json.JsonSlurper
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
@@ -165,6 +166,27 @@ val generateCanvasTextCharacters by tasks.registering {
     }
 }
 
+// Use the very same signed fixture in the JVM and browser tests.
+val generateLaunchSiteSignatureFixture by tasks.registering {
+    val fixtures = rootProject.layout.projectDirectory.dir("app/src/test/resources/launch-sites")
+    val index = fixtures.file("index.json")
+    val signature = fixtures.file("index.json.sig")
+    val outputDir = layout.buildDirectory.dir("generated/launchSiteSignatureFixture/wasmJsTest")
+    inputs.files(index, signature).withPathSensitivity(PathSensitivity.NAME_ONLY)
+    outputs.dir(outputDir)
+    doLast {
+        val target = outputDir.get().asFile.resolve("com/cloudbasepredictor/web/launch/LaunchSiteSignatureFixture.kt")
+        val encoder = Base64.getEncoder()
+        target.parentFile.mkdirs()
+        target.writeText(
+            "package com.cloudbasepredictor.web.launch\n\n" +
+                "internal const val SIGNED_INDEX = \"${encoder.encodeToString(index.asFile.readBytes())}\"\n" +
+                "internal const val INDEX_SIGNATURE = \"${encoder.encodeToString(signature.asFile.readBytes())}\"\n",
+        )
+    }
+}
+
 kotlin.sourceSets.named("wasmJsTest") {
     kotlin.srcDir(generateCanvasTextCharacters)
+    kotlin.srcDir(generateLaunchSiteSignatureFixture)
 }
