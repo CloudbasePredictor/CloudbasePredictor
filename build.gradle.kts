@@ -21,6 +21,12 @@ plugins.withType<org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootP
         .versions.webpack.version = "5.113.0"
 }
 
+// Ktor asks for exactly ws 8.20.1, which has known vulnerabilities; only its Node.js client uses it, not the web app.
+// Remove this once Ktor brings 8.23.4 or later.
+plugins.withType<org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnPlugin> {
+    the<org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnRootExtension>().resolution("ws", "8.23.4")
+}
+
 // The generated npm root package.json inherits the Gradle root project name
 // ("Cloudbase predictor"), which is not a legal npm/yarn package name. The
 // file is a private yarn-workspaces aggregator, so rewrite the name to a
