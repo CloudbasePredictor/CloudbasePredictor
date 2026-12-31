@@ -90,6 +90,20 @@ cd CloudbasePredictor
 BINARYEN_CORES=4 ./gradlew :webApp:wasmJsBrowserDistribution
 ```
 
+### Launch sites in the APK
+
+The build downloads the published [launch sites](https://github.com/CloudbasePredictor/launch-sites) (about 11 MB,
+less when compressed) and puts them into the APK for the first start without network. The addresses are in
+`gradle.properties` (`launchSitesAddresses`); the second one is asked when the first has no usable set. The task
+`:app:downloadLaunchSites` compares the downloaded files with the sizes and SHA-256 values in their manifest.
+
+- Without a complete and correct set the build warns and goes on: the APK then has no launch sites and the app
+  loads them from the network. The next build tries again.
+- A downloaded set is used again for a day, and with `--offline` for as long as it is there.
+  `./gradlew :app:downloadLaunchSites --rerun` gets a new one.
+- With `-PrequireLaunchSites=true` the build always downloads and fails without the launch sites. The release
+  workflow builds this way.
+
 ## Testing
 
 | Tests | Command | Runs in CI |

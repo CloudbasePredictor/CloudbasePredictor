@@ -5,6 +5,7 @@ import com.cloudbasepredictor.data.launch.LaunchSiteBounds
 import com.cloudbasepredictor.data.launch.LaunchSiteRepository
 import com.cloudbasepredictor.data.map.MapCameraPosition
 import com.cloudbasepredictor.data.map.MapCameraStore
+import com.cloudbasepredictor.data.network.NetworkConnection
 import com.cloudbasepredictor.data.place.DeviceLocationState
 import com.cloudbasepredictor.data.place.PlaceRepository
 import com.cloudbasepredictor.data.place.RecentPlaceKind
@@ -23,6 +24,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -151,6 +153,7 @@ class MapViewModelSelectedFavoriteTest {
         sharedFavoritesInbox = SharedFavoritesInbox(),
         recentPlacesStore = RecentPlacesStore(InMemoryKeyValueStorage()) { 1_000L },
         deviceLocationState = DeviceLocationState(),
+        networkConnection = NetworkConnection { flowOf(true) },
         placeSearch = object : PlaceSearch {
             override fun results(queries: Flow<String>, origin: () -> SearchOrigin?) = emptyFlow<PlaceSearchState>()
         },

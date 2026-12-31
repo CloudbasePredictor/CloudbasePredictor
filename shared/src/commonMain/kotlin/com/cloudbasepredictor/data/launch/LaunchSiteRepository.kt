@@ -14,7 +14,14 @@ interface LaunchSiteRepository {
      * could be read, so that a list can tell "none here" from "did not load".
      */
     suspend fun getLaunchSitesOrFail(bounds: LaunchSiteBounds): List<ParaglidingLaunchSite> = getLaunchSites(bounds)
+
+    /** As [getLaunchSites], and tells whether a part of [bounds] did not load, so that the map can try again. */
+    suspend fun loadLaunchSites(bounds: LaunchSiteBounds): LoadedLaunchSites =
+        LoadedLaunchSites(getLaunchSites(bounds), isComplete = true)
 }
+
+/** The launch sites of an area; without [isComplete] some or all of them could not be read. */
+class LoadedLaunchSites(val sites: List<ParaglidingLaunchSite>, val isComplete: Boolean)
 
 /** The launch sites of an area could not be read: the snapshot did not load. */
 class LaunchSitesUnavailableException(cause: Throwable? = null) :

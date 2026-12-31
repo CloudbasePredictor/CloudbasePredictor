@@ -119,19 +119,20 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
           test -s "$RUNNER_TEMP/release.keystore"
 
+      # A release must have the launch sites; other builds go on without them (README.md).
       - name: Build signed release APK
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: KEYSTORE_PATH="$RUNNER_TEMP/release.keystore" ./gradlew --no-build-cache :app:assembleRelease
+        run: KEYSTORE_PATH="$RUNNER_TEMP/release.keystore" ./gradlew --no-build-cache -PrequireLaunchSites=true :app:assembleRelease
 
       - name: Build signed release AAB
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: KEYSTORE_PATH="$RUNNER_TEMP/release.keystore" ./gradlew --no-build-cache :app:bundleRelease
+        run: KEYSTORE_PATH="$RUNNER_TEMP/release.keystore" ./gradlew --no-build-cache -PrequireLaunchSites=true :app:bundleRelease
 
       - name: Clean up keystore
         if: always()

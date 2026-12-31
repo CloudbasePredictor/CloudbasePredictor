@@ -1,5 +1,6 @@
 import com.android.build.api.artifact.SingleArtifact
 import com.android.build.gradle.internal.tasks.FinalizeBundleTask
+import com.cloudbasepredictor.buildlogic.DownloadLaunchSitesTask
 import com.cloudbasepredictor.buildlogic.PatchMapLibreShadersTask
 import com.cloudbasepredictor.buildlogic.VerifyMapLibreShadersTask
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
@@ -105,10 +106,12 @@ android {
         // The recorded day the tests pin their numbers to (src/fixtures/simulated/README.md), not shipped.
         sourceSets.getByName(name).resources.directories.add("$projectDir/src/fixtures")
     }
-    // Unit-tests the MapLibre shader patch that the build applies (buildSrc).
-    sourceSets.getByName("test").kotlin.directories.add(
-        "$rootDir/buildSrc/src/main/kotlin/com/cloudbasepredictor/buildlogic/maplibre"
-    )
+    // Unit-tests the MapLibre shader patch and the download of the launch sites that the build applies (buildSrc).
+    listOf("maplibre", "launchsites").forEach { name ->
+        sourceSets.getByName("test").kotlin.directories.add(
+            "$rootDir/buildSrc/src/main/kotlin/com/cloudbasepredictor/buildlogic/$name"
+        )
+    }
 
     signingConfigs {
         create("release") {
@@ -288,6 +291,22 @@ androidComponents {
         }.configureEach {
             if (name.startsWith("merge")) finalizedBy(verifyTask) else dependsOn(verifyTask)
         }
+    }
+}
+
+// One download for all variants and ABIs. -PrequireLaunchSites=true, set by release.yml, fails without the launch sites.
+val downloadLaunchSites = tasks.register<DownloadLaunchSitesTask>("downloadLaunchSites") {
+    description = "Downloads the launch sites that ship in the APK"
+    addresses.set(providers.gradleProperty("launchSitesAddresses").map { list -> list.split(",").map(String::trim) })
+    required.set(providers.gradleProperty("requireLaunchSites").map(String::toBooleanStrict).orElse(false))
+    offline.set(gradle.startParameter.isOffline)
+}
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(
+            downloadLaunchSites,
+            DownloadLaunchSitesTask::outputDirectory,
+        )
     }
 }
 
