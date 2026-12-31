@@ -237,10 +237,8 @@ reveal_switch() {
   local deadline=$((SECONDS + 30)) x y
   until dump && find_switch "$1" >/dev/null; do
     [ "$SECONDS" -lt "$deadline" ] || fail "Settings does not show the switch \"$1\""
-    if read -r x y < <(find_node scrollable true); then
+    if ! dismiss_foreign_anr && read -r x y < <(find_node scrollable true); then
       adb shell input swipe "$x" "$y" "$x" "$((y / 2))" 300
-    else
-      dismiss_foreign_anr || true
     fi
     sleep 1
   done
