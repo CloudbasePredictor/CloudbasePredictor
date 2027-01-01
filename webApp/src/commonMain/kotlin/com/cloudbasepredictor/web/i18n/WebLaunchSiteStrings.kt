@@ -41,6 +41,7 @@ internal val englishLaunchSiteCardTexts = LaunchSiteCardTexts(
     showTranslation = "Translation",
     showOriginal = "Original",
     machineTranslation = "machine translation",
+    outdatedTranslation = "Translation of an earlier version",
 )
 
 internal val germanLaunchSiteCardTexts = LaunchSiteCardTexts(
@@ -78,6 +79,7 @@ internal val germanLaunchSiteCardTexts = LaunchSiteCardTexts(
     showTranslation = "Übersetzung",
     showOriginal = "Original",
     machineTranslation = "maschinelle Übersetzung",
+    outdatedTranslation = "Übersetzung einer früheren Fassung",
 )
 
 internal val spanishLaunchSiteCardTexts = LaunchSiteCardTexts(
@@ -115,6 +117,7 @@ internal val spanishLaunchSiteCardTexts = LaunchSiteCardTexts(
     showTranslation = "Traducción",
     showOriginal = "Original",
     machineTranslation = "traducción automática",
+    outdatedTranslation = "Traducción de una versión anterior",
 )
 
 internal val frenchLaunchSiteCardTexts = LaunchSiteCardTexts(
@@ -152,6 +155,7 @@ internal val frenchLaunchSiteCardTexts = LaunchSiteCardTexts(
     showTranslation = "Traduction",
     showOriginal = "Original",
     machineTranslation = "traduction automatique",
+    outdatedTranslation = "Traduction d’une version précédente",
 )
 
 internal val portugueseLaunchSiteCardTexts = LaunchSiteCardTexts(
@@ -189,6 +193,7 @@ internal val portugueseLaunchSiteCardTexts = LaunchSiteCardTexts(
     showTranslation = "Tradução",
     showOriginal = "Original",
     machineTranslation = "tradução automática",
+    outdatedTranslation = "Tradução de uma versão anterior",
 )
 
 internal val russianLaunchSiteCardTexts = LaunchSiteCardTexts(
@@ -226,6 +231,7 @@ internal val russianLaunchSiteCardTexts = LaunchSiteCardTexts(
     showTranslation = "Перевод",
     showOriginal = "Оригинал",
     machineTranslation = "машинный перевод",
+    outdatedTranslation = "Перевод предыдущей версии",
 )
 
 internal val georgianLaunchSiteCardTexts = LaunchSiteCardTexts(
@@ -263,6 +269,7 @@ internal val georgianLaunchSiteCardTexts = LaunchSiteCardTexts(
     showTranslation = "თარგმანი",
     showOriginal = "ორიგინალი",
     machineTranslation = "მანქანური თარგმანი",
+    outdatedTranslation = "ადრინდელი ვერსიის თარგმანი",
 )
 
 internal val thaiLaunchSiteCardTexts = LaunchSiteCardTexts(
@@ -300,6 +307,7 @@ internal val thaiLaunchSiteCardTexts = LaunchSiteCardTexts(
     showTranslation = "คำแปล",
     showOriginal = "ต้นฉบับ",
     machineTranslation = "แปลด้วยเครื่อง",
+    outdatedTranslation = "คำแปลของฉบับก่อนหน้า",
 )
 
 internal val chineseLaunchSiteCardTexts = LaunchSiteCardTexts(
@@ -337,6 +345,7 @@ internal val chineseLaunchSiteCardTexts = LaunchSiteCardTexts(
     showTranslation = "译文",
     showOriginal = "原文",
     machineTranslation = "机器翻译",
+    outdatedTranslation = "旧版译文",
 )
 
 private fun activitiesOf(

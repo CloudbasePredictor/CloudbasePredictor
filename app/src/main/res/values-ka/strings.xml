@@ -247,6 +247,7 @@
     <string name="map_launch_site_show_translation">თარგმანი</string>
     <string name="map_launch_site_show_original">ორიგინალი</string>
     <string name="map_launch_site_machine_translation">მანქანური თარგმანი</string>
+    <string name="map_launch_site_outdated_translation">ადრინდელი ვერსიის თარგმანი</string>
     <string name="map_launch_site_text_french">ფრანგული</string>
     <string name="map_launch_site_text_english">ინგლისური</string>
 

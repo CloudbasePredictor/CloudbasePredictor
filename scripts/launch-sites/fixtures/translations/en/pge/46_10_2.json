@@ -3,5 +3,22 @@
   "translations": {
     "9940a77ea483fa23": "Grassy slope facing south."
   },
-  "machineTranslations": {}
+  "machineTranslations": {},
+  "outdatedTranslations": {
+    "37e7702e5ce449c1": {
+      "text": "Walk up from the old car park.",
+      "original": "Montez à pied depuis l’ancien parking.",
+      "by": "person"
+    },
+    "cdffd5dd8ca8126c": {
+      "text": "The valley breeze picks up in the afternoon.",
+      "original": "La brise de vallée se lève l’après-midi.",
+      "by": "machine"
+    },
+    "55e1ebd3ebe4f1b4": {
+      "text": "Watch for cables at the bottom of the slope.",
+      "original": "Attention aux câbles en bas de la pente.",
+      "by": "machine"
+    }
+  }
 }

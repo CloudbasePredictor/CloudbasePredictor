@@ -85,7 +85,7 @@ internal fun LaunchSiteCard(
     modifier: Modifier = Modifier,
     altitudeUnit: AltitudeUnit = AltitudeUnit.METERS,
     startsOpen: Boolean = false,
-    /** The languages whose translation is shown in the place of the original. */
+    /** The languages whose translation is shown. */
     translatedTexts: Set<LaunchTextLanguages> = emptySet(),
     onTextsTranslated: (Set<LaunchTextLanguages>, Boolean) -> Unit = { _, _ -> },
     translationCatalog: LaunchTextCatalog? = null,
@@ -241,6 +241,17 @@ private fun CardSection(section: LaunchSiteCardSection) {
         section.texts.forEach { text ->
             OriginText(text.origin)
             Text(text = text.text, style = MaterialTheme.typography.bodySmall.inLanguageOf(text))
+            text.outdatedTranslation?.let { earlier ->
+                val color = MaterialTheme.colorScheme.onSurfaceVariant
+                Column(Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp)) {
+                    OriginText(earlier.label, color = color)
+                    Text(
+                        text = earlier.text,
+                        style = MaterialTheme.typography.bodySmall.copy(localeList = LocaleList(earlier.language)),
+                        color = color,
+                    )
+                }
+            }
         }
     }
     if (section.isWarning) {
@@ -252,12 +263,12 @@ private fun CardSection(section: LaunchSiteCardSection) {
 
 /** Where a text comes from, or how it was translated. */
 @Composable
-private fun OriginText(text: String) {
+private fun OriginText(text: String, color: Color = MaterialTheme.colorScheme.primary) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.primary,
+        color = color,
     )
 }
 
@@ -343,6 +354,7 @@ internal fun launchSiteCardTexts(context: Context): LaunchSiteCardTexts {
         showTranslation = context.getString(R.string.map_launch_site_show_translation),
         showOriginal = context.getString(R.string.map_launch_site_show_original),
         machineTranslation = context.getString(R.string.map_launch_site_machine_translation),
+        outdatedTranslation = context.getString(R.string.map_launch_site_outdated_translation),
     )
 }
 
@@ -398,6 +410,20 @@ private fun TranslatedLaunchSiteCardPreview() {
             launchSite = LaunchSitePreviewData.translatedCard,
             onOpenForecast = {},
             onDismiss = {},
+            translatedTexts = LaunchSitePreviewData.frenchToEnglish,
+        )
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360)
+@Composable
+private fun OutdatedLaunchSiteCardPreview() {
+    CloudbasePredictorTheme {
+        LaunchSiteCard(
+            launchSite = LaunchSitePreviewData.lenggries,
+            onOpenForecast = {},
+            onDismiss = {},
+            startsOpen = true,
             translatedTexts = LaunchSitePreviewData.frenchToEnglish,
         )
     }

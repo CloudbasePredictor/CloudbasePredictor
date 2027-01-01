@@ -245,6 +245,7 @@
     <string name="map_launch_site_show_translation">译文</string>
     <string name="map_launch_site_show_original">原文</string>
     <string name="map_launch_site_machine_translation">机器翻译</string>
+    <string name="map_launch_site_outdated_translation">旧版译文</string>
     <string name="map_launch_site_text_french">法语</string>
     <string name="map_launch_site_text_english">英语</string>
 

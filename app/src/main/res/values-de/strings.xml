@@ -247,6 +247,7 @@
     <string name="map_launch_site_show_translation">Übersetzung</string>
     <string name="map_launch_site_show_original">Original</string>
     <string name="map_launch_site_machine_translation">maschinelle Übersetzung</string>
+    <string name="map_launch_site_outdated_translation">Übersetzung einer früheren Fassung</string>
     <string name="map_launch_site_text_french">Französisch</string>
     <string name="map_launch_site_text_english">Englisch</string>
 

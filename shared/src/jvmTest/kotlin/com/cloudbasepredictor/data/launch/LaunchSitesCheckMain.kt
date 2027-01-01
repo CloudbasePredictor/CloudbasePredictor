@@ -11,6 +11,7 @@ import io.ktor.http.HttpHeaders
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import java.io.File
 import java.io.IOException
 import java.nio.charset.CharacterCodingException
@@ -116,9 +117,9 @@ private suspend fun inspectLaunchSites(download: LaunchSiteSnapshotDownload) {
     }
     require(sample.any { site -> site.texts.any { it.id != null } }) { "No launch text with an id in the sample" }
     val bytes = download.loadFile(file.path, LAUNCH_TRANSLATION_PATH_PATTERN, file.sha256)
-    require(translationTexts(parseTranslationDocument(bytes, "en", index = false), "en").isNotEmpty()) {
-        "No translations in ${file.path}"
-    }
+    val document = parseTranslationDocument(bytes, "en", index = false)
+    val isEmpty = document.values.none { it is JsonObject && it.isNotEmpty() }
+    require(isEmpty || translationTexts(document, "en").isNotEmpty()) { "No usable translations in ${file.path}" }
 }
 
 private val checkJson = Json {

@@ -32,13 +32,29 @@ class LaunchSitesCheckTest {
     }
 
     @Test
-    fun reportsAnInvalidSignatureAndAnEmptyTranslationAsFailures() = runTest {
+    fun reportsAnInvalidSignatureAndADamagedTranslationFileAsFailures() = runTest {
         val invalid = check(fault = Fault.Signature)
-        val unrelated = check(fault = Fault.Empty)
+        val damaged = check(translation = """{"lang":"en","translations":42,"outdatedTranslations":[]}""")
         assertEquals("failure", invalid.status)
         assertTrue("signature" in invalid.details)
-        assertEquals("failure", unrelated.status)
-        assertTrue("No translations" in unrelated.details)
+        assertEquals("failure", damaged.status)
+        assertTrue("translation document" in damaged.details)
+        val unusable = check(translation = """{"lang":"en","translations":{"text-id":{"text":"English text"}}}""")
+        assertEquals("failure", unusable.status)
+        assertTrue("No usable translations" in unusable.details)
+    }
+
+    @Test
+    fun acceptsTheFirstEnglishFileWithOnlyEarlierOrEmptyTranslations() = runTest {
+        for (contents in listOf(
+            """{"lang":"en","outdatedTranslations":{}}""",
+            """{"lang":"en","machineTranslations":{},
+                "outdatedTranslations":{"text-id":{"text":"Earlier","by":"person"}}}""",
+            """{"lang":"en","translations":{}}""",
+        )) {
+            val verdict = check(translation = contents)
+            assertEquals("success", verdict.status, verdict.details)
+        }
     }
 
     @Test
@@ -78,10 +94,11 @@ class LaunchSitesCheckTest {
     private suspend fun check(
         requests: MutableList<String> = mutableListOf(),
         fault: Fault? = null,
+        translation: String = """{"lang":"en","translations":{"text-id":"English text"}}""",
     ): LaunchSitesVerdict {
-        val translation = translation(fault)
+        val translationBytes = translationBytes(translation, fault)
         val index = """{"lang":"en","files":[{"source":"ffvl","path":"ffvl/sample.json",
-            "sha256":"${hash(translation)}"}]}"""
+            "sha256":"${hash(translationBytes)}"}]}"""
         val italianPath = if (fault == Fault.InvalidEntry) "invalid.json" else "../translations/it/index.json"
         val italian = """{"lang":"it","files":[]}"""
         val manifest = """{"schemaVersion":2,"set":"combined-by-sa","generatedAt":"2026-02-01T00:00:00Z",
@@ -100,7 +117,7 @@ class LaunchSitesCheckTest {
                 "/v2/combined/launches/67/92.json" -> respond(TILE)
                 "/v2/translations/en/index.json" -> respond(if (fault == Fault.IndexMismatch) "{}" else index)
                 "/v2/translations/it/index.json" -> respond(italian)
-                "/v2/translations/en/ffvl/sample.json" -> respond(translation)
+                "/v2/translations/en/ffvl/sample.json" -> respond(translationBytes)
                 else -> respond("", HttpStatusCode.NotFound)
             }
         }
@@ -111,14 +128,12 @@ class LaunchSitesCheckTest {
         }
     }
 
-    private fun translation(fault: Fault?): ByteArray {
-        val entries = if (fault == Fault.Empty) "{}" else """{"text-id":"English text"}"""
-        val translation = """{"lang":"en","translations":$entries}""".encodeToByteArray()
-        if (fault == Fault.InvalidUtf8) translation[translation.indexOf('E'.code.toByte())] = 0xFF.toByte()
-        return translation
-    }
+    private fun translationBytes(translation: String, fault: Fault?): ByteArray =
+        translation.encodeToByteArray().also {
+            if (fault == Fault.InvalidUtf8) it[it.indexOf('E'.code.toByte())] = 0xFF.toByte()
+        }
 
-    private enum class Fault { Signature, Empty, Unavailable, InvalidUtf8, IndexMismatch, InvalidEntry }
+    private enum class Fault { Signature, Unavailable, InvalidUtf8, IndexMismatch, InvalidEntry }
 
     private companion object {
         const val NAMES = "#launch-site-names\t1\n#source\tLaunches\n#license\tCC BY-SA 4.0\n1\t45\t5\tfr\tLaunch\n"
