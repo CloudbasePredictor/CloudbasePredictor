@@ -53,6 +53,8 @@ async function startOnce(delayMillis) {
 /** One turn: the median of several starts of a new installation, compiled as a whole so that no start is interpreted. */
 async function measureTurn(apk, delayMillis) {
   await adb("uninstall", PACKAGE).catch(() => {});
+  // An installation over the other version would keep its files.
+  if ((await shell(`pm path ${PACKAGE} || true`)).trim() !== "") throw new Error("the previous app is still installed");
   // An incremental installation would load parts of the APK from this machine during the starts.
   await adb("install", "--no-incremental", apk);
   const compiled = await shell(`cmd package compile -m speed -f ${PACKAGE}`);
@@ -84,7 +86,8 @@ async function main() {
   } finally {
     writeSamples(options, { turns, ...comparison });
     await adb("uninstall", PACKAGE).catch(() => {});
-    await shell("cmd connectivity airplane-mode disable");
+    // A lost emulator must not replace the error that tells of it.
+    await shell("cmd connectivity airplane-mode disable").catch((error) => console.log(error.message));
   }
   reportResults(TITLE, options, comparison.results);
 }

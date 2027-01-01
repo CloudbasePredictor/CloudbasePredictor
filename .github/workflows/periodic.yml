@@ -496,7 +496,8 @@ jobs:
           cache-disabled: true
 
       - name: Build minified release APK
-        run: ./gradlew :app:assembleRelease -PABI_FILTERS=x86_64
+        # With the launch sites or not at all: one APK without them would start with less work.
+        run: ./gradlew :app:assembleRelease -PABI_FILTERS=x86_64 -PrequireLaunchSites=true
 
       - name: Upload the APK
         uses: actions/upload-artifact@v7

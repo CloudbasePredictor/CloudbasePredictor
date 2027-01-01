@@ -2,7 +2,7 @@
 // the app start, a forecast and the chart views. It sends { times } or { error } to its parent. The configuration in its
 // arguments names the distribution.
 
-import { MOCK_LOCATION, USER_STATE_STORAGE_KEY, config } from "./config.mjs";
+import { MOCK_LOCATION, config } from "./config.mjs";
 import { forecastUrl, waitForForecastReady } from "./app.mjs";
 import { launchChrome, openMockedPage, removeTemporary, stopChrome } from "./chrome.mjs";
 import { evaluate } from "./page.mjs";
@@ -43,7 +43,6 @@ async function measure(debuggerUrl, appUrl, cpuThrottle, delayMillis) {
   await client.send("Page.addScriptToEvaluateOnNewDocument", {
     source: `(${installProbe})(${JSON.stringify({
       delayMillis,
-      storageKey: USER_STATE_STORAGE_KEY,
       timeoutMillis: STEP_TIMEOUT_MILLIS,
     })})`,
   });
@@ -73,7 +72,7 @@ async function measure(debuggerUrl, appUrl, cpuThrottle, delayMillis) {
 }
 
 /** Runs in the page, before the app. All times are those of the page and end once the result is painted. */
-function installProbe({ delayMillis, storageKey, timeoutMillis }) {
+function installProbe({ delayMillis, timeoutMillis }) {
   // The slowdown of --delay-head holds the page when the result is there but not painted: earlier, a download that runs
   // at the same time could hide it.
   const block = () => {
@@ -102,13 +101,17 @@ function installProbe({ delayMillis, storageKey, timeoutMillis }) {
     // Not until the previous chart has faded out: that takes the same time however fast the app is.
     return await until(() => labelled().some(({ name }) => name.endsWith(rendererName)), `no chart "${rendererName}"`) - started;
   };
+  // The app takes its notice away once the style and the tiles in view are loaded. It must have been there: with other
+  // words the map would count as loaded at once.
+  let wasLoading = false;
+  const isMapLoaded = () => {
+    const status = document.querySelector(".cloudbase-map-status");
+    const isLoading = status?.textContent.includes("Loading map…") ?? false;
+    wasLoading ||= isLoading;
+    return wasLoading && !isLoading && !status.classList.contains("error");
+  };
   globalThis.speedProbe = {
-    // The app stores the camera once the map has loaded.
-    mapUsable: until(
-      () => document.querySelector(".cloudbase-map-canvas canvas") !== null &&
-        (localStorage.getItem(storageKey) ?? "").includes("map_camera_latitude"),
-      "no loaded map",
-    ),
+    mapUsable: until(isMapLoaded, "no loaded map"),
     openAddress: (hash, rendererName) => timeOf(() => { location.hash = hash; }, rendererName),
     openView: async (controlName, rendererName) => {
       const control = labelled().find(({ name }) => name === `${controlName} not selected`)?.element;

@@ -176,8 +176,8 @@ in most pairs, and again in a second round of new pairs. "Not confirmed" means t
 ignore it. A slowdown never fails the job; a failed job could not measure, for example because the base lacks a
 control that the script uses. Repeat a surprising warning before looking for its cause.
 
-`speed-delay` really slows the new version down, without a change of the app: the page is blocked in every step, the
-process of the Android app is stopped for that time at its start.
+`speed-delay` tests the comparison and the warning without a change of the app: the page is blocked at the end of every
+step, the process of the Android app is stopped for that time at its start.
 
 Locally, with `CHROME_BIN` set or an emulator running (the app on it is uninstalled):
 
