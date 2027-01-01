@@ -251,6 +251,7 @@
     <string name="map_launch_site_show_translation">Перевод</string>
     <string name="map_launch_site_show_original">Оригинал</string>
     <string name="map_launch_site_machine_translation">машинный перевод</string>
+    <string name="map_launch_site_outdated_translation">Перевод предыдущей версии</string>
     <string name="map_launch_site_text_french">французский</string>
     <string name="map_launch_site_text_english">английский</string>
 

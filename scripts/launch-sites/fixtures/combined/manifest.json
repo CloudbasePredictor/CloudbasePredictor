@@ -98,8 +98,8 @@
         "north": 48,
         "east": 12,
         "count": 2,
-        "bytes": 4723,
-        "sha256": "3418337c8a617d7a0710ad0528d0c474119f13fbd5f7b1fb4ee37e9ed7b7391d"
+        "bytes": 5095,
+        "sha256": "217916a83fda3d8e1b7abc63cd2455670b43421f0065c962b9a3c2dbe9c1f2a3"
       },
       {
         "key": "71:96",
@@ -120,7 +120,7 @@
       "index": {
         "path": "../translations/en/index.json",
         "bytes": 420,
-        "sha256": "b481174e58f453436f271d6fa7497b2869545754f41f282b53d943be002005f6"
+        "sha256": "90be7b1e4b3c3458a5cbb7fe0ecc4ec05c7e6002eccffbcac1270dea6008a876"
       }
     }
   ]

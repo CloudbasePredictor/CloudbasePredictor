@@ -7,8 +7,12 @@ const STORAGE_KEY = "cbp.kmp.launch-text-translations";
 const TRANSLATED = "Cable of the cable car on the left.\nForbidden in winter.";
 const ORIGINAL = "Câble du téléphérique à gauche.\nInterdit en hiver.";
 
-/** A launch of the fixture whose only text is a French description. */
+/** A launch with a current translation and translations of earlier versions. */
 const DESCRIBED_SITE = "Lenggries Sud";
+const DESCRIBED_WARNING = "Attention aux câbles près de la lisière.";
+const EARLIER_LABEL = "Translation of an earlier version";
+const EARLIER_ACCESS = "Walk up from the old car park.";
+const EARLIER_WEATHER = "The valley breeze picks up in the afternoon.";
 
 /**
  * The launch card switches French originals to English translations and back, closed and open. It distinguishes
@@ -86,10 +90,11 @@ export async function exerciseLaunchTranslations(client, appUrl) {
   const described = await waitForButton(client, "Original");
   check(
     "the closed card shows a human translation with the translation label",
-    described.summary === "Grassy slope facing south." && described.warning === null &&
-      described.marks.join() === "French · Translation",
+    described.summary === "Grassy slope facing south." && described.warning === DESCRIBED_WARNING &&
+      described.marks.join() === "French · Translation" && described.earlier.length === 0,
     JSON.stringify(described),
   );
+  await checkEarlierTranslations(client);
 
   const german = await openIn("GERMAN", { width: 320, height: 568 });
   check("the German card offers a translation", german.button === "Übersetzung", JSON.stringify(german));
@@ -111,6 +116,27 @@ export async function exerciseLaunchTranslations(client, appUrl) {
     "texts in the language of the app have no button for a translation",
     french.warning === ORIGINAL && french.button === null,
     JSON.stringify(french),
+  );
+}
+
+async function checkEarlierTranslations(client) {
+  await evaluate(client, `document.querySelector(".cloudbase-launch-more").click()`);
+  const opened = await readCard(client);
+  check(
+    "the open card shows earlier translations beneath their new originals and keeps the warning",
+    opened.texts.includes(DESCRIBED_WARNING) && opened.texts.includes("Grassy slope facing south.") &&
+      JSON.stringify(opened.earlier) === JSON.stringify([
+        ["Accès à pied par le sentier balisé.", EARLIER_LABEL, EARLIER_ACCESS, "en"],
+        ["La brise de vallée se lève vers midi.", `${EARLIER_LABEL} · machine translation`, EARLIER_WEATHER, "en"],
+      ]),
+    JSON.stringify(opened),
+  );
+  const original = await press(client, "Translation");
+  check(
+    "switching to originals removes both earlier translations",
+    original.earlier.length === 0 && !original.texts.includes(EARLIER_ACCESS) &&
+      !original.texts.includes(EARLIER_WEATHER) && original.texts.includes(DESCRIBED_WARNING),
+    JSON.stringify(original),
   );
 }
 
@@ -176,6 +202,12 @@ async function readCard(client) {
       isBelowTexts: summary !== null && summary.getBoundingClientRect().bottom <= more.top,
       marks: [...card.querySelectorAll(".cloudbase-launch-origin")].map((mark) => mark.textContent),
       texts: [...card.querySelectorAll("p")].map((text) => text.textContent),
+      earlier: [...card.querySelectorAll(".cloudbase-launch-outdated")].map((block) => [
+        block.previousElementSibling?.textContent,
+        block.firstElementChild?.textContent,
+        block.lastElementChild?.textContent,
+        block.lastElementChild?.lang,
+      ]),
     };
   })()`);
 }

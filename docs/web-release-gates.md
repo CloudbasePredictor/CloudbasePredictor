@@ -518,6 +518,8 @@ The landing places of the set are neither loaded nor shipped.
 After the map has loaded launch tiles, it loads the translations for the user's language when
 published, and English. It requests all files listed for the sources of the launch set. Android
 keeps verified files on disk and reuses matching bundled files. The browser keeps them for the session.
+When no current translation is available in the user's language or English, the opened card can show
+a labeled translation of an earlier version below the current original, except for rules and warnings.
 
 The gates serve the same mock snapshot from both addresses and accept its dummy signature
 through a WebCrypto override on gate pages. SHA-256 checks run on the mock files.

@@ -67,6 +67,7 @@ object LaunchSitePreviewData {
         showTranslation = "Translation",
         showOriginal = "Original",
         machineTranslation = "machine translation",
+        outdatedTranslation = "Translation of an earlier version",
     )
 
     private val paraglidingEarth = LaunchSiteCredit(
@@ -158,6 +159,36 @@ object LaunchSitePreviewData {
         val humanWarning = text.translation?.takeIf { text.topic == LaunchSiteTopic.WARNINGS }
         text.copy(translation = humanWarning?.copy(isMachine = false) ?: text.translation)
     })
+
+    /** A launch with a current translation and two translations of earlier versions. */
+    val lenggries = ParaglidingLaunchSite(
+        id = "pge:5002",
+        name = "Lenggries Sud",
+        latitude = 47.68,
+        longitude = 11.55,
+        altitudeMeters = 1300,
+        countryCode = "DE",
+        wind = LaunchSiteWind(good = listOf("S")),
+        activities = listOf(LaunchSiteActivity.PARAGLIDING),
+        texts = listOf(
+            text(LaunchSiteTopic.WARNINGS, "ParaglidingEarth", "fr", "Attention aux câbles près de la lisière."),
+            text(LaunchSiteTopic.DESCRIPTION, "ParaglidingEarth", "fr", "Pente herbeuse orientée au sud.")
+                .copy(translation = LaunchTextTranslation("Grassy slope facing south.", isMachine = false)),
+            text(LaunchSiteTopic.ACCESS, "ParaglidingEarth", "fr", "Accès à pied par le sentier balisé.")
+                .copy(
+                    translation = LaunchTextTranslation(
+                        "Walk up from the old car park.", isMachine = false, isOutdated = true,
+                    ),
+                ),
+            text(LaunchSiteTopic.WEATHER, "ParaglidingEarth", "fr", "La brise de vallée se lève vers midi.")
+                .copy(
+                    translation = LaunchTextTranslation(
+                        "The valley breeze picks up in the afternoon.", isMachine = true, isOutdated = true,
+                    ),
+                ),
+        ),
+        credits = listOf(paraglidingEarth.copy(pages = emptyList())),
+    )
 
     /** The choice that shows the translations of [translatable]. */
     val frenchToEnglish = setOf(LaunchTextLanguages(original = "fr", translation = "en"))

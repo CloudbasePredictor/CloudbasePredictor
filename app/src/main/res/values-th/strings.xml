@@ -245,6 +245,7 @@
     <string name="map_launch_site_show_translation">คำแปล</string>
     <string name="map_launch_site_show_original">ต้นฉบับ</string>
     <string name="map_launch_site_machine_translation">แปลด้วยเครื่อง</string>
+    <string name="map_launch_site_outdated_translation">คำแปลของฉบับก่อนหน้า</string>
     <string name="map_launch_site_text_french">ภาษาฝรั่งเศส</string>
     <string name="map_launch_site_text_english">ภาษาอังกฤษ</string>
 

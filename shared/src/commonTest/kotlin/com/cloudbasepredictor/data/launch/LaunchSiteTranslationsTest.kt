@@ -139,6 +139,39 @@ class LaunchSiteTranslationsTest {
         for (tile in tiles) assertOnlyOriginal(fixture(tile = tile))
     }
 
+    @Test
+    fun aFileWithOnlyEarlierTranslationsIsLoadedOnce() = runTest {
+        val source = fixture(translation = """{"lang":"en","outdatedTranslations":{
+            "id":{"text":"  Earlier\u202e translation  ","original":"Earlier original","by":"person"}
+        }}""")
+        var now = 0L
+        val repository = StaticLaunchSiteRepository(source, translationClock = { now })
+        val site = repository.loadLaunchSites(BOUNDS).sites.single()
+        suspend fun offer() = repository.translations("en").first().applyTo(site).texts.single().translation?.text
+
+        assertEquals("Earlier translation", offer())
+
+        now += LAUNCH_SITE_RECHECK_MILLIS
+        repository.loadLaunchSites(BOUNDS)
+        assertEquals("Earlier translation", offer())
+        assertEquals(listOf(INDEX, FILE), source.reads)
+    }
+
+    @Test
+    fun aRightTranslationWinsOverAnEarlierOneOfAnotherFileInAnyOrder() = runTest {
+        val earlier = """{"lang":"en","outdatedTranslations":{"id":{"text":"Earlier","by":"person"}}}"""
+        val right = part(machine = """{"id":"Right"}""")
+        for ((first, second) in listOf(earlier to right, right to earlier)) {
+            val index = """{"lang":"en","files":[${entry("pge")},${entry("ffvl")}]}"""
+            val source = fixture(index = index, translation = first)
+            source.files["../translations/en/ffvl/second.json"] = second
+            val repository = StaticLaunchSiteRepository(source)
+            val site = repository.loadLaunchSites(BOUNDS).sites.single()
+            val shown = repository.translations("en").first().applyTo(site).texts.single().translation
+            assertEquals(LaunchTextTranslation("Right", isMachine = true), shown)
+        }
+    }
+
     private suspend fun assertOnlyOriginal(source: TranslationFixture) {
         val repository = StaticLaunchSiteRepository(source)
         val site = repository.loadLaunchSites(BOUNDS).sites.single()

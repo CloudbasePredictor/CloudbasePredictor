@@ -43,6 +43,7 @@ class LaunchSiteCardTexts(
     val showOriginal: String,
     /** Marks a shown translation. */
     val machineTranslation: String,
+    val outdatedTranslation: String,
 )
 
 /** What the card of a launch site says; the same on Android and in the browser, which only draw it. */
@@ -89,7 +90,11 @@ data class LaunchSiteCardText(
     val text: String,
     /** Only for a translation, e.g. "French – English · machine translation": the closed card has no [origin]. */
     val translationMark: String? = null,
+    /** Shown below the original on the open card. */
+    val outdatedTranslation: LaunchSiteCardOutdatedTranslation? = null,
 )
+
+data class LaunchSiteCardOutdatedTranslation(val label: String, val text: String, val language: String)
 
 /** Switches all texts of the card that have a translation, and so the choice for all [languages]. */
 data class LaunchSiteTranslationButton(
@@ -97,6 +102,8 @@ data class LaunchSiteTranslationButton(
     val languages: Set<LaunchTextLanguages>,
     /** What a press chooses: the translations or the originals. */
     val showsTranslation: Boolean,
+    /** False when all translations are of earlier versions, which only the open card shows. */
+    val isOnClosedCard: Boolean,
 )
 
 /** The credit of a source: the text around the linked name of the source. */
@@ -129,7 +136,7 @@ fun launchSiteCardContent(
     val order = compareBy<LaunchSiteText>({ it.topic }, { languageRank(it.language, texts.languageTag) })
     val sorted = catalog.applyTo(site).texts.sortedWith(order)
     fun List<LaunchSiteText>.first(topic: LaunchSiteTopic) =
-        firstOrNull { it.topic == topic }?.toCardText(texts, translated, catalog.language)
+        firstOrNull { it.topic == topic }?.toCardText(texts, translated, catalog.language, includeOutdated = false)
     return LaunchSiteCardContent(
         title = ownName ?: site.name,
         originalName = ownName?.let { texts.originalName.replace("%s", site.name) },
@@ -211,8 +218,18 @@ private fun LaunchSiteText.toCardText(
     texts: LaunchSiteCardTexts,
     translated: Set<LaunchTextLanguages>,
     userLanguage: String,
+    includeOutdated: Boolean = true,
 ): LaunchSiteCardText {
-    val shown = translation?.takeIf { translationLanguages(userLanguage) in translated }
+    val chosen = translation?.takeIf { translationLanguages(userLanguage) in translated }
+    val shown = chosen?.takeUnless { it.isOutdated }
+    val outdated = chosen?.takeIf { includeOutdated && it.isOutdated }?.let { earlier ->
+        val label = listOfNotNull(
+            languageName(earlier.language, texts),
+            texts.outdatedTranslation,
+            texts.machineTranslation.takeIf { earlier.isMachine },
+        )
+        LaunchSiteCardOutdatedTranslation(label.joinToString(FACT_SEPARATOR), earlier.text, earlier.language)
+    }
     val original = languageName(language, texts)
     val mark = shown?.let {
         val languages = listOfNotNull(original, languageName(it.language, texts)).joinToString(" – ").ifEmpty { null }
@@ -224,6 +241,7 @@ private fun LaunchSiteText.toCardText(
         language = shown?.language ?: language,
         text = shown?.text ?: text,
         translationMark = mark,
+        outdatedTranslation = outdated,
     )
 }
 
@@ -234,11 +252,13 @@ private fun translationButton(
     translated: Set<LaunchTextLanguages>,
     userLanguage: String,
 ): LaunchSiteTranslationButton? {
-    val languages = siteTexts.mapNotNull { it.translationLanguages(userLanguage) }.toSet()
-    if (languages.isEmpty()) return null
+    val offered = siteTexts.filter { it.translationLanguages(userLanguage) != null }
+    if (offered.isEmpty()) return null
+    val languages = offered.mapNotNull { it.translationLanguages(userLanguage) }.toSet()
     val showsTranslation = !translated.containsAll(languages)
     val label = if (showsTranslation) texts.showTranslation else texts.showOriginal
-    return LaunchSiteTranslationButton(label, languages, showsTranslation)
+    val isOnClosedCard = offered.any { it.translation?.isOutdated == false }
+    return LaunchSiteTranslationButton(label, languages, showsTranslation, isOnClosedCard)
 }
 
 /** The name of the source inside its credit leads to the launch there; a second record of it adds the link "2". */

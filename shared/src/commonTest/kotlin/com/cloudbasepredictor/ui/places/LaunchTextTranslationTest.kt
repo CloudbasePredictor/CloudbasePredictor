@@ -43,7 +43,8 @@ class LaunchTextTranslationTest {
     fun theOriginalIsShownFirst_andTheButtonOffersTheTranslation() {
         val card = content(LaunchSitePreviewData.translatable)
 
-        assertEquals(LaunchSiteTranslationButton("Translation", frenchToEnglish, true), card.translation)
+        val button = LaunchSiteTranslationButton("Translation", frenchToEnglish, true, isOnClosedCard = true)
+        assertEquals(button, card.translation)
         assertEquals(content(LaunchSitePreviewData.twoSources).sections, card.sections)
         assertNull(card.warning?.translationMark)
     }
@@ -52,7 +53,8 @@ class LaunchTextTranslationTest {
     fun theChosenTranslations_standInThePlaceOfTheirOriginals() {
         val card = content(LaunchSitePreviewData.translatable, translated = frenchToEnglish)
 
-        assertEquals(LaunchSiteTranslationButton("Original", frenchToEnglish, false), card.translation)
+        val button = LaunchSiteTranslationButton("Original", frenchToEnglish, false, isOnClosedCard = true)
+        assertEquals(button, card.translation)
         assertEquals(
             listOf(
                 "ParaglidingEarth" to "Wide grass slope beside the top station.",
@@ -88,6 +90,21 @@ class LaunchTextTranslationTest {
             listOf("FFVL · French – English · machine translation", "FFVL · French – English · Translation"),
             card.sections.single().texts.map { it.origin },
         )
+    }
+
+    @Test
+    fun anEarlierTranslationNamesItsLanguage_andAloneOffersNoButtonOnTheClosedCard() {
+        val right = text("fr")
+        val earlier = right.copy(translation = right.translation?.copy(isOutdated = true))
+        val translated = setOf(assertNotNull(right.translationLanguages("de")))
+
+        val card = card("de", translated, earlier)
+        assertEquals(
+            "English · Translation of an earlier version · machine translation",
+            card.sections.single().texts.single().outdatedTranslation?.label,
+        )
+        assertEquals(false, card.translation?.isOnClosedCard)
+        assertEquals(true, card("de", translated, earlier, right).translation?.isOnClosedCard)
     }
 
     @Test

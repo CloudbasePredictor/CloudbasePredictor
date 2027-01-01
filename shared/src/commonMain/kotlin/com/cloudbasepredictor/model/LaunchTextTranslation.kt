@@ -6,7 +6,14 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class LaunchTextLanguages(val original: String?, val translation: String)
 
-data class LaunchTextTranslation(val text: String, val isMachine: Boolean, val language: String = ENGLISH)
+data class LaunchTextTranslation(
+    val text: String,
+    val isMachine: Boolean,
+    val language: String = ENGLISH,
+    val isOutdated: Boolean = false,
+    /** The language of the earlier original, used when the language of the new text is unknown. */
+    val originalLanguage: String? = null,
+)
 
 class LaunchTextCatalog(
     val language: String = ENGLISH,
@@ -16,15 +23,26 @@ class LaunchTextCatalog(
         if (texts.isEmpty()) return site
         return site.copy(texts = site.texts.map { text ->
             val options = texts.mapNotNull { (tag, entries) -> entries[text.id]?.let { tag to it } }.toMap()
-            val target = translationTarget(text.language, language, options.keys)
-            text.copy(translation = options[target])
+            val current = options.filterValues { !it.isOutdated }
+            val target = translationTarget(text.language, language, current.keys)
+            val selected = current[target] ?: run {
+                val earlier = options.filterValues { it.isOutdated && text.canOffer(it, language) }
+                earlier[earlier.keys.closestTo(language) ?: earlier.keys.closestTo(ENGLISH)]
+            }
+            text.copy(translation = selected)
         })
     }
 }
 
 internal fun LaunchSiteText.translationLanguages(userLanguage: String): LaunchTextLanguages? =
-    translation?.takeIf { translationTarget(language, userLanguage, setOf(it.language)) != null }
+    translation?.takeIf { canOffer(it, userLanguage) }
         ?.let { LaunchTextLanguages(language?.languageKey(), it.language.languageKey()) }
+
+private fun LaunchSiteText.canOffer(translation: LaunchTextTranslation, preferred: String): Boolean {
+    if (translation.isOutdated && (topic == LaunchSiteTopic.WARNINGS || topic == LaunchSiteTopic.RULES)) return false
+    val original = language ?: translation.originalLanguage.takeIf { translation.isOutdated }
+    return translationTarget(original, preferred, setOf(translation.language)) != null
+}
 
 private fun translationTarget(original: String?, preferred: String, available: Set<String>): String? {
     if (original?.isSameLanguageAs(preferred) == true) return null

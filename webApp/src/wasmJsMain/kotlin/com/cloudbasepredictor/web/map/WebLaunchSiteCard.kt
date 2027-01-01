@@ -60,7 +60,7 @@ internal fun launchSiteButtons(
     val more = domButton(if (isOpen) texts.less else texts.more, "cloudbase-launch-more") { onToggle() }
     more.setAttribute("aria-expanded", isOpen.toString())
     appendChild(more)
-    content.translation?.let { translation ->
+    content.translation?.takeIf { isOpen || it.isOnClosedCard }?.let { translation ->
         appendChild(domButton(translation.label, TRANSLATION_BUTTON_CLASS) { onTranslate(translation) })
     }
 }
@@ -96,8 +96,16 @@ private fun sectionElement(section: LaunchSiteCardSection): HTMLElement =
             append(section.title)
         }
         section.texts.forEach { text ->
-            appendText("div", "cloudbase-launch-origin", text.origin)
-            appendSourceText("p", "", text)
+            val earlier = text.outdatedTranslation
+            val parent = if (earlier == null) this else appendElement("div", "cloudbase-launch-outdated-pair") {}
+            parent.appendText("div", "cloudbase-launch-origin", text.origin)
+            parent.appendSourceText("p", "", text)
+            if (earlier != null) {
+                parent.appendElement("div", "cloudbase-launch-outdated") {
+                    appendText("div", "cloudbase-launch-origin", earlier.label)
+                    appendText("p", "", earlier.text).lang = earlier.language
+                }
+            }
         }
     }
 

@@ -59,16 +59,32 @@ internal fun parseTranslationDocument(bytes: ByteArray, language: String, index:
 }
 
 private fun hasTranslations(document: JsonObject): Boolean =
-    document["translations"] is JsonObject || document["machineTranslations"] is JsonObject
+    document["translations"] is JsonObject || document["machineTranslations"] is JsonObject ||
+        document["outdatedTranslations"] is JsonObject
 
 internal fun translationTexts(document: JsonObject, language: String): Map<String, LaunchTextTranslation> =
-    (document["machineTranslations"] as? JsonObject).toTranslations(language, isMachine = true) +
+    (document["outdatedTranslations"] as? JsonObject).toOutdatedTranslations(language) +
+        (document["machineTranslations"] as? JsonObject).toTranslations(language, isMachine = true) +
         (document["translations"] as? JsonObject).toTranslations(language, isMachine = false)
 
 private fun JsonObject?.toTranslations(language: String, isMachine: Boolean): Map<String, LaunchTextTranslation> =
     orEmpty().mapNotNull { (id, value) ->
         val text = value.stringOrNull()?.cleanText()?.takeIf(String::isNotEmpty)
         text?.let { id to LaunchTextTranslation(it, isMachine, language) }
+    }.toMap()
+
+private fun JsonObject?.toOutdatedTranslations(language: String): Map<String, LaunchTextTranslation> =
+    orEmpty().mapNotNull { (id, value) ->
+        val entry = value as? JsonObject ?: return@mapNotNull null
+        val text = entry["text"].stringOrNull()?.cleanText()?.takeIf(String::isNotEmpty) ?: return@mapNotNull null
+        val by = entry["by"].stringOrNull() ?: return@mapNotNull null
+        id to LaunchTextTranslation(
+            text = text,
+            isMachine = by != "person",
+            language = language,
+            isOutdated = true,
+            originalLanguage = entry["originalLang"].stringOrNull()?.takeIf(LANGUAGE_TAG::matches),
+        )
     }.toMap()
 
 /** One background load for the selected languages, shared by overlapping map loads. */
@@ -156,8 +172,11 @@ internal class LaunchSiteTranslations(
 private fun MutableMap<String, LaunchTextTranslation>.mergeTranslations(texts: Map<String, LaunchTextTranslation>) {
     texts.forEach { (id, text) ->
         val existing = this[id]
-        if (existing == null || existing.isMachine && !text.isMachine) this[id] = text
+        if (existing == null || text.isPreferredTo(existing)) this[id] = text
     }
 }
+
+private fun LaunchTextTranslation.isPreferredTo(other: LaunchTextTranslation): Boolean =
+    if (isOutdated != other.isOutdated) !isOutdated else !isMachine && other.isMachine
 
 private const val PARALLEL_FILES = 4
