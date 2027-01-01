@@ -60,11 +60,13 @@ import com.cloudbasepredictor.model.LaunchTextLanguages
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
 import com.cloudbasepredictor.model.SavedPlace
 import com.cloudbasepredictor.ui.components.MapTestTags
+import com.cloudbasepredictor.ui.places.FACT_SEPARATOR
 import com.cloudbasepredictor.ui.places.LaunchSiteCardContent
 import com.cloudbasepredictor.ui.places.LaunchSiteCardSection
 import com.cloudbasepredictor.ui.places.LaunchSiteCardText
 import com.cloudbasepredictor.ui.places.LaunchSiteCardTexts
 import com.cloudbasepredictor.ui.places.LaunchSiteCreditLine
+import com.cloudbasepredictor.ui.places.LaunchSiteCreditLink
 import com.cloudbasepredictor.ui.places.LaunchSiteStatusChip
 import com.cloudbasepredictor.ui.places.WindRoseImage
 import com.cloudbasepredictor.ui.places.launchSiteCardContent
@@ -303,13 +305,20 @@ private fun CardCredits(credits: List<LaunchSiteCreditLine>) {
 }
 
 private fun LaunchSiteCreditLine.withLinks(styles: TextLinkStyles) = buildAnnotatedString {
-    append(before)
-    links.forEachIndexed { index, link ->
-        if (index > 0) append(", ")
+    fun append(link: LaunchSiteCreditLink) {
         val url = link.url
         if (url == null) append(link.label) else withLink(LinkAnnotation.Url(url, styles)) { append(link.label) }
     }
+    append(before)
+    links.forEachIndexed { index, link ->
+        if (index > 0) append(", ")
+        append(link)
+    }
     append(after)
+    change?.let {
+        append(FACT_SEPARATOR)
+        append(it)
+    }
 }
 
 @Composable
@@ -355,6 +364,7 @@ internal fun launchSiteCardTexts(context: Context): LaunchSiteCardTexts {
         showOriginal = context.getString(R.string.map_launch_site_show_original),
         machineTranslation = context.getString(R.string.map_launch_site_machine_translation),
         outdatedTranslation = context.getString(R.string.map_launch_site_outdated_translation),
+        suggestChange = context.getString(R.string.map_launch_site_suggest_change),
     )
 }
 

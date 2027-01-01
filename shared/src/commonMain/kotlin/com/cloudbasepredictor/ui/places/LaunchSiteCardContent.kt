@@ -3,12 +3,13 @@ package com.cloudbasepredictor.ui.places
 import com.cloudbasepredictor.data.units.AltitudeUnit
 import com.cloudbasepredictor.model.LaunchSiteActivity
 import com.cloudbasepredictor.model.LaunchSiteCredit
+import com.cloudbasepredictor.model.LaunchSiteSources
 import com.cloudbasepredictor.model.LaunchSiteText
 import com.cloudbasepredictor.model.LaunchSiteTopic
 import com.cloudbasepredictor.model.LaunchSiteWind
+import com.cloudbasepredictor.model.LaunchTextCatalog
 import com.cloudbasepredictor.model.LaunchTextLanguages
 import com.cloudbasepredictor.model.ParaglidingLaunchSite
-import com.cloudbasepredictor.model.LaunchTextCatalog
 import com.cloudbasepredictor.model.isSameLanguageAs
 import com.cloudbasepredictor.model.primaryLanguage
 import com.cloudbasepredictor.model.translationLanguages
@@ -44,6 +45,8 @@ class LaunchSiteCardTexts(
     /** Marks a shown translation. */
     val machineTranslation: String,
     val outdatedTranslation: String,
+    /** The link to the page where the launch can be corrected. */
+    val suggestChange: String,
 )
 
 /** What the card of a launch site says; the same on Android and in the browser, which only draw it. */
@@ -111,6 +114,8 @@ data class LaunchSiteCreditLine(
     val before: String,
     val links: List<LaunchSiteCreditLink>,
     val after: String,
+    /** Ends the last line: where the launch can be corrected. */
+    val change: LaunchSiteCreditLink? = null,
 )
 
 /** [url] is https; null where the source has no page, so that its name is plain text. */
@@ -158,7 +163,7 @@ fun launchSiteCardContent(
                 texts = topicTexts.map { it.toCardText(texts, translated, catalog.language) },
             )
         },
-        credits = site.credits.map { it.toLine() },
+        credits = creditLines(site, texts),
         translation = translationButton(sorted, texts, translated, catalog.language),
     )
 }
@@ -261,6 +266,15 @@ private fun translationButton(
     return LaunchSiteTranslationButton(label, languages, showsTranslation, isOnClosedCard)
 }
 
+private fun creditLines(site: ParaglidingLaunchSite, texts: LaunchSiteCardTexts): List<LaunchSiteCreditLine> {
+    val lines = site.credits.map { it.toLine() }
+    val position = coordinatesLabel(site.latitude, site.longitude).replace(", ", "/")
+    val page = "${LaunchSiteSources.CONTRIBUTE_URL}#map=$CONTRIBUTE_ZOOM/$position&place=${site.id}"
+    // A link in two lines looks like two links.
+    val change = LaunchSiteCreditLink(texts.suggestChange.replace(' ', '\u00A0'), page)
+    return lines.dropLast(1) + lines.takeLast(1).map { it.copy(change = change) }
+}
+
 /** The name of the source inside its credit leads to the launch there; a second record of it adds the link "2". */
 private fun LaunchSiteCredit.toLine(): LaunchSiteCreditLine {
     val start = text.indexOf(sourceName)
@@ -284,4 +298,6 @@ private val SUMMARY_TOPICS = listOf(
     LaunchSiteTopic.COMMENTS,
 )
 
-private const val FACT_SEPARATOR = " · "
+/** Separates the parts of a line. */
+const val FACT_SEPARATOR = " · "
+private const val CONTRIBUTE_ZOOM = 14

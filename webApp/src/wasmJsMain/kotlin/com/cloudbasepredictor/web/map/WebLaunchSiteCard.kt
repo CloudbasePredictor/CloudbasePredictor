@@ -2,11 +2,13 @@
 
 package com.cloudbasepredictor.web.map
 
+import com.cloudbasepredictor.ui.places.FACT_SEPARATOR
 import com.cloudbasepredictor.ui.places.LaunchSiteCardContent
 import com.cloudbasepredictor.ui.places.LaunchSiteCardSection
 import com.cloudbasepredictor.ui.places.LaunchSiteCardText
 import com.cloudbasepredictor.ui.places.LaunchSiteCardTexts
 import com.cloudbasepredictor.ui.places.LaunchSiteCreditLine
+import com.cloudbasepredictor.ui.places.LaunchSiteCreditLink
 import com.cloudbasepredictor.ui.places.LaunchSiteTranslationButton
 import com.cloudbasepredictor.ui.places.WindRose
 import com.cloudbasepredictor.ui.places.WindRoseSector
@@ -73,12 +75,20 @@ internal fun HTMLElement.showLaunchSiteCredits(credits: List<LaunchSiteCreditLin
             append(credit.before)
             credit.links.forEachIndexed { index, link ->
                 if (index > 0) append(", ")
-                val url = link.url
-                if (url == null) append(link.label) else appendChild(domLink(link.label, url))
+                appendCreditLink(link)
             }
             append(credit.after)
+            credit.change?.let {
+                append(FACT_SEPARATOR)
+                appendCreditLink(it)
+            }
         }
     }
+}
+
+private fun HTMLElement.appendCreditLink(link: LaunchSiteCreditLink) {
+    val url = link.url
+    if (url == null) append(link.label) else appendChild(domLink(link.label, url))
 }
 
 private fun factsRow(content: LaunchSiteCardContent): HTMLElement = element("div", "cloudbase-launch-facts") {

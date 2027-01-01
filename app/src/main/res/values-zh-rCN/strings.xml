@@ -120,6 +120,7 @@
     <string name="about_terrain_label">地形高度</string>
     <string name="about_launch_sites_label">起飞场</string>
     <string name="about_launch_sites_detail">来自多个开放数据库的起飞场，合并为一个数据库，许可为 CC BY-SA 4.0；改动列于声明中。</string>
+    <string name="about_launch_sites_contribute">添加缺少的起飞场，或更正已有的起飞场。</string>
     <string name="about_town_search_label">城镇搜索</string>
     <string name="about_town_search_detail">地图搜索中的城镇名称来自 Open-Meteo 地理编码 API，该 API 使用 GeoNames 数据。</string>
     <string name="about_map_services_label">地图服务与影像</string>
@@ -246,6 +247,7 @@
     <string name="map_launch_site_show_original">原文</string>
     <string name="map_launch_site_machine_translation">机器翻译</string>
     <string name="map_launch_site_outdated_translation">旧版原文的译文</string>
+    <string name="map_launch_site_suggest_change">建议修改</string>
     <string name="map_launch_site_text_french">法语</string>
     <string name="map_launch_site_text_english">英语</string>
 

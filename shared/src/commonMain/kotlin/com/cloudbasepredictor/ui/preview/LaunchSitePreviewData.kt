@@ -68,6 +68,7 @@ object LaunchSitePreviewData {
         showOriginal = "Original",
         machineTranslation = "machine translation",
         outdatedTranslation = "Translation of an earlier version",
+        suggestChange = "Suggest a change",
     )
 
     private val paraglidingEarth = LaunchSiteCredit(

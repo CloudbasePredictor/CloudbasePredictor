@@ -120,6 +120,7 @@
     <string name="about_terrain_label">Высоты рельефа</string>
     <string name="about_launch_sites_label">Места старта</string>
     <string name="about_launch_sites_detail">Места старта из нескольких открытых баз, объединённые в одну. Её лицензия — CC BY-SA 4.0; изменения перечислены в примечании.</string>
+    <string name="about_launch_sites_contribute">Добавьте недостающее место старта или исправьте существующее.</string>
     <string name="about_town_search_label">Поиск населённых пунктов</string>
     <string name="about_town_search_detail">Названия населённых пунктов в поиске на карте дают API геокодирования Open-Meteo на данных GeoNames.</string>
     <string name="about_map_services_label">Картографические сервисы и изображения</string>
@@ -252,6 +253,7 @@
     <string name="map_launch_site_show_original">Оригинал</string>
     <string name="map_launch_site_machine_translation">машинный перевод</string>
     <string name="map_launch_site_outdated_translation">Перевод предыдущей версии</string>
+    <string name="map_launch_site_suggest_change">Предложить правку</string>
     <string name="map_launch_site_text_french">французский</string>
     <string name="map_launch_site_text_english">английский</string>
 

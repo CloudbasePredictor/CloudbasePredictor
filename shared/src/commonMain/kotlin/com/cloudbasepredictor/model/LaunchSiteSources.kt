@@ -24,6 +24,10 @@ object LaunchSiteSources {
     const val NOTICE_NAME = "NOTICE"
     const val NOTICE_URL = "https://open-paragliding.github.io/launch-sites/v2/combined-by-sa/NOTICE.txt"
 
+    /** The map of the database where anyone can add and correct launches. */
+    const val DATABASE_NAME = "Open Launches Database"
+    const val CONTRIBUTE_URL = "https://openlaunches.org/contribute/"
+
     val all = listOf(
         LaunchSiteSource(
             key = "pge",

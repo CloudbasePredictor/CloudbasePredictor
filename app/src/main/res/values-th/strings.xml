@@ -120,6 +120,7 @@
     <string name="about_terrain_label">ความสูงของภูมิประเทศ</string>
     <string name="about_launch_sites_label">จุดบินขึ้น</string>
     <string name="about_launch_sites_detail">จุดบินขึ้นจากฐานข้อมูลเปิดหลายแห่ง รวมเป็นฐานข้อมูลเดียว ภายใต้สัญญาอนุญาต CC BY-SA 4.0 รายการการเปลี่ยนแปลงอยู่ในประกาศ</string>
+    <string name="about_launch_sites_contribute">เพิ่มจุดบินขึ้นที่ยังไม่มี หรือแก้ไขข้อมูลที่มีอยู่</string>
     <string name="about_town_search_label">ค้นหาเมือง</string>
     <string name="about_town_search_detail">ชื่อเมืองในการค้นหาบนแผนที่มาจาก API ระบุพิกัดของ Open-Meteo ซึ่งใช้ข้อมูลจาก GeoNames</string>
     <string name="about_map_services_label">บริการแผนที่และภาพถ่าย</string>
@@ -246,6 +247,7 @@
     <string name="map_launch_site_show_original">ต้นฉบับ</string>
     <string name="map_launch_site_machine_translation">แปลด้วยเครื่อง</string>
     <string name="map_launch_site_outdated_translation">คำแปลของฉบับก่อนหน้า</string>
+    <string name="map_launch_site_suggest_change">เสนอการแก้ไข</string>
     <string name="map_launch_site_text_french">ภาษาฝรั่งเศส</string>
     <string name="map_launch_site_text_english">ภาษาอังกฤษ</string>
 

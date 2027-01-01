@@ -4,9 +4,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -25,6 +25,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -167,14 +168,20 @@ class LaunchSiteCardTest {
     }
 
     @Test
-    fun theSourceLeadsToThePageOfTheLaunch() {
+    fun theCreditLeadsToThePageOfTheLaunch_andToItsCorrection() {
         show(LaunchSitePreviewData.twoSources)
 
-        composeRule.onNodeWithText("© FFVL, 2026-12-28, Licence Ouverte 2.0")
-            .assertIsDisplayed()
-            .performFirstLinkClick()
+        val credit = composeRule.onNodeWithText("© FFVL, 2026-12-28, Licence Ouverte 2.0", substring = true)
+        credit.assertIsDisplayed().performFirstLinkClick()
+        credit.performFirstLinkClick { (it.item as LinkAnnotation.Url).url.startsWith("https://openlaunches.org/") }
 
-        assertEquals(listOf("https://federation.ffvl.fr/terrain/529"), opened)
+        assertEquals(
+            listOf(
+                "https://federation.ffvl.fr/terrain/529",
+                "https://openlaunches.org/contribute/#map=14/42.7681/0.5797&place=pge:2761",
+            ),
+            opened,
+        )
     }
 
     @Test
@@ -199,7 +206,7 @@ class LaunchSiteCardTest {
         composeRule.onNodeWithTag(MapTestTags.SELECTION_CARD_MORE_BUTTON).performClick()
 
         assertButtonsShow()
-        composeRule.onNodeWithText("© ParaglidingEarth, CC BY-SA 3.0").assertIsDisplayed()
+        composeRule.onNodeWithText("© ParaglidingEarth, CC BY-SA 3.0", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("Last words.").performScrollTo().assertIsDisplayed()
         assertButtonsShow()
     }
@@ -210,7 +217,9 @@ class LaunchSiteCardTest {
         composeRule.onNodeWithTag(MapTestTags.SELECTION_CARD_MORE_BUTTON).performScrollTo().performClick()
 
         assertButtonsShow()
-        composeRule.onNodeWithText("© FFVL, 2026-12-28, Licence Ouverte 2.0").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("© FFVL, 2026-12-28, Licence Ouverte 2.0", substring = true)
+            .performScrollTo()
+            .assertIsDisplayed()
         composeRule.onNodeWithText("Superbagneres").performScrollTo().assertIsDisplayed()
         assertButtonsShow()
     }

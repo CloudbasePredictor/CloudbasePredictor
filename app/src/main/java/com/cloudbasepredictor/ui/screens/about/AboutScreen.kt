@@ -274,6 +274,15 @@ fun AboutScreen(
                             linkColor = linkColor,
                             onOpenUrl = ::openUrl,
                         )
+                        ProviderBlock(
+                            primaryLink = DataSourceLink(
+                                title = LaunchSiteSources.DATABASE_NAME,
+                                url = LaunchSiteSources.CONTRIBUTE_URL,
+                            ),
+                            detail = stringResource(R.string.about_launch_sites_contribute),
+                            linkColor = linkColor,
+                            onOpenUrl = ::openUrl,
+                        )
                     },
                 )
 

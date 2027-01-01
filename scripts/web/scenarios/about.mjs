@@ -52,6 +52,9 @@ export async function exerciseAboutLinks(client, appUrl) {
   check("the linked privacy policy is part of the site",
     privacy.ok && (await privacy.text()).includes("<h1>Privacy policy</h1>"), String(privacy.status));
   await expectLink("Feedback and discussion", "https://t.me/cloudbasepredictor_en");
+  // High enough for the data sources, which a phone shows only after scrolling.
+  await openWithFavorites(client, `${appUrl}#/about`, { width: 360, height: 2400 });
+  await expectLink("Open Launches Database", "https://openlaunches.org/contribute/");
 
   await openWithFavorites(client, `${appUrl}#/settings`, size);
   await clickAccessibleControl(client, "Language option: Русский", timeout);
