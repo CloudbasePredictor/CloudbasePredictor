@@ -39,9 +39,14 @@ class LaunchSitesCheckTest {
         assertTrue("signature" in invalid.details)
         assertEquals("failure", damaged.status)
         assertTrue("translation document" in damaged.details)
-        val unusable = check(translation = """{"lang":"en","translations":{"text-id":{"text":"English text"}}}""")
-        assertEquals("failure", unusable.status)
-        assertTrue("No usable translations" in unusable.details)
+        for (bad in listOf("""{"text-id":{"text":"English text"}}""", "42")) {
+            val unusable = check(
+                translation = """{"lang":"en","translations":$bad,
+                    "outdatedTranslations":{"text-id":{"text":"Earlier","by":"person"}}}""",
+            )
+            assertEquals("failure", unusable.status)
+            assertTrue("No usable translations" in unusable.details)
+        }
     }
 
     @Test

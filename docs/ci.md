@@ -223,7 +223,8 @@ gh workflow run open-meteo-check.yml -f request=icon_seamless
 
 Runs daily and on demand. The check reads each published address independently through the shared app
 code. It verifies the manifest signature and the hashes of up to three launch tiles, the name index, the
-translation index of each published language and one English file. It checks that those documents contain usable entries.
+translation index of each published language and one English file. It checks that those documents contain usable entries;
+only the lists of translations may be empty.
 Pull requests and normal test runs make no live requests for this check.
 
 If either address fails, the check waits 11 minutes for publication caches to expire and retries

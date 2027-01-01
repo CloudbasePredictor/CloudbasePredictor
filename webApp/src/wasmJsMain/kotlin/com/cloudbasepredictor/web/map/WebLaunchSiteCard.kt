@@ -60,7 +60,7 @@ internal fun launchSiteButtons(
     val more = domButton(if (isOpen) texts.less else texts.more, "cloudbase-launch-more") { onToggle() }
     more.setAttribute("aria-expanded", isOpen.toString())
     appendChild(more)
-    content.translation?.let { translation ->
+    content.translation?.takeIf { isOpen || it.isOnClosedCard }?.let { translation ->
         appendChild(domButton(translation.label, TRANSLATION_BUTTON_CLASS) { onTranslate(translation) })
     }
 }

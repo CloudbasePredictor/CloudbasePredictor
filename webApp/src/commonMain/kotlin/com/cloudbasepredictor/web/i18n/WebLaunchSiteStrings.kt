@@ -345,7 +345,7 @@ internal val chineseLaunchSiteCardTexts = LaunchSiteCardTexts(
     showTranslation = "译文",
     showOriginal = "原文",
     machineTranslation = "机器翻译",
-    outdatedTranslation = "旧版译文",
+    outdatedTranslation = "旧版原文的译文",
 )
 
 private fun activitiesOf(

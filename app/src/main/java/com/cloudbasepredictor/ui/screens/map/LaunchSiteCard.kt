@@ -125,7 +125,7 @@ internal fun LaunchSiteCard(
                             Text(if (isOpen) cardTexts.less else cardTexts.more)
                             Text(if (isOpen) " ▴" else " ▾", modifier = Modifier.clearAndSetSemantics {})
                         }
-                        content.translation?.let { translation ->
+                        content.translation?.takeIf { isOpen || it.isOnClosedCard }?.let { translation ->
                             CardTextButton(
                                 onClick = { onTextsTranslated(translation.languages, translation.showsTranslation) },
                                 modifier = Modifier.testTag(MapTestTags.SELECTION_CARD_TRANSLATION_BUTTON),

@@ -118,8 +118,11 @@ private suspend fun inspectLaunchSites(download: LaunchSiteSnapshotDownload) {
     require(sample.any { site -> site.texts.any { it.id != null } }) { "No launch text with an id in the sample" }
     val bytes = download.loadFile(file.path, LAUNCH_TRANSLATION_PATH_PATTERN, file.sha256)
     val document = parseTranslationDocument(bytes, "en", index = false)
-    val isEmpty = document.values.none { it is JsonObject && it.isNotEmpty() }
-    require(isEmpty || translationTexts(document, "en").isNotEmpty()) { "No usable translations in ${file.path}" }
+    for (key in listOf("translations", "machineTranslations", "outdatedTranslations")) {
+        val list = document[key] ?: continue
+        val usable = translationTexts(JsonObject(mapOf(key to list)), "en")
+        require(list == JsonObject(emptyMap()) || usable.isNotEmpty()) { "No usable $key in ${file.path}" }
+    }
 }
 
 private val checkJson = Json {
