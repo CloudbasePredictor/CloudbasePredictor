@@ -9,11 +9,6 @@ on:
       - main
       - master
   workflow_dispatch:
-    inputs:
-      launch-sites-ref:
-        description: Commit on master of open-paragliding/launch-sites to take the launch sites from.
-        type: string
-        default: master
 
 permissions:
   contents: read
@@ -23,9 +18,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Runs every web gate against the distribution, with the newest launch sites of the repository
-  # launch-sites, or with those that are live when the newest are not usable. If neither can be built,
-  # or if a gate fails, nothing is published and the previously deployed site stays live.
+  # Runs every web gate against the distribution. If one fails, nothing is published and the previously
+  # deployed site stays live.
   verify:
     name: Verify web distribution
     if: github.ref_name == github.event.repository.default_branch
@@ -33,7 +27,6 @@ jobs:
       contents: read
     uses: ./.github/workflows/web-verify.yml
     with:
-      launch-sites-ref: ${{ inputs.launch-sites-ref || 'master' }}
       dist-artifact: pages-web-production
       dist-retention-days: 3
       reports-artifact: pages-web-verification-reports
@@ -59,6 +52,15 @@ jobs:
         with:
           name: pages-web-production
           path: dist
+
+      # Android versions up to 1.12.1 read it; the web app does not. The branch holds only these files
+      # (docs/web-release-gates.md, "Where the launch sites come from").
+      - name: Add the frozen launch sites of old Android versions
+        uses: actions/checkout@v7
+        with:
+          ref: 4c1190a51f40129cab11e3049189b93b84a48d72 # launch-sites-format-1
+          path: dist/data/launch-sites
+          persist-credentials: false
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6

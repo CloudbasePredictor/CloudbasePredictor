@@ -44,9 +44,8 @@ jobs:
       contents: read
     uses: ./.github/workflows/android-verify.yml
 
-  # The web half is the shared definition, not a copy of it. The copy that used to live here had
-  # silently lost its launch-site snapshot step, which would have failed the next tag on a missing
-  # dataset — nobody could see it, because this workflow only runs on tags.
+  # The web half is the shared definition, not a copy of it: a copy once missed a step, and nobody saw it,
+  # because this workflow only runs on tags.
   #
   # It reports on the tagged commit but does not hold back the Android artifacts. A tag publishes
   # the APKs and the app bundle, not the web site (that deploys from the default branch), and one

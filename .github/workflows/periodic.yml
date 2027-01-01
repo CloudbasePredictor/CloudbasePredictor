@@ -386,18 +386,6 @@ jobs:
         with:
           cache-disabled: true
 
-      # Versions up to 1.12 have the sample as one file.
-      - name: Copy the sample launch sites
-        run: |
-          data=webApp/src/wasmJsMain/resources/data
-          mkdir -p "$data"
-          if [ -d scripts/launch-sites/fixtures/sample ]; then
-            cp -r scripts/launch-sites/fixtures/sample "$data/launch-sites"
-          else
-            node scripts/launch-sites/build-snapshot.mjs \
-              --input scripts/launch-sites/fixtures/sample.geojson --output "$data/launch-sites"
-          fi
-
       - name: Build production web distribution
         run: ./gradlew :webApp:wasmJsBrowserDistribution
 
