@@ -3,12 +3,13 @@
 
 /**
  * A metric is suspicious when the median slowdown passes both limits and enough of the pairs agree. These are the
- * only limits; docs/ci.md tells what they mean.
+ * only limits. In 20 comparisons of a web version with itself, 7 of 480 first rounds passed them, in either direction;
+ * the second round makes a false warning rarer still.
  */
 export const SLOWDOWN_LIMITS = Object.freeze({
-  /** Of the base median: 0.1 is 10 %. */
-  relative: 0.1,
-  milliseconds: 50,
+  /** Of the base median: 0.05 is 5 %. */
+  relative: 0.05,
+  milliseconds: 25,
   /** The part of the pairs in which head was slower. */
   agreement: 0.8,
 });
