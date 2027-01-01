@@ -232,6 +232,15 @@ gh run list --workflow periodic.yml --branch release-v<newVersion> \
 git rev-parse HEAD
 ```
 
+Compare the speed with the previous release as well, in a run of its own ([docs/ci.md](docs/ci.md#speed)):
+
+```bash
+gh workflow run periodic.yml --ref release-v<newVersion> -f checks="web-speed android-speed" -f base=v<previousVersion>
+```
+
+A slowdown does not block the release. Put the result and the link of the run into the pull request, so that
+whoever approves the release sees it.
+
 Locally, with an emulator running: `bash scripts/ci/emulator-check.sh release-smoke`.
 
 The quickest local confirmation of the version files is:
