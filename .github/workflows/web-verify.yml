@@ -3,10 +3,8 @@ name: Verify web distribution
 # The single definition of "the web app is good". ci.yml, webkit-macos.yml, web-deploy.yml, and
 # release.yml all call this instead of keeping their own copy of the steps.
 #
-# They used to keep their own copies, and the copies drifted: release.yml never grew the
-# launch-site snapshot step, so its browser gate would have failed on the missing dataset the next
-# time a tag was cut — a breakage that had been sitting there, invisible, since the gates were added,
-# because release.yml only runs on tags.
+# They used to keep their own copies, and the copies drifted: release.yml missed a step the gates needed,
+# and nobody saw it, because release.yml only runs on tags.
 #
 # NOTE: `env` from a calling workflow does NOT propagate into a reusable workflow, so BINARYEN_CORES
 # must be set here.
@@ -14,12 +12,6 @@ name: Verify web distribution
 on:
   workflow_call:
     inputs:
-      launch-sites-ref:
-        description: >
-          Commit on master of open-paragliding/launch-sites whose launch sites the distribution gets.
-          Empty for the committed sample.
-        type: string
-        default: ""
       dist-artifact:
         description: >
           Artifact name for the production web distribution. It is uploaded before the gates run
@@ -106,27 +98,6 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-disabled: true
-
-      # The launch sites are gitignored, so they must be there before the distribution is built or the browser
-      # release gate fails on the missing dataset. Pull requests use the committed sample, so the gates stay
-      # deterministic; only a deployment takes the real data.
-      - name: Copy the sample launch sites
-        if: inputs.launch-sites-ref == ''
-        run: |
-          mkdir -p webApp/src/wasmJsMain/resources/data
-          cp -r scripts/launch-sites/fixtures/sample webApp/src/wasmJsMain/resources/data/launch-sites
-
-      # Refuses fewer than 8,000 sites, damaged data and data older than the site serves. When the newest
-      # commit is refused, it warns and builds the one that is live.
-      - name: Build the launch sites
-        if: inputs.launch-sites-ref != ''
-        env:
-          LAUNCH_SITES_REF: ${{ inputs.launch-sites-ref }}
-        run: >
-          node scripts/launch-sites/build-snapshot.mjs
-          --ref "$LAUNCH_SITES_REF"
-          --published-url https://cloudbasepredictor.github.io/CloudbasePredictor/data/launch-sites
-          --output webApp/src/wasmJsMain/resources/data/launch-sites
 
       - name: Build production web distribution
         run: ./gradlew :webApp:wasmJsBrowserDistribution

@@ -10,13 +10,6 @@
       "MapLibre GL JS"
     ]
   },
-  "launchSiteData": {
-    "directory": "data/launch-sites",
-    "minimumSiteCount": 1,
-    "maximumRawBytes": 25000000,
-    "maximumGzipBytes": 4000000,
-    "maximumTileBytes": 800000
-  },
   "browser": {
     "startupBudgetMillis": 8000,
     "forecastReadyTimeoutMillis": 20000,

@@ -455,9 +455,6 @@ monitoring. It proves that the production MapLibre module is deferred and can
 mount a real map canvas, but intentionally does not compare map pixels or
 require a third-party tile response.
 
-The `launchSiteData` limits in `config/web-release-gates.json` leave about half as much
-again over the live dataset of 2026-12 (17 MB, largest tile 515 kB).
-
 For an explicit developer-side check of the pixels composited on screen, run:
 
 ```bash
@@ -524,46 +521,10 @@ a labeled translation of an earlier version below the current original, except f
 The gates serve the same mock snapshot from both addresses and accept its dummy signature
 through a WebCrypto override on gate pages. SHA-256 checks run on the mock files.
 
-The site of this repository goes on publishing format 1, which only versions of the Android app
-up to 1.12.1 read. The rest of this section is about that copy.
-
-The data and the script that builds its files are in the public repository
-[launch-sites](https://github.com/open-paragliding/launch-sites), which also asks the
-source, ParaglidingEarth, for new data. Nothing here does. Every deploy runs
-
-```bash
-node scripts/launch-sites/build-snapshot.mjs \
-  --published-url https://cloudbasepredictor.github.io/CloudbasePredictor/data/launch-sites \
-  --output webApp/src/wasmJsMain/resources/data/launch-sites
-```
-
-It checks out the newest commit of launch-sites, builds its format 1 and publishes that
-under `data/launch-sites/`, with the commit in `source.txt`. It refuses a commit when
-`verify-snapshot.mjs` finds fewer than 8,000 sites, a wrong size, hash or number of sites,
-an id twice or a site outside its tile, and when the site already serves newer data, or
-other data of the same date. So that a change here never waits for launch-sites, the deploy
-then warns and builds the commit named in the `source.txt` of the site. It fails only when
-that is not possible either. A deploy with a commit of your choice, which must be on master:
-
-```bash
-gh workflow run web-deploy.yml --ref master -f launch-sites-ref=<commit>
-```
-
-New data reaches this copy with the next deploy; nothing starts one for it. A deploy refuses
-older data and other data of the same date, so launch-sites must raise `generatedAt` with every
-change, also with the revert of a bad import.
-
-Installed versions of the Android app read the published `data/launch-sites/` manifest and
-tiles at runtime, so the path and the
-manifest format (`schemaVersion` 1, tile `sha256`) are a contract with installed apps.
-They use a stored name index only when `generatedAt` is newer than that of their own copy,
-so it must grow with every change of the data.
-
-The snapshot also holds `names.tsv`, the name index that their search reads offline:
-one tab-separated row per named site (id, latitude, longitude, country code,
-name), listed in the manifest as `nameIndex` with its size, SHA-256 and row count.
-Its header lines repeat the manifest `source` (ParaglidingEarth, CC BY-SA 3.0),
-so the file keeps its attribution on its own.
+Android versions up to 1.12.1 read format 1 from `data/launch-sites/` on the site of this repository.
+That copy is frozen: it holds the launches of ParaglidingEarth of 2026-10-19 and gets no new data. Its files
+are in the branch `launch-sites-format-1`, and every deploy adds them from the commit named in `web-deploy.yml`.
+Keep the branch, the path and the files: they are a contract with installed apps.
 
 ## Failures open an issue
 
@@ -608,18 +569,17 @@ gh workflow run web-deploy.yml --ref master   # deploy now
 
 `ci.yml` (job `Web`), `webkit-macos.yml`, `web-deploy.yml`, and `release.yml` all call
 `web-verify.yml` (`workflow_call`) rather than keeping their own copy of the
-steps. They used to keep copies, and the copies drifted: `release.yml` never grew
-the launch-site snapshot step, so the next tag would have failed its browser gate
-on a missing dataset — a breakage nobody could see, because `release.yml` only
+steps. They used to keep copies, and the copies drifted: `release.yml` missed
+a step the gates needed — a breakage nobody could see, because `release.yml` only
 runs on tags.
 
 The callers differ only in inputs:
 
-| Workflow | Launch sites | Publishes |
-| --- | --- | --- |
-| `ci.yml`, `webkit-macos.yml` | committed sample | nothing |
-| `web-deploy.yml` | newest commit of launch-sites, or `launch-sites-ref` | GitHub Pages |
-| `release.yml` | committed sample | nothing (APK/AAB only; the result does not block them) |
+| Workflow | Publishes |
+| --- | --- |
+| `ci.yml`, `webkit-macos.yml` | nothing |
+| `web-deploy.yml` | GitHub Pages |
+| `release.yml` | nothing (APK/AAB only; the result does not block them) |
 
 Note that `env` does **not** propagate from a calling workflow into a reusable
 one, so `BINARYEN_CORES` is set inside `web-verify.yml`.

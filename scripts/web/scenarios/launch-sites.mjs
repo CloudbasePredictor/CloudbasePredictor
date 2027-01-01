@@ -1,8 +1,6 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { openSharedForecast, turnLaunchSitesOff } from "../lib/app.mjs";
 import { check } from "../lib/checks.mjs";
-import { config, distDirectory } from "../lib/config.mjs";
+import { config } from "../lib/config.mjs";
 import {
   accessibleControlHasExpectedState,
   clickAccessibleControl,
@@ -13,25 +11,6 @@ import {
 import { waitForTransferQuiet } from "../lib/static-server.mjs";
 
 export async function exerciseLaunchSites(client, appUrl, apiMocks) {
-  // Installed versions of the Android app read format 1 from the distribution, the web app does not.
-  const launchManifestFile = join(distDirectory, "data", "launch-sites", "manifest.json");
-  const launchSnapshotPresent = existsSync(launchManifestFile);
-  check("launch-site snapshot is published in the distribution", launchSnapshotPresent);
-  if (launchSnapshotPresent) {
-    const launchManifest = JSON.parse(readFileSync(launchManifestFile, "utf8"));
-    check(
-      "launch-site manifest declares a positive site count",
-      Number(launchManifest.siteCount) > 0,
-      String(launchManifest.siteCount),
-    );
-    check(
-      "launch-site manifest declares ParaglidingEarth attribution and license",
-      launchManifest.source?.name === "ParaglidingEarth" &&
-        String(launchManifest.source?.license ?? "").length > 0,
-      `${launchManifest.source?.name} / ${launchManifest.source?.license}`,
-    );
-  }
-
   await openSharedForecast(client, appUrl);
   await waitForTransferQuiet();
   // Launch sites are on by default, but their data loads only with the map: nothing of it is
