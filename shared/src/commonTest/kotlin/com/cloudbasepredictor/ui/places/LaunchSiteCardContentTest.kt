@@ -51,6 +51,10 @@ class LaunchSiteCardContentTest {
                     before = "© ",
                     links = listOf(LaunchSiteCreditLink("FFVL", "https://federation.ffvl.fr/terrain/529")),
                     after = ", 2026-12-28, Licence Ouverte 2.0",
+                    change = LaunchSiteCreditLink(
+                        "Suggest\u00A0a\u00A0change",
+                        "https://openlaunches.org/contribute/#map=14/42.7681/0.5797&place=pge:2761",
+                    ),
                 ),
             ),
             card.credits,

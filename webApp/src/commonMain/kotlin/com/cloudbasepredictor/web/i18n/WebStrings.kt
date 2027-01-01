@@ -147,6 +147,7 @@ class WebStrings(
     val aboutForecastDataDetail: String,
     val aboutOpenMeteoUsage: OpenMeteoUsageStrings,
     val aboutTerrain: String,
+    val aboutLaunchSitesContribute: String,
     val aboutLaunchSitesDetail: String,
     val aboutTownSearch: String,
     val aboutTownSearchDetail: String,
@@ -339,6 +340,7 @@ val englishWebStrings = WebStrings(
     aboutForecastDataDetail = "The app calculates its charts from this data.",
     aboutOpenMeteoUsage = englishOpenMeteoUsageStrings,
     aboutTerrain = "Terrain heights",
+    aboutLaunchSitesContribute = "Add a missing launch site or correct one.",
     aboutLaunchSitesDetail = "Launch sites of several open databases, joined into one. Its " +
         "licence is CC BY-SA 4.0; the notice lists the changes.",
     aboutTownSearch = "Town search",
@@ -503,6 +505,7 @@ val germanWebStrings = WebStrings(
     aboutForecastDataDetail = "Die App berechnet ihre Diagramme aus diesen Daten.",
     aboutOpenMeteoUsage = germanOpenMeteoUsageStrings,
     aboutTerrain = "Geländehöhen",
+    aboutLaunchSitesContribute = "Fehlenden Startplatz eintragen oder einen vorhandenen berichtigen.",
     aboutLaunchSitesDetail = "Startplätze aus mehreren offenen Datenbanken, zu einer zusammengeführt. " +
         "Ihre Lizenz ist CC BY-SA 4.0; die Hinweise nennen die Änderungen.",
     aboutTownSearch = "Ortssuche",
@@ -668,6 +671,7 @@ val spanishWebStrings = WebStrings(
     aboutForecastDataDetail = "La app calcula sus gráficos a partir de estos datos.",
     aboutOpenMeteoUsage = spanishOpenMeteoUsageStrings,
     aboutTerrain = "Alturas del terreno",
+    aboutLaunchSitesContribute = "Añade un despegue que falta o corrige uno.",
     aboutLaunchSitesDetail = "Despegues de varias bases de datos abiertas, unidos en una sola. " +
         "Su licencia es CC BY-SA 4.0; el aviso enumera los cambios.",
     aboutTownSearch = "Búsqueda de localidades",
@@ -835,6 +839,7 @@ val frenchWebStrings = WebStrings(
     aboutForecastDataDetail = "L’application calcule ses graphiques à partir de ces données.",
     aboutOpenMeteoUsage = frenchOpenMeteoUsageStrings,
     aboutTerrain = "Altitudes du terrain",
+    aboutLaunchSitesContribute = "Ajoutez un décollage manquant ou corrigez-en un.",
     aboutLaunchSitesDetail = "Décollages de plusieurs bases de données ouvertes, réunis en une seule. " +
         "Sa licence est CC BY-SA 4.0 ; la notice énumère les modifications.",
     aboutTownSearch = "Recherche de localités",
@@ -999,6 +1004,7 @@ val portugueseWebStrings = WebStrings(
     aboutForecastDataDetail = "O app calcula os gráficos a partir destes dados.",
     aboutOpenMeteoUsage = portugueseOpenMeteoUsageStrings,
     aboutTerrain = "Altitudes do terreno",
+    aboutLaunchSitesContribute = "Adicione uma descolagem em falta ou corrija uma.",
     aboutLaunchSitesDetail = "Descolagens de várias bases de dados abertas, reunidas numa só. " +
         "A licença é CC BY-SA 4.0; o aviso enumera as alterações.",
     aboutTownSearch = "Pesquisa de localidades",
@@ -1163,6 +1169,7 @@ val russianWebStrings = WebStrings(
     aboutForecastDataDetail = "Приложение рассчитывает графики на основе этих данных.",
     aboutOpenMeteoUsage = russianOpenMeteoUsageStrings,
     aboutTerrain = "Высоты рельефа",
+    aboutLaunchSitesContribute = "Добавьте недостающее место старта или исправьте существующее.",
     aboutLaunchSitesDetail = "Места старта из нескольких открытых баз, объединённые в одну. Её " +
         "лицензия — CC BY-SA 4.0; изменения перечислены в примечании.",
     aboutTownSearch = "Поиск населённых пунктов",
@@ -1327,6 +1334,7 @@ val georgianWebStrings = WebStrings(
     aboutForecastDataDetail = "აპი დიაგრამებს ამ მონაცემებით ითვლის.",
     aboutOpenMeteoUsage = georgianOpenMeteoUsageStrings,
     aboutTerrain = "რელიეფის სიმაღლეები",
+    aboutLaunchSitesContribute = "დაამატეთ ასაფრენი ადგილი, რომელიც აკლია, ან შეასწორეთ არსებული.",
     aboutLaunchSitesDetail = "რამდენიმე ღია ბაზის ასაფრენი ადგილები, ერთ ბაზად გაერთიანებული. " +
         "მისი ლიცენზიაა CC BY-SA 4.0; ცვლილებები შენიშვნაშია ჩამოთვლილი.",
     aboutTownSearch = "დასახლებების ძებნა",
@@ -1491,6 +1499,7 @@ val thaiWebStrings = WebStrings(
     aboutForecastDataDetail = "แอปคำนวณแผนภูมิจากข้อมูลนี้",
     aboutOpenMeteoUsage = thaiOpenMeteoUsageStrings,
     aboutTerrain = "ความสูงของภูมิประเทศ",
+    aboutLaunchSitesContribute = "เพิ่มจุดบินขึ้นที่ยังไม่มี หรือแก้ไขข้อมูลที่มีอยู่",
     aboutLaunchSitesDetail = "จุดบินขึ้นจากฐานข้อมูลเปิดหลายแห่ง รวมเป็นฐานข้อมูลเดียว ภายใต้สัญญาอนุญาต " +
         "CC BY-SA 4.0 รายการการเปลี่ยนแปลงอยู่ในประกาศ",
     aboutTownSearch = "ค้นหาเมือง",
@@ -1654,6 +1663,7 @@ val chineseWebStrings = WebStrings(
     aboutForecastDataDetail = "应用根据这些数据计算图表。",
     aboutOpenMeteoUsage = chineseOpenMeteoUsageStrings,
     aboutTerrain = "地形高度",
+    aboutLaunchSitesContribute = "添加缺少的起飞场，或更正已有的起飞场。",
     aboutLaunchSitesDetail = "来自多个开放数据库的起飞场，合并为一个数据库，许可为 CC BY-SA 4.0；改动列于声明中。",
     aboutTownSearch = "城镇搜索",
     aboutTownSearchDetail = "地图搜索中的城镇名称来自 Open-Meteo 地理编码 API，该 API 使用 GeoNames 数据。",

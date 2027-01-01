@@ -120,6 +120,7 @@
     <string name="about_terrain_label">Altitudes du terrain</string>
     <string name="about_launch_sites_label">Sites de décollage</string>
     <string name="about_launch_sites_detail">Décollages de plusieurs bases de données ouvertes, réunis en une seule. Sa licence est CC BY-SA 4.0 ; la notice énumère les modifications.</string>
+    <string name="about_launch_sites_contribute">Ajoutez un décollage manquant ou corrigez-en un.</string>
     <string name="about_town_search_label">Recherche de localités</string>
     <string name="about_town_search_detail">Les noms de localités de la recherche sur la carte viennent de l’API de géocodage d’Open-Meteo, qui utilise les données de GeoNames.</string>
     <string name="about_map_services_label">Services cartographiques et imagerie</string>
@@ -250,6 +251,7 @@
     <string name="map_launch_site_show_original">Original</string>
     <string name="map_launch_site_machine_translation">traduction automatique</string>
     <string name="map_launch_site_outdated_translation">Traduction d’une version précédente</string>
+    <string name="map_launch_site_suggest_change">Proposer une modification</string>
     <string name="map_launch_site_text_french">français</string>
     <string name="map_launch_site_text_english">anglais</string>
 

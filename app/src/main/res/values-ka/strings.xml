@@ -120,6 +120,7 @@
     <string name="about_terrain_label">რელიეფის სიმაღლეები</string>
     <string name="about_launch_sites_label">ასაფრენი ადგილები</string>
     <string name="about_launch_sites_detail">რამდენიმე ღია ბაზის ასაფრენი ადგილები, ერთ ბაზად გაერთიანებული. მისი ლიცენზიაა CC BY-SA 4.0; ცვლილებები შენიშვნაშია ჩამოთვლილი.</string>
+    <string name="about_launch_sites_contribute">დაამატეთ ასაფრენი ადგილი, რომელიც აკლია, ან შეასწორეთ არსებული.</string>
     <string name="about_town_search_label">დასახლებების ძებნა</string>
     <string name="about_town_search_detail">რუკის ძებნაში დასახლებების სახელები მოდის Open-Meteo-ს გეოკოდირების API-დან, რომელიც GeoNames-ის მონაცემებს იყენებს.</string>
     <string name="about_map_services_label">რუკის სერვისები და გამოსახულებები</string>
@@ -248,6 +249,7 @@
     <string name="map_launch_site_show_original">ორიგინალი</string>
     <string name="map_launch_site_machine_translation">მანქანური თარგმანი</string>
     <string name="map_launch_site_outdated_translation">ადრინდელი ვერსიის თარგმანი</string>
+    <string name="map_launch_site_suggest_change">შესწორების შეთავაზება</string>
     <string name="map_launch_site_text_french">ფრანგული</string>
     <string name="map_launch_site_text_english">ინგლისური</string>
 

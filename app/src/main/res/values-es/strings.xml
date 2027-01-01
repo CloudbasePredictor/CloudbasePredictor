@@ -120,6 +120,7 @@
     <string name="about_terrain_label">Alturas del terreno</string>
     <string name="about_launch_sites_label">Sitios de despegue</string>
     <string name="about_launch_sites_detail">Despegues de varias bases de datos abiertas, unidos en una sola. Su licencia es CC BY-SA 4.0; el aviso enumera los cambios.</string>
+    <string name="about_launch_sites_contribute">Añade un despegue que falta o corrige uno.</string>
     <string name="about_town_search_label">Búsqueda de localidades</string>
     <string name="about_town_search_detail">Los nombres de localidades de la búsqueda del mapa vienen de la API de geocodificación de Open-Meteo, que usa datos de GeoNames.</string>
     <string name="about_map_services_label">Servicios de mapas e imágenes</string>
@@ -250,6 +251,7 @@
     <string name="map_launch_site_show_original">Original</string>
     <string name="map_launch_site_machine_translation">traducción automática</string>
     <string name="map_launch_site_outdated_translation">Traducción de una versión anterior</string>
+    <string name="map_launch_site_suggest_change">Proponer un cambio</string>
     <string name="map_launch_site_text_french">francés</string>
     <string name="map_launch_site_text_english">inglés</string>
 

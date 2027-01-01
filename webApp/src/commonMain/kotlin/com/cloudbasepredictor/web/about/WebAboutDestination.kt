@@ -159,6 +159,12 @@ fun WebAboutDestination(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall,
                     )
+                    AboutLink(LaunchSiteSources.DATABASE_NAME, LaunchSiteSources.CONTRIBUTE_URL, onOpenUrl = openUrl)
+                    Text(
+                        text = strings.aboutLaunchSitesContribute,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
                 AboutProvider(title = strings.aboutTownSearch) {
                     AboutLink(title = OPEN_METEO_GEOCODING_NAME, url = OPEN_METEO_GEOCODING_URL, onOpenUrl = openUrl)

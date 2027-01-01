@@ -138,6 +138,13 @@ export async function exerciseLaunchSites(client, appUrl, apiMocks) {
     `${launchCard.source} ${launchCard.sourceLinks.join(" ")}`,
   );
   check(
+    "the credit ends with a link to correct this launch",
+    launchCard.source.endsWith(" · Suggest\u00a0a\u00a0change") &&
+      /^https:\/\/openlaunches\.org\/contribute\/#map=14\/-?[\d.]+\/-?[\d.]+&place=[a-z]+:[\w.-]+$/u
+        .test(launchCard.sourceLinks.at(-1)),
+    `${launchCard.source} ${launchCard.sourceLinks.at(-1)}`,
+  );
+  check(
     "launch-site selection exposes an enabled Show forecast control",
     launchCard.confirmLabel === "Show forecast" && launchCard.confirmEnabled,
     `${launchCard.confirmLabel} (enabled=${launchCard.confirmEnabled})`,
