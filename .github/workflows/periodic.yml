@@ -8,14 +8,15 @@ run-name: >-
 # build, and the CodeQL Kotlin analysis. Live backend tests (real Open-Meteo API) are manual only:
 # they run only when selected (`-f checks=live-backend`), never on the schedule, in the default
 # selection or on a ci-probe push, because upstream slowness fails them (one request a day goes out
-# from open-meteo-check.yml). The schedule fires every
+# from open-meteo-check.yml). The speed comparisons of two versions (`web-speed`, `android-speed`)
+# run only when selected too. The schedule fires every
 # four hours; a scheduled run on master is skipped when that commit already passed a scheduled run,
 # or failed one in the last 24 hours (so a red commit is retried once a day, not six times). A
 # failed scheduled run opens an alert issue, and the next passing one closes it.
 #
 # Run a subset on any branch (docs/ci.md):
 #   gh workflow run periodic.yml --ref <branch> -f checks="instrumented" -f tests="<Class[#method]>"
-#   gh workflow run periodic.yml --ref <branch>      # every check except live-backend
+#   gh workflow run periodic.yml --ref <branch>      # every check but the manual ones
 # A push to a `ci-probe/**` branch runs every check, also before this workflow is on the default
 # branch; it never skips and never opens an issue.
 #
@@ -28,9 +29,9 @@ on:
     inputs:
       checks:
         description: >-
-          Space-separated check ids to run; empty runs all except live-backend:
+          Space-separated check ids to run; empty runs all but the manual ones:
           instrumented instrumented-16kb screenshots design-screenshots release-smoke fdroid
-          codeql-kotlin, and live-backend (manual only)
+          codeql-kotlin, and the manual live-backend web-speed android-speed
         type: string
         default: ""
       tests:
@@ -40,6 +41,18 @@ on:
           empty runs each check's whole suite; release-smoke ignores it
         type: string
         default: ""
+      base:
+        description: >-
+          web-speed, android-speed: the branch, tag or commit to compare with; empty takes the merge base with master,
+          on master the latest release
+        type: string
+        default: ""
+      speed-delay:
+        description: >-
+          web-speed, android-speed, test only: milliseconds by which every step or start of the new
+          version is delayed, to see that the check finds a slowdown
+        type: string
+        default: "0"
   push:
     branches:
       - "ci-probe/**"
@@ -48,9 +61,10 @@ permissions:
   contents: read
 
 # A manual run and a scheduled run on the same branch have separate groups and never cancel each
-# other; only a newer run of the same kind and selection replaces an unfinished one.
+# other; only a newer run of the same kind and selection replaces an unfinished one. Runs of one
+# speed check alone never replace each other: several of the same commit show how far its numbers spread.
 concurrency:
-  group: periodic-${{ github.event_name }}-${{ github.ref }}-${{ inputs.checks }}-${{ inputs.tests }}
+  group: periodic-${{ github.event_name }}-${{ github.ref }}-${{ inputs.checks }}-${{ inputs.tests }}-${{ contains(fromJSON('["web-speed", "android-speed"]'), inputs.checks) && github.run_id || '' }}
   cancel-in-progress: true
 
 jobs:
@@ -60,10 +74,12 @@ jobs:
     timeout-minutes: 5
     permissions:
       actions: read
+      contents: read
     outputs:
       checks: ${{ steps.select.outputs.checks }}
       emulator: ${{ steps.select.outputs.emulator }}
       run: ${{ steps.select.outputs.run }}
+      speed-base: ${{ steps.speed-base.outputs.sha }}
     steps:
       - name: Select checks
         id: select
@@ -74,9 +90,9 @@ jobs:
           HEAD: ${{ github.sha }}
           CHECKS: ${{ inputs.checks }}
         run: |
-          # live-backend (real Open-Meteo API) is manual only: it runs only when named in CHECKS.
+          # live-backend (real Open-Meteo API) and the speed checks are manual only: they run only when named.
           default="instrumented instrumented-16kb screenshots design-screenshots release-smoke fdroid codeql-kotlin"
-          known="$default live-backend"
+          known="$default live-backend web-speed android-speed"
           selected="${CHECKS:-$default}"
           for id in $selected; do
             case " $known " in
@@ -113,6 +129,24 @@ jobs:
             if [ -n "$selected" ]; then echo "run=true"; else echo "run=false"; fi
           } >> "$GITHUB_OUTPUT"
           echo "Checks: ${selected:-none}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Find the base of the speed comparison
+        id: speed-base
+        if: contains(steps.select.outputs.checks, '-speed ')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD: ${{ github.sha }}
+          BASE: ${{ inputs.base }}
+        run: |
+          if [ -z "$BASE" ] && [ "$GITHUB_REF" = refs/heads/master ]; then
+            BASE="$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)"
+          elif [ -z "$BASE" ]; then
+            BASE="$(gh api "repos/$GH_REPO/compare/master...$HEAD" --jq .merge_base_commit.sha)"
+          fi
+          sha="$(gh api "repos/$GH_REPO/commits/$BASE" --jq .sha)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Speed: base \`$BASE\` ($sha), head $HEAD" >> "$GITHUB_STEP_SUMMARY"
 
   # The full instrumented suite on API 34 and on API 36 with 16 KB memory pages, live backend tests
   # (real Open-Meteo API), both screenshot sets (simulated data) kept as artifacts for review, and
@@ -307,6 +341,232 @@ jobs:
         uses: github/codeql-action/analyze@v4
         with:
           category: /language:java-kotlin
+
+  # The production bundle of both versions, built like `build` of web-verify.yml.
+  web-speed-build:
+    name: Build for web speed (${{ matrix.side }})
+    needs: plan
+    if: contains(needs.plan.outputs.checks, ' web-speed ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        side: [base, head]
+    env:
+      BINARYEN_CORES: 4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.side == 'base' && needs.plan.outputs.speed-base || github.sha }}
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      # Read only: the entry of the job `tests` of web-verify.yml (docs/ci.md, "Gradle cache").
+      - name: Restore the Gradle cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-verify-web-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/*.versions.toml') }}
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: true
+
+      # Versions up to 1.12 have the sample as one file.
+      - name: Copy the sample launch sites
+        run: |
+          data=webApp/src/wasmJsMain/resources/data
+          mkdir -p "$data"
+          if [ -d scripts/launch-sites/fixtures/sample ]; then
+            cp -r scripts/launch-sites/fixtures/sample "$data/launch-sites"
+          else
+            node scripts/launch-sites/build-snapshot.mjs \
+              --input scripts/launch-sites/fixtures/sample.geojson --output "$data/launch-sites"
+          fi
+
+      - name: Build production web distribution
+        run: ./gradlew :webApp:wasmJsBrowserDistribution
+
+      - name: Upload production web distribution
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-speed-${{ matrix.side }}
+          path: webApp/build/dist/wasmJs/productionExecutable/
+          if-no-files-found: error
+          retention-days: 3
+
+  # Both versions in turns on one runner, by the script of this commit. A slowdown is a warning; the job
+  # fails only when it could not measure (docs/ci.md, "Speed").
+  web-speed:
+    name: Web speed
+    needs: web-speed-build
+    runs-on: ubuntu-latest
+    # About 10 minutes, or 20 at most when everything is measured twice.
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Set up Chrome
+        id: chrome
+        uses: browser-actions/setup-chrome@v2
+
+      - name: Download both web distributions
+        uses: actions/download-artifact@v8
+        with:
+          pattern: web-speed-*
+          path: ${{ runner.temp }}/web-speed
+
+      - name: Compare the speed
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+          DISTRIBUTIONS: ${{ runner.temp }}/web-speed
+          DELAY: ${{ inputs.speed-delay }}
+        run: >
+          node scripts/web/measure-speed.mjs
+          --base "$DISTRIBUTIONS/web-speed-base" --head "$DISTRIBUTIONS/web-speed-head"
+          --delay-head "$DELAY"
+
+      - name: Upload the samples
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-speed-samples
+          path: webApp/build/reports/web-speed.json
+          if-no-files-found: ignore
+          retention-days: 90
+
+  # The minified release APK of both versions, built like that of release-smoke but not signed: the
+  # next job signs both with one key.
+  android-speed-build:
+    name: Build for Android speed (${{ matrix.side }})
+    needs: plan
+    if: contains(needs.plan.outputs.checks, ' android-speed ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        side: [base, head]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.side == 'base' && needs.plan.outputs.speed-base || github.sha }}
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Read only: the entry of the release rehearsal of android-verify.yml (docs/ci.md, "Gradle cache").
+      - name: Restore the Gradle cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-release-rehearsal-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/*.versions.toml') }}
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: true
+
+      - name: Build minified release APK
+        # With the launch sites or not at all: one APK without them would start with less work.
+        run: ./gradlew :app:assembleRelease -PABI_FILTERS=x86_64 -PrequireLaunchSites=true
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-speed-${{ matrix.side }}
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 3
+
+  # Both APKs in turns on one emulator. Like web-speed it warns, and fails only when it could not measure.
+  android-speed:
+    name: Android speed
+    needs: android-speed-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Download both APKs
+        uses: actions/download-artifact@v8
+        with:
+          pattern: android-speed-*
+          path: ${{ runner.temp }}/android-speed
+
+      - name: Sign both APKs with one throwaway key
+        working-directory: ${{ runner.temp }}/android-speed
+        run: |
+          keytool -genkeypair -keystore speed.keystore -storetype PKCS12 -alias speed \
+            -keyalg RSA -keysize 2048 -validity 2 -storepass speed-only -dname "CN=Android speed"
+          apksigner="$(printf '%s\n' "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)"
+          for side in base head; do
+            "$apksigner" sign --ks speed.keystore --ks-pass pass:speed-only --out "$side.apk" "android-speed-$side"/*.apk
+          done
+
+      - name: Enable KVM group permissions
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Compare the speed on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          APKS: ${{ runner.temp }}/android-speed
+          DELAY: ${{ inputs.speed-delay }}
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: true
+          script: node scripts/android/measure-speed.mjs --base "$APKS/base.apk" --head "$APKS/head.apk" --delay-head "$DELAY"
+
+      - name: Upload the samples
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-speed-samples
+          path: app/build/reports/android-speed.json
+          if-no-files-found: ignore
+          retention-days: 90
 
   report:
     name: Report periodic status

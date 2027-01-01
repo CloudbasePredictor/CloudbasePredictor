@@ -34,11 +34,11 @@ Recommended regular order:
 
 CI checks for a branch (details in `docs/ci.md`):
 - Every push to a pull request runs `CI`: unit tests, lint, androidTest compilation, release rehearsal, F-Droid scanner, web tests and gates. Emulator suites do not run there.
-- Extended checks run every four hours on `master` when it has a new commit and on demand on any pushed branch via `periodic.yml`. Check ids: `instrumented`, `instrumented-16kb`, `screenshots`, `design-screenshots`, `release-smoke`, `fdroid`, `codeql-kotlin`; `live-backend` only when named.
+- Extended checks run every four hours on `master` when it has a new commit and on demand on any pushed branch via `periodic.yml`. Check ids: `instrumented`, `instrumented-16kb`, `screenshots`, `design-screenshots`, `release-smoke`, `fdroid`, `codeql-kotlin`; `live-backend`, `web-speed` and `android-speed` only when named.
 - While developing and before marking a PR ready, dispatch the ids the change can break, e.g. app code or androidTest changes: `instrumented`; rendered output: `screenshots`, `design-screenshots`; dependencies, build or R8 rules: `fdroid`, `instrumented-16kb`, `release-smoke`; a release pull request: `release-smoke`, `instrumented` and `fdroid` on its head commit (RELEASE.md):
   `gh workflow run periodic.yml --ref <branch> -f checks="instrumented screenshots"`
 - Target classes or methods: `-f checks=<lane> -f tests="<Class>[#method],..."`, naming only the lanes that hold those classes.
-- Everything except live backend tests: `gh workflow run periodic.yml --ref <branch>`.
+- Everything except the checks that must be named: `gh workflow run periodic.yml --ref <branch>`.
 - Dispatch only while `gh run list --status queued` is empty (shared runner pool). Results: `gh run list --workflow periodic.yml --branch <branch>`, `gh run view <id> --log-failed`, `gh run download <id>`; link the run in the PR.
 
 Manual / non-regular groups:

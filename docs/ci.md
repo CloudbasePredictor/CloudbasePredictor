@@ -73,6 +73,8 @@ scheduled run opens the issue `Periodic checks are failing`; the next passing ru
 | `release-smoke` | the minified release APK, built as the release rehearsal builds it and signed with a throwaway key, installed on an API 34 emulator and walked through by `scripts/ci/release-smoke.sh`: map, Settings (simulated data), a favorite added by coordinates and every forecast view. Fails when the app dies, logs a linkage error, or a forecast view does not load (the release build strips logging and the forecast screen catches a missing serializer into its error state), which is how an R8 break shows. Then the update check (below) installs it over earlier releases and restores backups into it. Screenshots, logs and the R8 mapping are uploaded as `release-smoke-reports`. Required before a release tag (`RELEASE.md`, step 4); ignores `tests` |
 | `fdroid` | the F-Droid scanner of every pull request (`fdroid-scan.yml`) again, with the signatures of the day, and F-Droid's `fdroid build` of this commit (`scripts/ci/fdroid-build.sh`, see below). Required before a release tag (`RELEASE.md`, step 4) |
 | `codeql-kotlin` | CodeQL `java-kotlin` analysis of a debug build |
+| `web-speed` | manual only: compares the speed of two versions of the web app, see [Speed](#speed) |
+| `android-speed` | manual only: compares the cold start of two versions of the Android app, see [Speed](#speed) |
 
 The release smoke job summary shows the Android start time from `am start -W` when available.
 
@@ -126,7 +128,7 @@ gh workflow run periodic.yml --ref <branch> -f checks="instrumented" \
   -f tests="com.cloudbasepredictor.ui.screens.map.MapGesturesTest"
 gh workflow run periodic.yml --ref <branch> -f checks="screenshots" \
   -f tests="com.cloudbasepredictor.screenshot.ScreenshotCaptureTest#captureStuveForecast"
-gh workflow run periodic.yml --ref <branch>            # every check except live-backend
+gh workflow run periodic.yml --ref <branch>            # every check except the manual ones
 gh workflow run periodic.yml --ref <branch> -f checks="live-backend"   # real Open-Meteo API, manual only
 ```
 
@@ -147,7 +149,42 @@ The run is listed as `Periodic checks: <checks> (<tests>)`. Find and follow it w
 `gh run view <id> --log-failed` shows the failing steps and `gh run download <id>` fetches the
 screenshots and test reports. The workflow must exist on the default
 branch before it can be started this way; before that, push the branch to `ci-probe/<name>`, which
-runs every check except `live-backend` (`git push origin HEAD:ci-probe/<name>`).
+runs every check except the manual ones (`git push origin HEAD:ci-probe/<name>`).
+
+### Speed
+
+`web-speed` and `android-speed` tell whether a version is slower than another one. Each builds both and runs them in
+turns (A-B-B-A) on one runner.
+
+- `web-speed` (`scripts/web/measure-speed.mjs`) uses the mocks of the browser gate and a fresh browser for each run:
+  the start to a usable map, opening a forecast and switching to each chart view, at normal CPU speed and slowed
+  4 times. The view times include the animation of the switch, so a small change of the drawing alone hardly shows.
+- `android-speed` (`scripts/android/measure-speed.mjs`) measures the cold start of the minified release APK on an API 34
+  emulator without network: `TotalTime` of `am start -W`, up to the first frame and not to the loaded map. Each turn
+  installs the APK anew, compiles it as a whole (`cmd package compile -m speed`), starts it twice unmeasured and takes
+  the median of five starts after a force-stop. The effect of the baseline profile is therefore not measured.
+
+```bash
+gh workflow run periodic.yml --ref <branch> -f checks=web-speed                       # against the merge base with master
+gh workflow run periodic.yml --ref <branch> -f checks=android-speed -f base=v1.12.1   # against a branch, tag or commit
+gh workflow run periodic.yml --ref <branch> -f checks=web-speed -f speed-delay=500    # test: must warn
+```
+
+On `master` the base is the latest release. The job summary has the table, the artifact `<check>-samples` every
+single time. A warning means that the metric was slower by at least the limits in `scripts/ci/speed-comparison.mjs`
+in most pairs, and again in a second round of new pairs. "Not confirmed" means that the second round did not show it:
+ignore it. A slowdown never fails the job; a failed job could not measure, for example because the base lacks a
+control that the script uses. Repeat a surprising warning before looking for its cause.
+
+`speed-delay` tests the comparison and the warning without a change of the app: the page is blocked at the end of every
+step, the process of the Android app is stopped for that time at its start.
+
+Locally, with `CHROME_BIN` set or an emulator running (the app on it is uninstalled):
+
+```bash
+node scripts/web/measure-speed.mjs --base <distribution> --head <distribution> --pairs 2
+node scripts/android/measure-speed.mjs --base <apk> --head <apk> --pairs 2
+```
 
 ## WebKit on macOS (`.github/workflows/webkit-macos.yml`)
 
@@ -256,8 +293,8 @@ its cache off. Only successful jobs on `master` save an entry, once per key: a f
 incomplete one until the build files change. A pull request restores the entry of its base and saves
 nothing, and one that changes a build file starts empty, as there is no fallback key. The other Gradle
 jobs only restore: `static-analysis` the entry of `release-rehearsal`, which resolves lint as well (it
-adds a few MB of its own), the emulator checks and `codeql-kotlin` of `periodic.yml` the entry of
-`unit-tests`, `release-smoke` that of `release-rehearsal`, and `build` of `web-verify.yml` and
+adds a few MB of its own), `android-speed` that one too, the emulator checks and `codeql-kotlin` of `periodic.yml` the entry of
+`unit-tests`, `release-smoke` that of `release-rehearsal`, and `build` of `web-verify.yml`, `web-speed` and
 `open-meteo-check.yml` and `launch-sites-check.yml` that of `tests`, which adds the Binaryen archive for
 `build` before it saves. An entry of its own for `build` would take another GB.
 The release build restores nothing. A push to `master` runs `web-verify.yml` twice
