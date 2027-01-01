@@ -14,5 +14,3 @@ private/
 .cxx
 /temp/
 app/screenshots/
-# Written before the web build: the sample of scripts/launch-sites/fixtures in CI, the data of launch-sites in the deploy.
-/webApp/src/wasmJsMain/resources/data/launch-sites/
