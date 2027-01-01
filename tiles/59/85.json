@@ -1,0 +1,428 @@
+{
+  "features": [
+    {
+      "id": "15891",
+      "geometry": {
+        "coordinates": [
+          -9.3425,
+          29.5446
+        ]
+      },
+      "properties": {
+        "name": "Kerdous",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "1213",
+        "takeoff_description": "The site has a large flat takeoff area (see photos). As there is very little slope it can be difficult to launch in weak wind conditions. Add TO: further up the ridge",
+        "landing_lat": "29.5594",
+        "landing_lng": "-9.35723",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "15891",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15891",
+        "ffvl_site_id": "0",
+        "flight_rules": "Not aware of any regulations in the area. It is well away from any commercial flight routes.",
+        "going_there": "The launch site is just off the 'main' road running between Tiznit and Tafraoute, close to the Kerdous Hotel which is approximately half way between these two towns. The drive from Tiznit is approx 1 hour 15 minutes.\r\n\r\nFrom Tiznit, the turn off to launch is just after the Kerdous Hotel, on the right (see photo). From the turn off on the main road, it is approx 800 metres to the launch area.\r\n\r\nUnlike some sites in Morocco,there is a surfaced road all the way to the launch area.",
+        "comments": "This site is great for soaring in non thermic conditions, but can also provide thermal flying in the afternoon over the valley.\r\n\r\nThere is a long North facing ridge to the left of take off which is good for soaring or gaining height before heading out over the valley.\r\n\r\nIn the late afternoon of a hot day, there is good restitution lift over the valley and in the right condition it is possible to fly a long way down the valley in smooth conditions.",
+        "weather": "The conditions can change quite quickly at times in the mountain and one has to be careful to monitor what is going on while you are in the air.",
+        "landing": {
+          "site": "Kerdous",
+          "landing_name": "Localité Tawrirt",
+          "landing_lat": "29.5594",
+          "landing_lng": "-9.35723",
+          "landing_altitude": "771",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "15892",
+      "geometry": {
+        "coordinates": [
+          -9.38149,
+          29.5973
+        ]
+      },
+      "properties": {
+        "name": "Tirhmi",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "956",
+        "takeoff_description": "The takeoff is on the mountain ridge North of Tirhmi fairly close to a mast which is visible from the town.\r\n\r\nThere are a few takeoff options, but the main one is about 100m East of the junction in the track once it reaches the top of the ridge where there is a small village.(see photos)",
+        "landing_lat": "29.5926",
+        "landing_lng": "-9.3994",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "15892",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15892",
+        "ffvl_site_id": "0",
+        "flight_rules": "None known.",
+        "going_there": "Tirhmi is on the road between Tiznit and Tafraoute. The site is reached by a track of the main road just on the East side of Tirhmi. Coming from Tiznit, one passes through the town of Tirhmi, and turn left on to a track by a white concrete block by the side of the road. (see photo).\r\n\r\nIt is possible to drive on the track with a two wheel drive car as long as it has reasonable ground clearence and is not too heavily loaded,as the gradient going up the ridge is quite steep in parts.\r\n\r\nIt take about 45 minutes from Tiznit to Tirhmi centre, and then another 20 minutes to drive up the ridge to takeoff.",
+        "comments": "This site faces approx South, but there are parts which face more South West. it is possible to soar the ridge in the right conditions, but the site is more suited to thermal flying over the valley when they kick off in the afternoon.\r\n\r\nAt the end of the afternoon on hot days, restitution can be found over the valley.",
+        "weather": "When the thermals start to work, wind direction can change quickly on the ridge and one needs to be careful to watch this when launching.",
+        "landing": {
+          "site": "Tirhmi",
+          "landing_name": "",
+          "landing_lat": "29.5926",
+          "landing_lng": "-9.3994",
+          "landing_altitude": "538",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "22302",
+      "geometry": {
+        "coordinates": [
+          -8.95628,
+          29.6536
+        ]
+      },
+      "properties": {
+        "name": "Dousderm",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "1359",
+        "takeoff_description": "nice to soar",
+        "landing_lat": "29.6604",
+        "landing_lng": "-8.96102",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "22302",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22302",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Dousderm",
+          "landing_name": "Crossing painted rocks",
+          "landing_lat": "29.6604",
+          "landing_lng": "-8.96102",
+          "landing_altitude": "1162",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "22303",
+      "geometry": {
+        "coordinates": [
+          -9.1547,
+          29.6056
+        ]
+      },
+      "properties": {
+        "name": "Tahala",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "1279",
+        "takeoff_description": "Below the yellow house. Very steep take off with little room",
+        "landing_lat": "29.5977",
+        "landing_lng": "-9.15024",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "22303",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22303",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Tahala",
+          "landing_name": "",
+          "landing_lat": "29.5977",
+          "landing_lng": "-9.15024",
+          "landing_altitude": "1146",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "23669",
+      "geometry": {
+        "coordinates": [
+          -9.75561,
+          29.5108
+        ]
+      },
+      "properties": {
+        "name": "Bounaamane",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "865",
+        "takeoff_description": "",
+        "landing_lat": "29.5268",
+        "landing_lng": "-9.76167",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23669",
+        "last_edit": "2024-12-04",
+        "pge_link": "http://www.paraglidingearth.com/?site=23669",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": "10-15mins walk from road; cleared patch.",
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "Bounaamane",
+          "landing_name": "",
+          "landing_lat": "29.5268",
+          "landing_lng": "-9.76167",
+          "landing_altitude": "440",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "6820",
+      "geometry": {
+        "coordinates": [
+          -9.9318,
+          29.7004
+        ]
+      },
+      "properties": {
+        "name": "Nid d'Aigle",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "250",
+        "takeoff_description": "alti: 250m. Takeoff is a concrete surface",
+        "landing_lat": "29.704",
+        "landing_lng": "-9.936",
+        "takeoff_parking_lat": "29.7005",
+        "takeoff_parking_lng": "-9.93067",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "6820",
+        "last_edit": "2024-12-08",
+        "pge_link": "http://www.paraglidingearth.com/?site=6820",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "From 'Tiznit', to 'Aglou plage'. In 'Aglou' turn left to 'Mirleft'. Around 10 km after 'Aglou Plage' on your left, there is a paved road up the hill.",
+        "comments": "Nigel has sold his place to the owners of Nid d'Aigle and his TO is now part of Nid d'Aigle.",
+        "weather": "Warning with south and north wind!!!",
+        "landing": {
+          "site": "Nid d'Aigle",
+          "landing_name": "",
+          "landing_lat": "29.704",
+          "landing_lng": "-9.936",
+          "landing_altitude": "70",
+          "landing_description": "Alt: 60m on the road to takeoff.\nAVOID landing in planted fields, as this will jeopardize this site!\nThere are lots of barren fields around to land in!\nTop-landing possible.\n\nHike-and-fly takes about 40 minutes from the dunes to the launch. From the road to the dunes, cross the main road and head up-slope (avoiding fields) to find a switchback trail that intersects the road up just below the main switchback. Regain the trail at the main switchback and follow it up to the ridge, a few hundred meters south of the launch. the trail reaches a N-S road behind the launch."
+        }
+      }
+    },
+    {
+      "id": "6821",
+      "geometry": {
+        "coordinates": [
+          -8.84659,
+          29.711
+        ]
+      },
+      "properties": {
+        "name": "Idikel (Idikl/ Tafraout)",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "1717",
+        "takeoff_description": "From the Road Agadir to Tafraout before crossing the gap at Fifilou \r\n(here good place to check the wind condition and alternative launch for experts) \r\nturn left on the good dirt road and follow for about 2 kms \r\n(passing remainders of a mining camp) until reaching a small saddle: \r\n\r\nhere the road turns left and follows a mountain flank. At the turn you find a flat surface overlooking parts of the valley to the southwest. You walk horizontally 200 mts towards the edge and find several cleaned, small take off fields.\r\n\r\nIt is usually an afternoon flying (soaring with the valley winds from the west and thermals",
+        "landing_lat": "29.7334",
+        "landing_lng": "-8.8493",
+        "takeoff_parking_lat": "29.7106",
+        "takeoff_parking_lng": "-8.84397",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "6821",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6821",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "never fly with north or east (Chergui), wait until thermal gusts stop blowing as it is a rocky area.\r\nseveral incidents in the past years.\r\nNo infrastructure!",
+        "landing": {
+          "site": "Idikel (Idikl/ Tafraout)",
+          "landing_name": "Idikl",
+          "landing_lat": "29.7334",
+          "landing_lng": "-8.8493",
+          "landing_altitude": "1494",
+          "landing_description": "Safe Landing below in the valley bassin (and walk up across the a gully to the right on a path to the village of Idikel where retrieval from the Tafraout-Agadir road is easy!) or  below Fifilou  at the road before the high voltage lines.\r\nTOP-landing possible, but(very) tricky/ risky with thermal gusts!"
+        }
+      }
+    },
+    {
+      "id": "6901",
+      "geometry": {
+        "coordinates": [
+          -9.79218,
+          29.855
+        ]
+      },
+      "properties": {
+        "name": "Aglou beach",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "86",
+        "takeoff_description": "Alti: 10-100m, depending from where you launch...\r\nThe given GPS-position is just one of many possibilities to TO and land.",
+        "landing_lat": "29.8549",
+        "landing_lng": "-9.79233",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "6901",
+        "last_edit": "2025-11-17",
+        "pge_link": "http://www.paraglidingearth.com/?site=6901",
+        "ffvl_site_id": "0",
+        "flight_rules": "Actually this flying site is located in an bird protection area. Even if the birds are here for only about 2 months a year, PG is offically prohibited all year round (see sign at entrance)... So we are just tolerated here - please 'behave' accordingly -thanks!",
+        "going_there": "From 'Tisnit' follow 'Aglou plage'. Before getting into 'Aglou plage' turn right and follow the track (just before the camping).",
+        "comments": "very big beach with little sand hills... paradise :-D",
+        "weather": "",
+        "landing": {
+          "site": "Aglou beach",
+          "landing_name": "Toplanding",
+          "landing_lat": "29.8549",
+          "landing_lng": "-9.79233",
+          "landing_altitude": "86",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

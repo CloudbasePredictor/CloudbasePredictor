@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "22993",
+      "geometry": {
+        "coordinates": [
+          -99.9692,
+          25.1052
+        ]
+      },
+      "properties": {
+        "name": "Rayones",
+        "place": "paragliding takeoff",
+        "countryCode": "mx",
+        "takeoff_altitude": "941",
+        "takeoff_description": "",
+        "landing_lat": "25.1362",
+        "landing_lng": "-99.9611",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "1",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22993",
+        "last_edit": "2023-04-05",
+        "pge_link": "http://www.paraglidingearth.com/?site=22993",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "Rayones",
+          "landing_name": "Campo",
+          "landing_lat": "25.1362",
+          "landing_lng": "-99.9611",
+          "landing_altitude": "560",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

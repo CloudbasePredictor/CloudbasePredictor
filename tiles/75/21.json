@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "11210",
+      "geometry": {
+        "coordinates": [
+          -137.51,
+          60.8258
+        ]
+      },
+      "properties": {
+        "name": "Haines Junction Paint Mountain",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "1065",
+        "takeoff_description": "The takeoff can be reached either by hiking a rarely used trail with some steep parts or by being dropped by helicopter. There are two launch possibilities. One launch is an overgrown clearing for an old tram line (several concert blocks still remain). The second launch is a natural grass slope on the southwest face. Both launches are difficult and expiatory. The view and area are unique compared to many other Yukon flying sights.",
+        "landing_lat": "60.7864",
+        "landing_lng": "-137.525",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "11210",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11210",
+        "ffvl_site_id": "0",
+        "flight_rules": "Call the Airstrip before flying.",
+        "going_there": "Haines Juntion is 150 west of Whitehorse.",
+        "comments": "Difficult launch. Long hike. A lot of effort for a flight.",
+        "weather": "Strong wind gusts from the nearby Kluane Ice fields. Sometimes unpredictable high winds can occur without notice.",
+        "landing": {
+          "site": "Haines Junction Paint Mountain",
+          "landing_name": "",
+          "landing_lat": "60.7864",
+          "landing_lng": "-137.525",
+          "landing_altitude": "616",
+          "landing_description": "A large gravel pit is halfway between the top of the mountain and the local airport. The airport is nearby and can be used for landings but should be considered a last resort or emergency, ideally anyone planning to land at the airport should talk to them first."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+{
+  "features": [
+    {
+      "id": "10577",
+      "geometry": {
+        "coordinates": [
+          78.3387,
+          30.1071
+        ]
+      },
+      "properties": {
+        "name": "Rishikesh - Kunjapuri",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "1256",
+        "takeoff_description": "Take a taxi from Rishikesh +45 minutes up to a temple behind Rishikesh called Kunjapuri. The Take off is either on the last bend of the road before you reach the temple, or take a short 200m walk down to the left and take off on a small pimple like hill. Take off is tricky with some scrub to catch your lines.",
+        "landing_lat": "30.116",
+        "landing_lng": "78.3133",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "10577",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10577",
+        "ffvl_site_id": "0",
+        "flight_rules": "Non existent in India",
+        "going_there": "Take a taxi for about Rs 600 up to the Kunjapuri temple +45 minutes. On the last bend before the temple you can take off on the small shoulder, or walk down to the left a little and take off on a fairly steep hill. There is no indication that it is the take off and I think very few people have flown this site. Be careful the take off can be tricky and you need to reverse launch.",
+        "comments": "I have never seen others flying this site however I have had 4 wonderful flights here with big smooth thermals that will give you enough height to get a great view of the Himalayas. Unfortunately there is often an inversion layer about 400m above take off. Try not to hurt yourself as rescue in India is pretty much non existent. From take off you need to cover about 1km of low gradient decline before the valley drops away properly. If you realize you are not going to make it to the valley proper then back out and land on a rice field and walk back to take off. There are no roads down to the landing. \r\n\r\nThe wind blows hard until about 11am most mornings but then calms down through the afternoon for great flying.",
+        "weather": "During Monsoon clouds can build up very quickly. be careful of this.",
+        "landing": {
+          "site": "Rishikesh - Kunjapuri",
+          "landing_name": "",
+          "landing_lat": "30.116",
+          "landing_lng": "78.3133",
+          "landing_altitude": "348",
+          "landing_description": "You can not see the landing from takeoff which is below you to the left of Rishikesh. Main landing just up river of Lakshman Jula in Rishikesh on a sand bank next to the Ganges river. Landing is about 6km from take of and if you catch no lift you may fall short of landing. In this case find any rice field and keep a careful eye for power lines which plague the Indian landscape. These fields can be deceptively small."
+        }
+      }
+    },
+    {
+      "id": "16303",
+      "geometry": {
+        "coordinates": [
+          78.1616,
+          31.0271
+        ]
+      },
+      "properties": {
+        "name": "Guthu",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "3372",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16303",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16303",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "16346",
+      "geometry": {
+        "coordinates": [
+          78.2538,
+          30.9267
+        ]
+      },
+      "properties": {
+        "name": "Lamagier's Nest",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "3194",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16346",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16346",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "16347",
+      "geometry": {
+        "coordinates": [
+          79.2069,
+          30.4876
+        ]
+      },
+      "properties": {
+        "name": "Chopta",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "3167",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16347",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16347",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "19128",
+      "geometry": {
+        "coordinates": [
+          78.4894,
+          30.4511
+        ]
+      },
+      "properties": {
+        "name": "Pratap Nagar",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "2156",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19128",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19128",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "19521",
+      "geometry": {
+        "coordinates": [
+          78.76,
+          30.1537
+        ]
+      },
+      "properties": {
+        "name": "Pauri",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "1889",
+        "takeoff_description": "",
+        "landing_lat": "30.1436",
+        "landing_lng": "78.7536",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19521",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19521",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Pauri",
+          "landing_name": "",
+          "landing_lat": "30.1436",
+          "landing_lng": "78.7536",
+          "landing_altitude": "1408",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

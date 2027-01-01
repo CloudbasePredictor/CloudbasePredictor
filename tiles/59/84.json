@@ -1,0 +1,208 @@
+{
+  "features": [
+    {
+      "id": "10508",
+      "geometry": {
+        "coordinates": [
+          -10.1711,
+          29.3632
+        ]
+      },
+      "properties": {
+        "name": "Sidi Ifni",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "293",
+        "takeoff_description": "High take off with smooth soaring in the coastal air of the morning or evening winds but gently thermic in the middle of the day.",
+        "landing_lat": "29.3666",
+        "landing_lng": "-10.1782",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "10508",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10508",
+        "ffvl_site_id": "0",
+        "flight_rules": "2/17: site was closed!!!",
+        "going_there": "There is only one track up the hill and it starts from behind the houses at he base of the hill near the airfield in Sidi Ifni. 4x4's only. The track goes up and then weaves around the back.",
+        "comments": "Things to watch out for are the high power lines at the end of the ridge. And don't get blown back or you could be in serious rotor, so top landings only by instructors or experts.",
+        "weather": "",
+        "landing": {
+          "site": "Sidi Ifni",
+          "landing_name": "",
+          "landing_lat": "29.3666",
+          "landing_lng": "-10.1782",
+          "landing_altitude": "63",
+          "landing_description": "Landing is only at the bottom on the airfield, visible from take off, unless very expert then top landings could be attempted."
+        }
+      }
+    },
+    {
+      "id": "19785",
+      "geometry": {
+        "coordinates": [
+          -10.1204,
+          29.4394
+        ]
+      },
+      "properties": {
+        "name": "Legzira Beach (the beach)",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "49",
+        "takeoff_description": "stony TO on top of the northernmost arch of legzira beach\r\n\r\nTO is accessible from beach, but it's a very steep hike",
+        "landing_lat": "29.4423",
+        "landing_lng": "-10.1188",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19785",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19785",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "fun :)",
+        "weather": "",
+        "landing": {
+          "site": "Legzira Beach (the beach)",
+          "landing_name": "",
+          "landing_lat": "29.4423",
+          "landing_lng": "-10.1188",
+          "landing_altitude": "0",
+          "landing_description": "toplanding or the beach"
+        }
+      }
+    },
+    {
+      "id": "20010",
+      "geometry": {
+        "coordinates": [
+          -10.0103,
+          29.5521
+        ]
+      },
+      "properties": {
+        "name": "Id Magha Spot",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "293",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "20010",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=20010",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "6923",
+      "geometry": {
+        "coordinates": [
+          -10.1008,
+          29.4416
+        ]
+      },
+      "properties": {
+        "name": "Legzira (the hill)",
+        "place": "paragliding takeoff",
+        "countryCode": "ma",
+        "takeoff_altitude": "352",
+        "takeoff_description": "West Direction  easyly but wind after 3 PM \r\nThermal and dynamic fly.\r\nWhen wind is northerly, there is the possibility to soar right over the arch...",
+        "landing_lat": "29.448",
+        "landing_lng": "-10.1133",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "6923",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6923",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "For coming to this paradise :\r\nFrom TIZNIT - take the road of Aglou Beach, then take the road in direction Mirleft (south). You'll pass just under the Nid d'Aigle Site. \r\nPass the village MIRLEFT (you have here 1 good spot for lunch an sleeping) -so it's possible to go directly in LEGZIRA Beach since 2002...",
+        "comments": "This is the TOP of Secret Spot in Morocco ;-)",
+        "weather": "As usually in thermal-dynamic condition near the water, don't pass over the Crest.\n\nToplanding is hazardous because of lots of cactuses ! ;-))",
+        "landing": {
+          "site": "Legzira (the hill)",
+          "landing_name": "",
+          "landing_lat": "29.448",
+          "landing_lng": "-10.1133",
+          "landing_altitude": "43",
+          "landing_description": "You have 2 possibilities :\r\n1/ On the top of the vilage called LEGZIRA BEACH ... just at right of the track... before arriving at the camping car parking....\r\n2/ Directly on the Beach !!! \r\nAnd here you NEVER see that !!!\r\nFor many people I've met in Morroco - it's the most beautiful beach !\r\n\r\nMomo is very cool guy for sleeping and eating local fish !"
+        }
+      }
+    }
+  ]
+}

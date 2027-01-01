@@ -1,0 +1,147 @@
+{
+  "features": [
+    {
+      "id": "11058",
+      "geometry": {
+        "coordinates": [
+          77.0923,
+          10.1057
+        ]
+      },
+      "properties": {
+        "name": "Munnar",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "2118",
+        "takeoff_description": "This site is in Munnar, a Hill station in Kerala. Thermalling & Soaring is possible here\r\nFavorable winds are south west, South & SSE",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "11058",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11058",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "By Bus or Car from Cochin which is the nearest International Airport. On reachin Munnar you may contact us.",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "15627",
+      "geometry": {
+        "coordinates": [
+          76.1625,
+          10.1791
+        ]
+      },
+      "properties": {
+        "name": "Kodungallur PG Site",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "1",
+        "takeoff_description": "This is a large and long beachfront facing 270 degree W. Ideal for PPG.  Season begins from October and ends by onset of SW monsoon towards the end of May. Wind usually start from east in the morning and turn to blow from SW at 11, then W by 12 noon and from NW after 2 pm. Wind speed varies from 5 kms/hr to 15 kms/hr.  Can fly about 30 kms along the wide beachfront with lot of emergency landing options.  Max ceiling will be 500 ft ASL due to helicopter service. Motorable road upto the takeoff.",
+        "landing_lat": "10.1791",
+        "landing_lng": "76.1625",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "15627",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15627",
+        "ffvl_site_id": "0",
+        "flight_rules": "Max.ceiling is limitted to 500 ft ASL. Not yet confronted with any other objections.",
+        "going_there": "This site is located at the central part of  Kerala state in south India.  36 Kms from the city of Cochin (Kochi). 35 Kms from nearest airport (COK). There are plenty of good roads to reach the ancient city of Kodungallur (Mussiris) and to reach nearby Azikode-Munakkal (local name) beach.",
+        "comments": "Can enjoy the beautiful coconut plantations from above. There are many canals and harbours and backwaters.  People and authorities are co opeative. Required to intimate local police authorities with proof of identity. For advice and assistance contact Manmohan, President, Trichur Flying Club < trichurflyingclub@gmail.com>",
+        "weather": "Except the SW monsoon from June to September, there are hardly any adverse weather conditions other than a few unpredictable exceptions.",
+        "landing": {
+          "site": "Kodungallur PG Site",
+          "landing_name": "",
+          "landing_lat": "10.1791",
+          "landing_lng": "76.1625",
+          "landing_altitude": "1",
+          "landing_description": "Lot of landing options along the beachfront. Wind usually start from east in the morning and turn to blow from SW at 11, then W and from NW after 2 pm. Speed varies from 5kms/hr to 15 kms/hr.  Can fly about 30 kms along the wide beachfront with lot of emergency landing options.\r\nMotorable road upto the landing."
+        }
+      }
+    },
+    {
+      "id": "22468",
+      "geometry": {
+        "coordinates": [
+          76.1253,
+          10.3136
+        ]
+      },
+      "properties": {
+        "name": "Company Kadav Harbour",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "10",
+        "takeoff_description": "25 km long beach with ample space for landing anywhere on the beach. Fisherman are friendly and co operative.  4 kms from the nearest National Highway. Motorable good road upto the takeoff.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22468",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22468",
+        "ffvl_site_id": "0",
+        "flight_rules": "Lodging an intimation with proof of identity and proficiency at the nearby police station (only 500 Meters away from the takeoff ) is mandatory.",
+        "going_there": "4 km west to the National Highway (NH 66)(old NH17) . Nearest airport is Kochi Intl. (COK).(45 km) . Towns are Moonupeedika (6 km), Kodungallur and Thriprayar both 23 km away.",
+        "comments": "Company Kadav Beach is a part of 25 km long unobstructed Beach parallel to the Nation Highway. From January till the end of May flying in the calm laminar winds are really relaxing and enjoying. Breathtaking views of coconut plantations, flocks of migratory birds flying beneath you are really memorable.",
+        "weather": "Flyable from mid September till mid May. South West monsoon is strong from June to August. Usually wild will start from east in the morning turning clockwise  and flyable winds are from 11 am (SW) and from 2 pm NW. Usual wind speeds varies from 5 kmph to max 20 kmph. Mostly between 10 and 15 kmph laminar wind is  the main attraction for safe flying."
+      }
+    }
+  ]
+}

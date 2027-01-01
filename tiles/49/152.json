@@ -1,0 +1,208 @@
+{
+  "features": [
+    {
+      "id": "19646",
+      "geometry": {
+        "coordinates": [
+          124.707,
+          9.2262
+        ]
+      },
+      "properties": {
+        "name": "Mambajao",
+        "place": "paragliding takeoff",
+        "countryCode": "ph",
+        "takeoff_altitude": "264",
+        "takeoff_description": "Drive up from Mambajao to the volcano observatory. Park just 50m past this on the RHS.  Walk across and up the slope to a gentle rounded take-off area",
+        "landing_lat": "9.2387",
+        "landing_lng": "124.707",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19646",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19646",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "By car or mororbike/tricycle from Mambajao.",
+        "comments": "This site has been regularly flown by 2 local pilots in early morning or evening calm conditions, giving a top to bottom flight.  Thermal activity during the day is reported to be quite rough.",
+        "weather": "Strong thermal activity during the day",
+        "landing": {
+          "site": "Mambajao",
+          "landing_name": "",
+          "landing_lat": "9.2387",
+          "landing_lng": "124.707",
+          "landing_altitude": "101",
+          "landing_description": "The only landing is in or adjacent to the rice fields seen below the take off."
+        }
+      }
+    },
+    {
+      "id": "22471",
+      "geometry": {
+        "coordinates": [
+          124.664,
+          8.42691
+        ]
+      },
+      "properties": {
+        "name": "NMPC PG club",
+        "place": "paragliding takeoff",
+        "countryCode": "ph",
+        "takeoff_altitude": "236",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22471",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22471",
+        "ffvl_site_id": "0",
+        "flight_rules": "Philippine Association of Paragliders & Instructors(PAPI)",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "23497",
+      "geometry": {
+        "coordinates": [
+          124.168,
+          9.78848
+        ]
+      },
+      "properties": {
+        "name": "Chocolate Hill",
+        "place": "paragliding takeoff",
+        "countryCode": "ph",
+        "takeoff_altitude": "348",
+        "takeoff_description": "High grass",
+        "landing_lat": "9.78795",
+        "landing_lng": "124.169",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "1",
+        "SE": "1",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23497",
+        "last_edit": "2024-03-25",
+        "pge_link": "http://www.paraglidingearth.com/?site=23497",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": "Small path from the right edge of the fence.",
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "Chocolate Hill",
+          "landing_name": "Landing",
+          "landing_lat": "9.78795",
+          "landing_lng": "124.169",
+          "landing_altitude": "326",
+          "landing_description": "Short grass"
+        }
+      }
+    },
+    {
+      "id": "23498",
+      "geometry": {
+        "coordinates": [
+          124.755,
+          9.17731
+        ]
+      },
+      "properties": {
+        "name": "Mahinog",
+        "place": "paragliding takeoff",
+        "countryCode": "ph",
+        "takeoff_altitude": "694",
+        "takeoff_description": "You can only start if you have mastered the Cobra Start. You can't hang up at the back because of the power lines.",
+        "landing_lat": "9.17697",
+        "landing_lng": "124.78",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "1",
+        "SE": "1",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23498",
+        "last_edit": "2024-03-16",
+        "pge_link": "http://www.paraglidingearth.com/?site=23498",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "Mahinog",
+          "landing_name": "",
+          "landing_lat": "9.17697",
+          "landing_lng": "124.78",
+          "landing_altitude": "10",
+          "landing_description": "Before driving up, please check where there are currently unused rice fields"
+        }
+      }
+    }
+  ]
+}

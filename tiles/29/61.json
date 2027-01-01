@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "15408",
+      "geometry": {
+        "coordinates": [
+          -56.4985,
+          -30.1898
+        ]
+      },
+      "properties": {
+        "name": "Cerro do Jarau - Quaraí  (RS)",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "246",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "1",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15408",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15408",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    }
+  ]
+}

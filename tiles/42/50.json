@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "16702",
+      "geometry": {
+        "coordinates": [
+          -79.257,
+          -4.0022
+        ]
+      },
+      "properties": {
+        "name": "Villonaco",
+        "place": "paragliding takeoff",
+        "countryCode": "ec",
+        "takeoff_altitude": "2582",
+        "takeoff_description": "",
+        "landing_lat": "-4.0021",
+        "landing_lng": "-79.2416",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "2",
+        "SE": "1",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "16702",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16702",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Villonaco",
+          "landing_name": "",
+          "landing_lat": "-4.0021",
+          "landing_lng": "-79.2416",
+          "landing_altitude": "2255",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "16703",
+      "geometry": {
+        "coordinates": [
+          -79.9079,
+          -4.3382
+        ]
+      },
+      "properties": {
+        "name": "Macará",
+        "place": "paragliding takeoff",
+        "countryCode": "ec",
+        "takeoff_altitude": "1455",
+        "takeoff_description": "",
+        "landing_lat": "-4.3794",
+        "landing_lng": "-79.9413",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "16703",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16703",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Macará",
+          "landing_name": "",
+          "landing_lat": "-4.3794",
+          "landing_lng": "-79.9413",
+          "landing_altitude": "453",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

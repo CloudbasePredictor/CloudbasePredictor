@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "10648",
+      "geometry": {
+        "coordinates": [
+          103.56,
+          10.6174
+        ]
+      },
+      "properties": {
+        "name": "Otres hill",
+        "place": "paragliding takeoff",
+        "countryCode": "kh",
+        "takeoff_altitude": "100",
+        "takeoff_description": "Flat very easy",
+        "landing_lat": "10.6119",
+        "landing_lng": "103.557",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10648",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10648",
+        "ffvl_site_id": "0",
+        "flight_rules": "do not go near the city.",
+        "going_there": "leaving Sihanoukville by the Phnompenh road, 2Km you will see the sculpture with the earth at the entrance of the city. just after on the right there is a piste. 50m after on the right you'll found the take off",
+        "comments": "soaring and termals on the afternoon",
+        "weather": "",
+        "landing": {
+          "site": "Otres hill",
+          "landing_name": "",
+          "landing_lat": "10.6119",
+          "landing_lng": "103.557",
+          "landing_altitude": "17",
+          "landing_description": "evrywhere down but not on the rice fields when they are  growing !"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "11205",
+      "geometry": {
+        "coordinates": [
+          -138.954,
+          63.868
+        ]
+      },
+      "properties": {
+        "name": "Dawson - King Solomon Dome",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "1180",
+        "takeoff_description": "Hike up to radio tower. Be sure lift is good or it's a long hike up.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "1",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "11205",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11205",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "It is 32 kilometres (20 mi) southeast of Dawson City. Take the Gold Dredge mining road to get there.",
+        "comments": "A safter launch that the North launch at the Dome, but a long drive to get there. Launch does not have an LZ directly below. Requires some faith and a steady breeze unless you don't mind a long hike. Be sure to bring snowshoes in Spring. Shawn Kitchen was first pilot to fly here.",
+        "weather": ""
+      }
+    }
+  ]
+}

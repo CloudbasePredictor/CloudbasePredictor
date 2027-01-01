@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "16119",
+      "geometry": {
+        "coordinates": [
+          -80.5161,
+          8.26066
+        ]
+      },
+      "properties": {
+        "name": "Cerro Vigia",
+        "place": "paragliding takeoff",
+        "countryCode": "pa",
+        "takeoff_altitude": "100",
+        "takeoff_description": "S,SE,SO,E,NE,N,NO",
+        "landing_lat": "8.26066",
+        "landing_lng": "-80.5161",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "1",
+        "SW": "1",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "16119",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16119",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "From Panama city drive west to Aguadulce Cocle Province,190 Kms.\r\nLat 8.260659 \r\nLong -80.516124 \r\nelev. 100 mts",
+        "comments": "Private owned site you will need permission from the Local Club.(Paragliding Panama)\r\nLuis Alberto Ameglio Osorio & Alberto  Bolivar Conte Burrell. partners - founders.",
+        "weather": "Strong wings from the north east. Carefull for over developing clouds and thunder storms.\r\n\r\nThere is towers with cables lines and AC power lines. get in contact with the locals.",
+        "landing": {
+          "site": "Cerro Vigia",
+          "landing_name": "",
+          "landing_lat": "8.26066",
+          "landing_lng": "-80.5161",
+          "landing_altitude": "9",
+          "landing_description": "2:1 righ below the Takeoff(s)"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "19751",
+      "geometry": {
+        "coordinates": [
+          49.4931,
+          25.3298
+        ]
+      },
+      "properties": {
+        "name": "Maxim's hill",
+        "place": "paragliding takeoff",
+        "countryCode": "sa",
+        "takeoff_altitude": "244",
+        "takeoff_description": "from the hill top",
+        "landing_lat": "25.3237",
+        "landing_lng": "49.4982",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19751",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19751",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "follow to Al-Ahsa airport(Al-Hofuf), hill is next to National Industrial Training Institute",
+        "comments": "Flights sometimes require permission from authorities. Contact Sadeg regarding",
+        "weather": "",
+        "landing": {
+          "site": "Maxim's hill",
+          "landing_name": "",
+          "landing_lat": "25.3237",
+          "landing_lng": "49.4982",
+          "landing_altitude": "176",
+          "landing_description": "anywhere"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "11077",
+      "geometry": {
+        "coordinates": [
+          147.933,
+          -33.3612
+        ]
+      },
+      "properties": {
+        "name": "Forbes airfield",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "233",
+        "takeoff_description": "At the northeast end of the airfield. Aerotowing of hang gliders only.",
+        "landing_lat": "-33.3612",
+        "landing_lng": "147.933",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "11077",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11077",
+        "ffvl_site_id": "0",
+        "flight_rules": "1500' above the runway.",
+        "going_there": "5 km out of town",
+        "comments": "Dragonfly pilot lives in town. Bill just bought fifty acres to add hangars, etc. Need to get on the mailing list.",
+        "weather": "Cu-nimbs",
+        "landing": {
+          "site": "Forbes airfield",
+          "landing_name": "",
+          "landing_lat": "-33.3612",
+          "landing_lng": "147.933",
+          "landing_altitude": "233",
+          "landing_description": "Anywhere"
+        }
+      }
+    }
+  ]
+}

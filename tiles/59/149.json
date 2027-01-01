@@ -1,0 +1,155 @@
+{
+  "features": [
+    {
+      "id": "12358",
+      "geometry": {
+        "coordinates": [
+          119.921,
+          29.8735
+        ]
+      },
+      "properties": {
+        "name": "YongAnShan",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "374",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "12358",
+        "last_edit": "2024-11-05",
+        "pge_link": "http://www.paraglidingearth.com/?site=12358",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "This Site is currently CLOSED. Has been for almost 2 years now.  Uncertain if it will reopen.  Getting mixed reports\n\nThe takeoff is in a mountain called YongAnShan",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "23767",
+      "geometry": {
+        "coordinates": [
+          119.51,
+          29.7842
+        ]
+      },
+      "properties": {
+        "name": "JinJiaShan/金家山",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "467",
+        "takeoff_description": "南，东南，西南",
+        "landing_lat": "29.7757",
+        "landing_lng": "119.516",
+        "takeoff_parking_lat": "29.7848",
+        "takeoff_parking_lng": "119.51",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "23767",
+        "last_edit": "2025-05-14",
+        "pge_link": "http://www.paraglidingearth.com/?site=23767",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "JinJiaShan/金家山",
+          "landing_name": "JinJiaShan landing",
+          "landing_lat": "29.7757",
+          "landing_lng": "119.516",
+          "landing_altitude": "189",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "23772",
+      "geometry": {
+        "coordinates": [
+          119.611,
+          29.9931
+        ]
+      },
+      "properties": {
+        "name": "Fuyang DieKong/叠空",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "432",
+        "takeoff_description": "西南、南、东南、东",
+        "landing_lat": "29.9844",
+        "landing_lng": "119.619",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "29.9849",
+        "landing_parking_lng": "119.619",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "23772",
+        "last_edit": "2025-05-14",
+        "pge_link": "http://www.paraglidingearth.com/?site=23772",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "Fuyang DieKong/叠空",
+          "landing_name": "DieKong landing",
+          "landing_lat": "29.9844",
+          "landing_lng": "119.619",
+          "landing_altitude": "88",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

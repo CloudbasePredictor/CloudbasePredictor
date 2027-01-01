@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "14776",
+      "geometry": {
+        "coordinates": [
+          -57.8929,
+          48.9895
+        ]
+      },
+      "properties": {
+        "name": "Hugh's Brook",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "266",
+        "takeoff_description": "Launch is 40' wide and 30' deep very tight for paragliders. At one time or another the Trees at this site have eaten most pilots who have flown here",
+        "landing_lat": "48.9889",
+        "landing_lng": "-57.9028",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "14776",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14776",
+        "ffvl_site_id": "0",
+        "flight_rules": "HPAC Skill Level Requirements: Student, Nov., Int. or Adv., Mild Conditions: Nov., Mod - Strong conditions Nov.\r\nSkill Level Verification Requirements: HPAC Rating: Novice..Log Book: Yes\r\nSite Regulation: Informal  \r\nHPAC Insurance   Local Club: Yes",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Hugh's Brook",
+          "landing_name": "",
+          "landing_lat": "48.9889",
+          "landing_lng": "-57.9028",
+          "landing_altitude": "17",
+          "landing_description": "The LZ is a grassy beach but gets smaller with the rising tide... or Atlantic Ocean Ice in Wnter. At least one person needed to be rescued before hefloated away. (Still trying to decide if this distance should be added to his total XC Distance.)\nTides at Corner Brook: http://www.marees.gc.ca/eng/station?sid=2680"
+        }
+      }
+    }
+  ]
+}

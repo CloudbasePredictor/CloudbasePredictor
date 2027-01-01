@@ -1,0 +1,139 @@
+{
+  "features": [
+    {
+      "id": "14633",
+      "geometry": {
+        "coordinates": [
+          20.0177,
+          -34.8191
+        ]
+      },
+      "properties": {
+        "name": "Cape Agulhas",
+        "place": "paragliding takeoff",
+        "countryCode": "za",
+        "takeoff_altitude": "58",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14633",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14633",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "6112",
+      "geometry": {
+        "coordinates": [
+          20.05,
+          -34.63
+        ]
+      },
+      "properties": {
+        "name": "Bredasdorp Airfield",
+        "place": "paragliding takeoff",
+        "countryCode": "za",
+        "takeoff_altitude": "11",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "1",
+        "E": "1",
+        "SE": "1",
+        "S": "1",
+        "SW": "1",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "6112",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6112",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "ANY BASIC",
+        "weather": ""
+      }
+    },
+    {
+      "id": "6124",
+      "geometry": {
+        "coordinates": [
+          21.32,
+          -34.4
+        ]
+      },
+      "properties": {
+        "name": "Jongens Fontein",
+        "place": "paragliding takeoff",
+        "countryCode": "za",
+        "takeoff_altitude": "88",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "6124",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6124",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

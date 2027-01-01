@@ -1,0 +1,208 @@
+{
+  "features": [
+    {
+      "id": "14769",
+      "geometry": {
+        "coordinates": [
+          -63.3137,
+          44.6369
+        ]
+      },
+      "properties": {
+        "name": "Half Island",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "8",
+        "takeoff_description": "Severe Back slope requires cliff side or beach launch",
+        "landing_lat": "44.6367",
+        "landing_lng": "-63.3143",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14769",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14769",
+        "ffvl_site_id": "0",
+        "flight_rules": "HPAC Skill Level Requirements:\r\nStudent (with instructor), Novice, Intermediate or Advanced\r\nMild Conditions: Student (with instructor), Novice\r\nModerate Conditions: Novice, most flyable days.\r\nSkill Level Verification Requirements: \r\nStudent (with instructor), Novice, Intermediate or Advanced",
+        "going_there": "Near Lawrenctown Beach outside of Dartmouth",
+        "comments": "",
+        "weather": "significant backslope with much rotor depending on wind speed.",
+        "landing": {
+          "site": "Half Island",
+          "landing_name": "",
+          "landing_lat": "44.6367",
+          "landing_lng": "-63.3143",
+          "landing_altitude": "5",
+          "landing_description": "The beach at high tide is very small. Unsuitable for hang gliding and very tight for paragliders. Top landing is only advisable for the skilled and that close to the cliff edge as there is a significant backslope with much rotor depending on wind speed."
+        }
+      }
+    },
+    {
+      "id": "14774",
+      "geometry": {
+        "coordinates": [
+          -63.5388,
+          45.6185
+        ]
+      },
+      "properties": {
+        "name": "High Head",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "277",
+        "takeoff_description": "40' wide and 50' deep grass area. Drive up to launch is requires 4WD",
+        "landing_lat": "45.6291",
+        "landing_lng": "-63.5378",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "14774",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14774",
+        "ffvl_site_id": "0",
+        "flight_rules": "HPAC Skill Level Requirements: \r\nStudent (with instructor), Novice, Intermediate or Advanced\r\nMild Conditions: Student (with instructor), Novice\r\nSkill Level Verification Requirements:\r\nStudent (with instructor), Novice, Intermediate or Advanced\r\nHPAC Rating: Novice\r\nSite Regulation: Informal HPAC Insurance, Local Club Waiver\r\nOther Information: \r\nHPAC Insurance is required and a Liability Waiver must be signed before flying",
+        "going_there": "Drive up to launch is requires 4WD. Turnoff from Highway",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "High Head",
+          "landing_name": "",
+          "landing_lat": "45.6291",
+          "landing_lng": "-63.5378",
+          "landing_altitude": "49",
+          "landing_description": "Large open fields with several other usable fields nearby. Some of these fields could be in crop. Best to check with the landowners in the LZ before heading up to launch."
+        }
+      }
+    },
+    {
+      "id": "21805",
+      "geometry": {
+        "coordinates": [
+          -62.8807,
+          45.6458
+        ]
+      },
+      "properties": {
+        "name": "Fitzpatricks Mountain",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "218",
+        "takeoff_description": "Foot launch, slot, NW",
+        "landing_lat": "45.6492",
+        "landing_lng": "-62.8837",
+        "takeoff_parking_lat": "45.6455",
+        "takeoff_parking_lng": "-62.8803",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "21805",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21805",
+        "ffvl_site_id": "0",
+        "flight_rules": "HPAC membership mandatory",
+        "going_there": "via Smith Rock Chalets on Fitzpatrick mountain road.  Follow the road to the left past all the chalets, park opposite the last chalet and take the short trail to launch",
+        "comments": "",
+        "weather": "NW, excellent thermic site, look at upper winds as well as surface winds, winds can be crossed outside of slot but straight in at launch",
+        "landing": {
+          "site": "Fitzpatricks Mountain",
+          "landing_name": "",
+          "landing_lat": "45.6492",
+          "landing_lng": "-62.8837",
+          "landing_altitude": "100",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "21806",
+      "geometry": {
+        "coordinates": [
+          -62.7951,
+          45.5824
+        ]
+      },
+      "properties": {
+        "name": "Greenhill Provincial Park",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "181",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "21806",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21806",
+        "ffvl_site_id": "0",
+        "flight_rules": "HPAC membership is mandatory",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

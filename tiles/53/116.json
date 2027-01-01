@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "18893",
+      "geometry": {
+        "coordinates": [
+          53.6654,
+          16.831
+        ]
+      },
+      "properties": {
+        "name": "Fazayah Bay",
+        "place": "paragliding takeoff",
+        "countryCode": "om",
+        "takeoff_altitude": "1002",
+        "takeoff_description": "1 km above the arabian sea",
+        "landing_lat": "16.8253",
+        "landing_lng": "53.7019",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18893",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18893",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "With car a 50-minute drive through the fantastic and diverse nature of the Dhofar Region, along beautifull beaches and huge mountains!\r\n\r\nStart: Close to the Checkpoint at the salalah-jemen road",
+        "comments": "This flight is just amazing! Easy launch, easy landing, impressiv view!",
+        "weather": "Because of strong thermals flying in Oman is only recommended for XC Pilots!!!",
+        "landing": {
+          "site": "Fazayah Bay",
+          "landing_name": "",
+          "landing_lat": "16.8253",
+          "landing_lng": "53.7019",
+          "landing_altitude": "19",
+          "landing_description": "At the beach"
+        }
+      }
+    },
+    {
+      "id": "18894",
+      "geometry": {
+        "coordinates": [
+          53.8641,
+          16.8963
+        ]
+      },
+      "properties": {
+        "name": "Eftalquot Beach",
+        "place": "paragliding takeoff",
+        "countryCode": "om",
+        "takeoff_altitude": "91",
+        "takeoff_description": "100, above the sea",
+        "landing_lat": "16.8966",
+        "landing_lng": "53.8651",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18894",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18894",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "follow the sign to Eftalquot Area on the salalah-jemen road, 20 km after salalah",
+        "comments": "top landing recommended",
+        "weather": "",
+        "landing": {
+          "site": "Eftalquot Beach",
+          "landing_name": "",
+          "landing_lat": "16.8966",
+          "landing_lng": "53.8651",
+          "landing_altitude": "88",
+          "landing_description": "top landing"
+        }
+      }
+    }
+  ]
+}

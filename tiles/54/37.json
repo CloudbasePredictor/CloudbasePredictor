@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "19616",
+      "geometry": {
+        "coordinates": [
+          -104.19,
+          19.5
+        ]
+      },
+      "properties": {
+        "name": "El Toro Bull Hill",
+        "place": "paragliding takeoff",
+        "countryCode": "mx",
+        "takeoff_altitude": "800",
+        "takeoff_description": "Takeoff (despegue) is just to the east of the top T intersection at the top of the mountain below the antennas.\r\n\r\nThere is a north facing takeoff at the helipad higher up near the west antennas.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "19616",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19616",
+        "ffvl_site_id": "0",
+        "flight_rules": "ZLO control zone is 5 kms north of the Antennas and there is an airway from Manzanillo airport to Colima Airport that is 4000 feet ASL to 18000 feet.",
+        "going_there": "Drive north from Manzanillo to La Central. At the north end of La Central there is a sand road that heads east from the highway. Stay on that road and you will hit a black metal gate and stay on the main road all the way to the top.\r\n\r\nPlease close gates as you go through as there are cattle grazing on the road.",
+        "comments": "You need a truck with good traction as some parts of the road are steep and sandy.",
+        "weather": ""
+      }
+    }
+  ]
+}

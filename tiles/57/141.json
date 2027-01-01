@@ -1,0 +1,375 @@
+{
+  "features": [
+    {
+      "id": "10195",
+      "geometry": {
+        "coordinates": [
+          102.633,
+          24.9101
+        ]
+      },
+      "properties": {
+        "name": "Xi Shan  West mountain",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "2248",
+        "takeoff_description": "Top launch: Grassy uncut long,shrubs, flat top , facing east above Lake Dianchi.\r\n\r\nHalf way up Launch:  Grass uncut long, 35 degree slope, facing east above Lake Dianchi.",
+        "landing_lat": "24.9128",
+        "landing_lng": "102.644",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "2",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10195",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10195",
+        "ffvl_site_id": "0",
+        "flight_rules": "Military base, 2 km distance.\r\n\r\nMilitary base with radar, stay below radar/sumit.",
+        "going_there": "20 mins on bus or taxi from downtown Kunming ,Xi Shan bus to Fu Shan cemetary\r\nthe launches are south of Xi shan, on the grassy slopes above the cemetary\r\nor\r\n\r\n mike fougere\r\n\r\n\r\n mike4g_air@yahoo.ca",
+        "comments": "Early morning till 2pm  East facing for thermal flights, 300m agl Height restriction due air trafic.\r\n\r\nor\r\n\r\nEast wind soaring.\r\n\r\nThis site is within city limits,30 mins from the airport.",
+        "weather": "Getting pushed back over ridge,need coastal/soaring experience.\r\n\r\nWest winds at altitude increases, site becoming to lee.",
+        "landing": {
+          "site": "Xi Shan  West mountain",
+          "landing_name": "",
+          "landing_lat": "24.9128",
+          "landing_lng": "102.644",
+          "landing_altitude": "1911",
+          "landing_description": "Large flat landfill on lakeshore below launch to right , some grassy areas (presently it's a tree nursery)"
+        }
+      }
+    },
+    {
+      "id": "10308",
+      "geometry": {
+        "coordinates": [
+          102.637,
+          24.9235
+        ]
+      },
+      "properties": {
+        "name": "Xi Shan  West mountain lower launch",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "2162",
+        "takeoff_description": "slope 35% grassy",
+        "landing_lat": "24.9162",
+        "landing_lng": "102.643",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "2",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10308",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10308",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Xi Shan  West mountain lower launch",
+          "landing_name": "",
+          "landing_lat": "24.9162",
+          "landing_lng": "102.643",
+          "landing_altitude": "1890",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "10309",
+      "geometry": {
+        "coordinates": [
+          103.011,
+          25.0288
+        ]
+      },
+      "properties": {
+        "name": "exploration",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "2671",
+        "takeoff_description": "",
+        "landing_lat": "24.9571",
+        "landing_lng": "103.012",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "2",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "10309",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10309",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "exploration",
+          "landing_name": "",
+          "landing_lat": "24.9571",
+          "landing_lng": "103.012",
+          "landing_altitude": "1768",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "9740",
+      "geometry": {
+        "coordinates": [
+          102.402,
+          24.9681
+        ]
+      },
+      "properties": {
+        "name": "Anning",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "2491",
+        "takeoff_description": "",
+        "landing_lat": "24.9548",
+        "landing_lng": "102.379",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "9740",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=9740",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Anning",
+          "landing_name": "",
+          "landing_lat": "24.9548",
+          "landing_lng": "102.379",
+          "landing_altitude": "1912",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "9839",
+      "geometry": {
+        "coordinates": [
+          102.606,
+          24.4138
+        ]
+      },
+      "properties": {
+        "name": "yuxi",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "2403",
+        "takeoff_description": "",
+        "landing_lat": "24.4248",
+        "landing_lng": "102.568",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "9839",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=9839",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "yuxi",
+          "landing_name": "",
+          "landing_lat": "24.4248",
+          "landing_lng": "102.568",
+          "landing_altitude": "1661",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "9840",
+      "geometry": {
+        "coordinates": [
+          102.99,
+          24.9609
+        ]
+      },
+      "properties": {
+        "name": "Yang Zhong Hai",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "2173",
+        "takeoff_description": "Drive to top , car or 4x4, \r\n500 meter walk. \r\nGrassy, no shrubs,many small rocks prodruding, large rockless areas available for launch.",
+        "landing_lat": "24.9661",
+        "landing_lng": "103.011",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "9840",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=9840",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "call or email",
+        "comments": "Winds at altitude 3000m to 4200m plus will always be SWW , W , WWN.  These upper winds hould be under 30km/hour",
+        "weather": "Caution of SWW , W , WWN 3000m altitude winds    higher than 30 km per hour.\r\n\r\nConvection may not occur or break up  while flying making large turbulence",
+        "landing": {
+          "site": "Yang Zhong Hai",
+          "landing_name": "",
+          "landing_lat": "24.9661",
+          "landing_lng": "103.011",
+          "landing_altitude": "1768",
+          "landing_description": "Glide east towards cooling towers on the lake shore,large,flat farm feilds and small road, no power lines but always look out for power lines."
+        }
+      }
+    },
+    {
+      "id": "9842",
+      "geometry": {
+        "coordinates": [
+          102.626,
+          24.867
+        ]
+      },
+      "properties": {
+        "name": "Haikou",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "2214",
+        "takeoff_description": "",
+        "landing_lat": "24.8663",
+        "landing_lng": "102.611",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "1",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "9842",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=9842",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Haikou",
+          "landing_name": "",
+          "landing_lat": "24.8663",
+          "landing_lng": "102.611",
+          "landing_altitude": "1932",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

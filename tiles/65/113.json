@@ -1,0 +1,261 @@
+{
+  "features": [
+    {
+      "id": "19539",
+      "geometry": {
+        "coordinates": [
+          46.7863,
+          41.6307
+        ]
+      },
+      "properties": {
+        "name": "Zaqatali Forest",
+        "place": "paragliding takeoff",
+        "countryCode": "az",
+        "takeoff_altitude": "1875",
+        "takeoff_description": "",
+        "landing_lat": "41.578",
+        "landing_lng": "46.7551",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "19539",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19539",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Zaqatali Forest",
+          "landing_name": "",
+          "landing_lat": "41.578",
+          "landing_lng": "46.7551",
+          "landing_altitude": "582",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "19540",
+      "geometry": {
+        "coordinates": [
+          46.8058,
+          41.6421
+        ]
+      },
+      "properties": {
+        "name": "Zaqatali",
+        "place": "paragliding takeoff",
+        "countryCode": "az",
+        "takeoff_altitude": "2029",
+        "takeoff_description": "",
+        "landing_lat": "41.5785",
+        "landing_lng": "46.7612",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "1",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "19540",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19540",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Zaqatali",
+          "landing_name": "",
+          "landing_lat": "41.5785",
+          "landing_lng": "46.7612",
+          "landing_altitude": "585",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "19834",
+      "geometry": {
+        "coordinates": [
+          47.8824,
+          41.0245
+        ]
+      },
+      "properties": {
+        "name": "Bajenov Team Qabala Spot",
+        "place": "paragliding takeoff",
+        "countryCode": "az",
+        "takeoff_altitude": "1508",
+        "takeoff_description": "Upper start at hinge zone on start is small with steep slops on both sides. Be aware of possible rotor very close to start position\r\nPreferable start some feet's below from skiing start plate (as spotted location)",
+        "landing_lat": "41.0048",
+        "landing_lng": "47.8837",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "19834",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19834",
+        "ffvl_site_id": "0",
+        "flight_rules": "The Zone is full of attention. To get local permission before flight is preferable",
+        "going_there": "By cable car from TFANDAG Skiing resort in Qabele.",
+        "comments": "Might be thermal over the Electric station  due to asphalt cover",
+        "weather": "Rains are often at the place. Winter time is covered by snow.",
+        "landing": {
+          "site": "Bajenov Team Qabala Spot",
+          "landing_name": "",
+          "landing_lat": "41.0048",
+          "landing_lng": "47.8837",
+          "landing_altitude": "961",
+          "landing_description": "Landing is limited. Lots of electric line and High Voltage lines near the landing area due to presence of Electric Station. Some constructions have high security status what makes difficulties to fly over it. Ideal to land next to the hotel outside parking, close to the river bank after passing over the electric station. As alternative, less preferable landing, you can land on both side of the river with extra cautions to stones"
+        }
+      }
+    },
+    {
+      "id": "21455",
+      "geometry": {
+        "coordinates": [
+          47.2264,
+          41.2386
+        ]
+      },
+      "properties": {
+        "name": "Xanyalaq Dağı (MARXAL-SHEKI)",
+        "place": "paragliding takeoff",
+        "countryCode": "az",
+        "takeoff_altitude": "1932",
+        "takeoff_description": "The road to the top goes from Marxal Resort. You can pay for transport from resort parking to the top (20AZN per person)",
+        "landing_lat": "41.2464",
+        "landing_lng": "47.2029",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "41.2431",
+        "landing_parking_lng": "47.205",
+        "N": "2",
+        "NE": "1",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "21455",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21455",
+        "ffvl_site_id": "0",
+        "flight_rules": "must have any licence",
+        "going_there": "via Marxal Resort",
+        "comments": "",
+        "weather": "bumpy often",
+        "landing": {
+          "site": "Xanyalaq Dağı (MARXAL-SHEKI)",
+          "landing_name": "Landing in front of main building",
+          "landing_lat": "41.2464",
+          "landing_lng": "47.2029",
+          "landing_altitude": "987",
+          "landing_description": "Please note down dip landing area"
+        }
+      }
+    },
+    {
+      "id": "22214",
+      "geometry": {
+        "coordinates": [
+          47.9092,
+          41.066
+        ]
+      },
+      "properties": {
+        "name": "CavFa (Hungu) Laza Gabala",
+        "place": "paragliding takeoff",
+        "countryCode": "az",
+        "takeoff_altitude": "2284",
+        "takeoff_description": "Easy take off site. \nSee the photo for the launch steep.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "22214",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22214",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Hiking\nBy foot (2 hours walk)\nA Horse can be rented for $100.",
+        "comments": "The view is amazing.\nIt takes two hours hiking to the launch site. Better to rent a horse with a guide to take the wings and harnesses to the spot.",
+        "weather": "It is cloudy and rains often at the place. Winter time is covered by snow."
+      }
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "features": [
+    {
+      "id": "10886",
+      "geometry": {
+        "coordinates": [
+          -78.0812,
+          0.377648
+        ]
+      },
+      "properties": {
+        "name": "Aloburo",
+        "place": "paragliding takeoff",
+        "countryCode": "ec",
+        "takeoff_altitude": "2716",
+        "takeoff_description": "",
+        "landing_lat": "0.372729",
+        "landing_lng": "-78.0903",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "10886",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10886",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "FLYECUADOR is a pioneer and leader enterprise and school that provide specialized and professional services in paragliding since 1995, dedicated 100% to this passion.\r\n\r\nWe take charge of the promotion, diffusion, professional training, coaching, commercialisation, maintenance and reparation of everything related to paragliding.\r\n\r\nOur main objective is to offer a cordial attention and a quality service to our clients and pilots around the world; with a total guarantee of all our services before, during and after the sale.\r\n\r\nConformed by young people, motivated by their passion for flying, Flyecuador is a school where its administrative personal and its experienced pilots offer to the world its capacity and share the dream of flying. This is something we make reality day after day in our Andean mountains.\r\n\r\nWe only represent the best and most prestigious brands in paraglides and accessories. This provides a total satisfaction in security, performance and quality to our clients.\r\nWe speak Spanish, English, French and Portuguese.",
+        "weather": "",
+        "landing": {
+          "site": "Aloburo",
+          "landing_name": "",
+          "landing_lat": "0.372729",
+          "landing_lng": "-78.0903",
+          "landing_altitude": "2197",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "11311",
+      "geometry": {
+        "coordinates": [
+          -78.0235,
+          0.545633
+        ]
+      },
+      "properties": {
+        "name": "Mira",
+        "place": "paragliding takeoff",
+        "countryCode": "ec",
+        "takeoff_altitude": "2553",
+        "takeoff_description": "Is big enough for 10 people to lay out there wings, suitable for beginners",
+        "landing_lat": "0.51665",
+        "landing_lng": "-78.0442",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "11311",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11311",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Mira is 40 minutes north of ibarra, its possible to get direct buses,\r\nthe take off is 30 minutes walk from the town, or 10 minutes in car.",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Mira",
+          "landing_name": "",
+          "landing_lat": "0.51665",
+          "landing_lng": "-78.0442",
+          "landing_altitude": "1748",
+          "landing_description": "Landing field is big, long and narrow, easy to land, suitable for beginners, with a hotel, swimming pool and bar."
+        }
+      }
+    },
+    {
+      "id": "11368",
+      "geometry": {
+        "coordinates": [
+          -78.0919,
+          0.3483
+        ]
+      },
+      "properties": {
+        "name": "Ibarra",
+        "place": "paragliding takeoff",
+        "countryCode": "ec",
+        "takeoff_altitude": "2681",
+        "takeoff_description": "Quite steep slope on short grass",
+        "landing_lat": "0.3659",
+        "landing_lng": "-78.0985",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "11368",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11368",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Transportation can be organised by the instructor ( jorge duque ). \r\nThe trick is to take the opportunity of a tandem flight to jump in the truck that goes up.",
+        "comments": "Good thermals",
+        "weather": "",
+        "landing": {
+          "site": "Ibarra",
+          "landing_name": "",
+          "landing_lat": "0.3659",
+          "landing_lng": "-78.0985",
+          "landing_altitude": "2193",
+          "landing_description": "Flat on grass, next to the lake.\r\nThe wind can be strong."
+        }
+      }
+    },
+    {
+      "id": "18698",
+      "geometry": {
+        "coordinates": [
+          -78.1534,
+          0.26825
+        ]
+      },
+      "properties": {
+        "name": "Imbabura volcano",
+        "place": "paragliding takeoff",
+        "countryCode": "ec",
+        "takeoff_altitude": "3355",
+        "takeoff_description": "A nice grassy slope with room for a few gliders.",
+        "landing_lat": "0.3421",
+        "landing_lng": "-78.1285",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "1",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18698",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18698",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "The local pilots hire a pick up that will also retrieve you after landing and take you back to the city.",
+        "comments": "",
+        "weather": "Strong winds in summer (June to September). Local pilot do fly this site during that period, but only in the early morning or late afternoon.",
+        "landing": {
+          "site": "Imbabura volcano",
+          "landing_name": "",
+          "landing_lat": "0.3421",
+          "landing_lng": "-78.1285",
+          "landing_altitude": "2208",
+          "landing_description": "Several options between the take off and the city. A popular one is a field behind the transport terminal (bus station). There are a few other options before that one."
+        }
+      }
+    }
+  ]
+}

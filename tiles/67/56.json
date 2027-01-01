@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "14300",
+      "geometry": {
+        "coordinates": [
+          -66.0107,
+          45.2512
+        ]
+      },
+      "properties": {
+        "name": "Red Head",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "11",
+        "takeoff_description": "Flat",
+        "landing_lat": "45.2507",
+        "landing_lng": "-66.0114",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14300",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14300",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "st-john red head rd",
+        "comments": "lots of debre",
+        "weather": "river valley sucks the wind inland alot",
+        "landing": {
+          "site": "Red Head",
+          "landing_name": "",
+          "landing_lat": "45.2507",
+          "landing_lng": "-66.0114",
+          "landing_altitude": "7",
+          "landing_description": "beach or top Landing"
+        }
+      }
+    },
+    {
+      "id": "14302",
+      "geometry": {
+        "coordinates": [
+          -66.5086,
+          45.472
+        ]
+      },
+      "properties": {
+        "name": "Welsford",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "219",
+        "takeoff_description": "80m rocky",
+        "landing_lat": "45.4672",
+        "landing_lng": "-66.51",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14302",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14302",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "drive and 500m walk",
+        "comments": "not very high",
+        "weather": "",
+        "landing": {
+          "site": "Welsford",
+          "landing_name": "",
+          "landing_lat": "45.4672",
+          "landing_lng": "-66.51",
+          "landing_altitude": "142",
+          "landing_description": "dirt road"
+        }
+      }
+    }
+  ]
+}

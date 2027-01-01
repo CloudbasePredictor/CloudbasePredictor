@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "19651",
+      "geometry": {
+        "coordinates": [
+          -12.8887,
+          10.0652
+        ]
+      },
+      "properties": {
+        "name": "Gangan Kiria",
+        "place": "paragliding takeoff",
+        "countryCode": "gn",
+        "takeoff_altitude": "669",
+        "takeoff_description": "On the right going up, just before the top farmed land. Here the birds of prey like to soar.\r\nSite may have been disused since anyone was last there, you can probably get it made flyable for 50p by a local with a machette.\r\nIn the morning the prevailing wind blows from the NE, but lightens and veers as the sun moves round during the day. Early morning to 3pm are better launch conditions, thereafter there are less thermal gusts to use to launch in.\r\n\r\nAfternoon heating of west-facing slopes may counter the NE prevailing wind, so perhaps look for birds of prey  on west-facing slopes for potential late afternoon launch sites.",
+        "landing_lat": "10.0654",
+        "landing_lng": "-12.8906",
+        "takeoff_parking_lat": "10.0574",
+        "takeoff_parking_lng": "-12.8774",
+        "landing_parking_lat": "10.0574",
+        "landing_parking_lng": "-12.8774",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "19651",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19651",
+        "ffvl_site_id": "0",
+        "flight_rules": "Nobody had seen a paraglider pilot before.\r\nThe site is opposite the local military camp [10.04968, -12.86504], with a sniper range 1.5Km to the SSE of take-off, by white deposits on the lower slopes of the hill there.\r\n\r\nIntroduce yourself to the highest commander in the local camp to make your presence and intentions known. The camp is unmarked, but has military sitting around who will ask to see your 'piece' (ID).\r\n\r\nGendarm police: \r\n* Head of Kindin gendarmerie: Colonel Conde. \r\n* Colonel Barry: 621 40 74 81.\r\n* General Balde is head of Gendarmerie in Conakry.\r\n\r\nMilitary:\r\n* Colonel Ange Marie Camara is top military in Kindia. \r\n* Colonel Alpha Bah: 624 18 02 79.\r\n* Main gate: 10.04848, -12.86343\r\n\r\nPolice:\r\n* Djallo is head at police station. \r\n* Insperceur Principal Jean Marie Cundenu.",
+        "going_there": "3km walk walk from Kindia city centre.\r\nOr take motorcycle to a bit closer in.\r\n300m climb vertically.",
+        "comments": "Take a couple of litres of water. It's very hot, especially if you've had to climb.\r\nWater available in village near takeoff.\r\nIn the late afternoon birds of prey soar over to the right, 700m to the SSE.",
+        "weather": "November to April is dry season.\r\nHas only rained once in living memory in February.\r\nIn February, the wind can blow more strongly from any direction. The warning sign is increased wind noise at dawn.\r\nIn March the wind is lighter.",
+        "landing": {
+          "site": "Gangan Kiria",
+          "landing_name": "",
+          "landing_lat": "10.0654",
+          "landing_lng": "-12.8906",
+          "landing_altitude": "724",
+          "landing_description": "Many choices:\r\n* Top: 50m from village. \r\n* Several ledges on way down.\r\n* Many open spaces at base of hill."
+        }
+      }
+    }
+  ]
+}

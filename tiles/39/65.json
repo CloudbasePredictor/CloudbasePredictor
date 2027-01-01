@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "7210",
+      "geometry": {
+        "coordinates": [
+          -48.245,
+          -10.2275
+        ]
+      },
+      "properties": {
+        "name": "Palmas",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "606",
+        "takeoff_description": "Two ramps, a grass one heading E and a natural one heading Palmas, on the edge of the mountain ridge.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "1",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "7210",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7210",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "From Quadra ARSE 75 heading Palmas\r\nshooting club, it is circa 9 miles from the roundabout to Aparecida do Rio Negro. Old-fashioned good access road to the ramp, good for any kind of car. There is another ramp on the edge of the mountain ridge.",
+        "comments": "Easy access, a large area for soaring flights, the only ramp in circa 500 miles.",
+        "weather": ""
+      }
+    }
+  ]
+}

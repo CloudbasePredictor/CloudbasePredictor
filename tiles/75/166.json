@@ -1,0 +1,139 @@
+{
+  "features": [
+    {
+      "id": "23103",
+      "geometry": {
+        "coordinates": [
+          152.406,
+          61.1253
+        ]
+      },
+      "properties": {
+        "name": "Mountain of separation",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "890",
+        "takeoff_description": "takeoff",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "23103",
+        "last_edit": "2023-03-14",
+        "pge_link": "http://www.paraglidingearth.com/?site=23103",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "23104",
+      "geometry": {
+        "coordinates": [
+          152.398,
+          61.1365
+        ]
+      },
+      "properties": {
+        "name": "Mountain of love",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "780",
+        "takeoff_description": "takeoff",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "23104",
+        "last_edit": "2023-03-14",
+        "pge_link": "http://www.paraglidingearth.com/?site=23104",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "23184",
+      "geometry": {
+        "coordinates": [
+          153.298,
+          61.8122
+        ]
+      },
+      "properties": {
+        "name": "Pereval Zarkiy",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "-32768",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "23184",
+        "last_edit": "2023-04-21",
+        "pge_link": "http://www.paraglidingearth.com/?site=23184",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

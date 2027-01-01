@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "16967",
+      "geometry": {
+        "coordinates": [
+          68.7653,
+          38.7097
+        ]
+      },
+      "properties": {
+        "name": "Alakjin",
+        "place": "paragliding takeoff",
+        "countryCode": "tj",
+        "takeoff_altitude": "1738",
+        "takeoff_description": "Go to Rudaki and Omar Khayam Street intersection at north end of town in Dushanbe. On west side of this intersection you can find taxi to Alakjin (30 somani). From where the taxi drops you off in Alakjin village, walk north along a small road (that changes into a path) following the stream. After 10 mins, where the stream forks, take the right (easterly) fork. Follow that along a well worn donkey trail for 5 more minutes then take a sharp right along the back side of a cherry orchard (where the farmer gave me a huge bag of cherries!) From here work your way up a fairly steep hill side following numerous small donkey trails. The takeoff is due east of the cherry orchard and up about 200m. You can't miss it when you arrive - it's a large flat grassy area with takeoffs possible in any direction except north. Hike takes 0:45 to 1:15hrs and there is an altitude gain of about 350m.",
+        "landing_lat": "38.6787",
+        "landing_lng": "68.7834",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "16967",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16967",
+        "ffvl_site_id": "0",
+        "flight_rules": "Not sure about exact airspace but it would be wise to stay well away from the main Dushanbe Airport to the south of the city.",
+        "going_there": "See above.",
+        "comments": "Amazing site with huge potential. Make sure you don't get too close to the Uzbekistan border! Apparently Tajik military are authorised to shoot!",
+        "weather": "None",
+        "landing": {
+          "site": "Alakjin",
+          "landing_name": "",
+          "landing_lat": "38.6787",
+          "landing_lng": "68.7834",
+          "landing_altitude": "942",
+          "landing_description": "If the big water bassin in the valley is empty you can easily land there. If not you have to look out for places along the river. If you go XC there are many large fields to land in  everywhere in the main Dushanbe valley. Up into mountain valleys options get fewer. Watch out for hidden cables coming down hillsides into valleys with villages!!"
+        }
+      }
+    },
+    {
+      "id": "16968",
+      "geometry": {
+        "coordinates": [
+          68.773,
+          38.6866
+        ]
+      },
+      "properties": {
+        "name": "Dzhangalak",
+        "place": "paragliding takeoff",
+        "countryCode": "tj",
+        "takeoff_altitude": "1185",
+        "takeoff_description": "A small soaring site for the case that you don't want to walk up the hill to Alakjin. Easy to reach.",
+        "landing_lat": "38.6785",
+        "landing_lng": "68.7837",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16968",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16968",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Take the minibus 24 to Varzob and get out 2km after the toll station at the bridge to Dzhangalak. Take another taxi or just walk to the top of cliff which you can see from the bridge",
+        "comments": "There is a power line crossing",
+        "weather": "",
+        "landing": {
+          "site": "Dzhangalak",
+          "landing_name": "",
+          "landing_lat": "38.6785",
+          "landing_lng": "68.7837",
+          "landing_altitude": "942",
+          "landing_description": "Big water bassin in the valley"
+        }
+      }
+    }
+  ]
+}

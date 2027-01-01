@@ -1,0 +1,139 @@
+{
+  "features": [
+    {
+      "id": "13558",
+      "geometry": {
+        "coordinates": [
+          -83.1312,
+          39.7025
+        ]
+      },
+      "properties": {
+        "name": "Wes-Mar Airfield",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "241",
+        "takeoff_description": "Privately owned grass runway used for scooter and aero towing.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "1",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "13558",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=13558",
+        "ffvl_site_id": "0",
+        "flight_rules": "Membership of Ohio Flyers club needed.",
+        "going_there": "",
+        "comments": "The only current launch option for paragliders is scooter towing. They tows are not very high so some luck is needed to make it out of the tow pad. Wesmar is home to various long XC flights reaching up 100+ miles. There is an active HG community that is friendly and open to paragliders.",
+        "weather": ""
+      }
+    },
+    {
+      "id": "22121",
+      "geometry": {
+        "coordinates": [
+          -83.8616,
+          39.5029
+        ]
+      },
+      "properties": {
+        "name": "Predator Paramotor Training, Hangar 6",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "315",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22121",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22121",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "7343",
+      "geometry": {
+        "coordinates": [
+          -82.8428,
+          39.2182
+        ]
+      },
+      "properties": {
+        "name": "Richmond Dale",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "218",
+        "takeoff_description": "Tight sloped take off surrounded by trees.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "7343",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7343",
+        "ffvl_site_id": "0",
+        "flight_rules": "must be Ohio Flyers club member for key to gate \\'John Alden\\'",
+        "going_there": "easy drive up",
+        "comments": "The only ridge site in Ohio. Good soaring requires very specific wind speed and direction. This is not a beginner site and can become very advanced with enough wind and strong thermal conditions.",
+        "weather": ""
+      }
+    }
+  ]
+}

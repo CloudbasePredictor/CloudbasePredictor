@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "7327",
+      "geometry": {
+        "coordinates": [
+          128.115,
+          26.5526
+        ]
+      },
+      "properties": {
+        "name": "Kayo",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "70",
+        "takeoff_description": "The takeoff is about 100 metres elevation over the shore.  It's out on a point that is best accessed by walking the last 5 minutes, although people do drive right to the takeoff (there is a very narrow spine  -  just over the width of a vehicle  -  on the way out to the point, where slides have occurred on both of the sides). There is room for one glider at a time to set up. (Although there is plenty of room behind.)",
+        "landing_lat": "26.5494",
+        "landing_lng": "128.108",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "7327",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7327",
+        "ffvl_site_id": "0",
+        "flight_rules": "Talk to Frank Ashimine.",
+        "going_there": "The site is about 1.5 hours drive north from Naha city. Kayo is on the east coast, about mid-island.",
+        "comments": "It's best to call up Frank Ashimine at Bluesky Okinawa to arrange an orientation (and to find out how to get there).  He's very personable and speaks English well...  There may be some fees involved (site use).\r\n\r\nIt's possible to camp right on the beach at the LZ (no charge) and there is a public toilet and shower there.\r\n\r\nRetrieval is pretty easy with a vehicle. It'll take about 15-20 total turnaround time.\r\n\r\nThe village of Kayo has very few amenities, although there is a little general store that sells bento lunches, as well as soda etc.\r\n\r\nThis is a gorgeous flying site  -  you can soar for hours, sometimes with ospreys, sometimes checking out rays, shoals of silversides or kayakers below. (My longest flight was 4.5 hours)  The whole bluff is soarable from the LZ north to the point about 3 km away.\r\n\r\nA very special place!\r\n\r\nBest spring, summer, fall (before the typhoons come rolling in).\r\n\r\nIf Kayo isn't flyable, then Teniya (\\'around the corner\\' and about 10 minutes away might be).",
+        "weather": "",
+        "landing": {
+          "site": "Kayo",
+          "landing_name": "",
+          "landing_lat": "26.5494",
+          "landing_lng": "128.108",
+          "landing_altitude": "4",
+          "landing_description": "The usual landing is the huge beach to the south of the bluffs, directly in front of the elementary school.  (The oval track in the photo identifies the school.) Top landing at the T/O is also a very viable option."
+        }
+      }
+    },
+    {
+      "id": "7380",
+      "geometry": {
+        "coordinates": [
+          128.139,
+          26.5783
+        ]
+      },
+      "properties": {
+        "name": "Teniya",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "66",
+        "takeoff_description": "The takeoff is on a bluff overlooking a long beach, at about 100 metres elevation.  It's accessible by any vehicle, although it's not so easy to find... You can get to it from the sugarcane fields above the village of Teniya.",
+        "landing_lat": "26.572",
+        "landing_lng": "128.145",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "2",
+        "SE": "1",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "7380",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7380",
+        "ffvl_site_id": "0",
+        "flight_rules": "This site (like other Japanese sites) is club controlled and there are site fees. Again, it's best to contact Frank Ashimine.",
+        "going_there": "Teniya is about 1.5 hours from Naha by car. Turn off the freeway at Ginoza and follow the signs to Higashi.  You will pass Kayo (another site 14km after the turnoff to Higashi -  Teniya is about another 5-10 minutes). It's best to call Frank Ashimine at Bluesky Okinawa for detailed directions or for guiding services. His English is great and he's very friendly!",
+        "comments": "This is a great site that works best in an east wind. There are never a lot of pilots working this ridge.",
+        "weather": "None except the obvious (typhoons).",
+        "landing": {
+          "site": "Teniya",
+          "landing_name": "",
+          "landing_lat": "26.572",
+          "landing_lng": "128.145",
+          "landing_altitude": "12",
+          "landing_description": "The landing is on the beach below.  The beach is only accessible by rugged 4WD vehicle. To walk back to launch takes about 30 minutes.  Alternatively, you can drive about two thirds of the way in a regular car (your pilot will have to walk up the rest of the way). Top landing is possible, but your spot landing skills need to be good."
+        }
+      }
+    }
+  ]
+}

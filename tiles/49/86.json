@@ -1,0 +1,290 @@
+{
+  "features": [
+    {
+      "id": "21438",
+      "geometry": {
+        "coordinates": [
+          -7.62161,
+          8.2457
+        ]
+      },
+      "properties": {
+        "name": "1998",
+        "place": "paragliding takeoff",
+        "countryCode": "ci",
+        "takeoff_altitude": "817",
+        "takeoff_description": "This site was abandoned by it's French owners due to the First Ivorian Civil war (2002-7). It will need to be weeded. Cost estimate €20 for a day's work.",
+        "landing_lat": "8.26414",
+        "landing_lng": "-7.62212",
+        "takeoff_parking_lat": "8.22445",
+        "takeoff_parking_lng": "-7.6159",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21438",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21438",
+        "ffvl_site_id": "0",
+        "flight_rules": "Cleared for non-motorised flight by Paul head of Civil Aviation. Check with mayor of Touba. Local farmers appear OK. Site was flown in the 1990s by local expatriate residents.",
+        "going_there": "Park car at RTI TV antenna 2km to south and walk. A motorcycle can take you half way, 1km further. Or get a trail bike from the town of Man 100 km south. Daily rate perhaps €25 including driver.",
+        "comments": "",
+        "weather": "The wind comes from the East, so I'm not sure why this north facing site was created, or how it worked.",
+        "landing": {
+          "site": "1998",
+          "landing_name": "Siano village",
+          "landing_lat": "8.26414",
+          "landing_lng": "-7.62212",
+          "landing_altitude": "470",
+          "landing_description": "The village of Siano, on the road 1.5km to the north."
+        }
+      }
+    },
+    {
+      "id": "21440",
+      "geometry": {
+        "coordinates": [
+          -7.61424,
+          8.24295
+        ]
+      },
+      "properties": {
+        "name": "10 Dec 2017",
+        "place": "paragliding takeoff",
+        "countryCode": "ci",
+        "takeoff_altitude": "755",
+        "takeoff_description": "Mostly cut. Needs minor finishing, like levelling some stumps. Cost estimate >€5",
+        "landing_lat": "8.26412",
+        "landing_lng": "-7.6223",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "8.22447",
+        "landing_parking_lng": "-7.61592",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21440",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21440",
+        "ffvl_site_id": "0",
+        "flight_rules": "Cleared for non-motorised flight by Paul head of Civil Aviation. Check with mayor of Touba. Local farmers created this site.",
+        "going_there": "Park at RTI TV antenna. 30 minutes walk; or use trail bike; you might find one in Man 100km to the south.",
+        "comments": "",
+        "weather": "Wind good 9am to 2pm.",
+        "landing": {
+          "site": "10 Dec 2017",
+          "landing_name": "Siano village",
+          "landing_lat": "8.26412",
+          "landing_lng": "-7.6223",
+          "landing_altitude": "470",
+          "landing_description": "The village of Siano, on the road 2km to the northwest."
+        }
+      }
+    },
+    {
+      "id": "21777",
+      "geometry": {
+        "coordinates": [
+          -7.54889,
+          8.17292
+        ]
+      },
+      "properties": {
+        "name": "Ta West",
+        "place": "paragliding takeoff",
+        "countryCode": "ci",
+        "takeoff_altitude": "810",
+        "takeoff_description": "Above Taako village",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21777",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21777",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "Late December to early January has the best wind conditions."
+      }
+    },
+    {
+      "id": "21778",
+      "geometry": {
+        "coordinates": [
+          -7.53877,
+          8.16818
+        ]
+      },
+      "properties": {
+        "name": "Ta East",
+        "place": "paragliding takeoff",
+        "countryCode": "ci",
+        "takeoff_altitude": "968",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21778",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21778",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "Late December to early January has the best wind conditions."
+      }
+    },
+    {
+      "id": "21779",
+      "geometry": {
+        "coordinates": [
+          -7.65241,
+          8.14607
+        ]
+      },
+      "properties": {
+        "name": "Gangoni Gbé",
+        "place": "paragliding takeoff",
+        "countryCode": "ci",
+        "takeoff_altitude": "712",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21779",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21779",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "22097",
+      "geometry": {
+        "coordinates": [
+          -6.48786,
+          9.49452
+        ]
+      },
+      "properties": {
+        "name": "Boundiali",
+        "place": "paragliding takeoff",
+        "countryCode": "ci",
+        "takeoff_altitude": "667",
+        "takeoff_description": "North, south and west work best.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22097",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22097",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "It is a hike. Take plenty of water and plan on drinking it.",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

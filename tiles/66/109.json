@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "10328",
+      "geometry": {
+        "coordinates": [
+          39.3427,
+          43.9292
+        ]
+      },
+      "properties": {
+        "name": "Lazarevskoe",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "314",
+        "takeoff_description": "Lysaya Glade",
+        "landing_lat": "43.915",
+        "landing_lng": "39.3432",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10328",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10328",
+        "ffvl_site_id": "0",
+        "flight_rules": "Non",
+        "going_there": "Car, taxi - to upper corner of New cemetery + abt. 300 m on foot by path in E-direction, toward power line.",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Lazarevskoe",
+          "landing_name": "",
+          "landing_lat": "43.915",
+          "landing_lng": "39.3432",
+          "landing_altitude": "20",
+          "landing_description": "Old Lazarevskoe Airfield"
+        }
+      }
+    }
+  ]
+}

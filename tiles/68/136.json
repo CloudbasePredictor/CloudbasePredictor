@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "23923",
+      "geometry": {
+        "coordinates": [
+          92.0025,
+          47.7076
+        ]
+      },
+      "properties": {
+        "name": "JoMo Takeoff",
+        "place": "paragliding takeoff",
+        "countryCode": "mn",
+        "takeoff_altitude": "1449",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23923",
+        "last_edit": "2026-04-25",
+        "pge_link": "http://www.paraglidingearth.com/?site=23923",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": "Wind from Northwest. Wait for thermal and yeet! "
+      }
+    }
+  ]
+}

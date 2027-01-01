@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "23073",
+      "geometry": {
+        "coordinates": [
+          91.7575,
+          26.2551
+        ]
+      },
+      "properties": {
+        "name": "Baka",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "309",
+        "takeoff_description": "Baka(Assam) is on the bank of Brahmaputra river, on the opposite bank of Guwahati. East facing TO, 320 MSL  . there are 2 takeoffs, East & NE for different wind directions.  There is no motorable road to TO.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23073",
+        "last_edit": "2023-02-17",
+        "pge_link": "http://www.paraglidingearth.com/?site=23073",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

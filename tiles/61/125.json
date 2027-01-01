@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "22128",
+      "geometry": {
+        "coordinates": [
+          71.3711,
+          33.1438
+        ]
+      },
+      "properties": {
+        "name": "Ghunda Shamshaki",
+        "place": "paragliding takeoff",
+        "countryCode": "pk",
+        "takeoff_altitude": "898",
+        "takeoff_description": "Very Easy but some time tricky in strong wing",
+        "landing_lat": "33.1421",
+        "landing_lng": "71.3714",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22128",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22128",
+        "ffvl_site_id": "0",
+        "flight_rules": "Contact Local pilot. Mr. Shaukat Ali Khan,\nCell Number :+923333891490",
+        "going_there": "Easy access by any car or Motorcycle.",
+        "comments": "Very good site for flying. Check the wind before scheduling flight. Contact the local pilot Mr. Shaukat",
+        "weather": "Lovely weather",
+        "landing": {
+          "site": "Ghunda Shamshaki",
+          "landing_name": "Landing",
+          "landing_lat": "33.1421",
+          "landing_lng": "71.3714",
+          "landing_altitude": "872",
+          "landing_description": "Landing is right bellow the mountain. Easy and quite clear."
+        }
+      }
+    }
+  ]
+}

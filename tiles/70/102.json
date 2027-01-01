@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "19589",
+      "geometry": {
+        "coordinates": [
+          25.6362,
+          50.0619
+        ]
+      },
+      "properties": {
+        "name": "Kremenets (Sokolyna Gora)",
+        "place": "paragliding takeoff",
+        "countryCode": "ua",
+        "takeoff_altitude": "364",
+        "takeoff_description": "",
+        "landing_lat": "50.0596",
+        "landing_lng": "25.6339",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "19589",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19589",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Kremenets (Sokolyna Gora)",
+          "landing_name": "",
+          "landing_lat": "50.0596",
+          "landing_lng": "25.6339",
+          "landing_altitude": "309",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "features": [
+    {
+      "id": "15662",
+      "geometry": {
+        "coordinates": [
+          -78.9651,
+          22.1616
+        ]
+      },
+      "properties": {
+        "name": "Chambas",
+        "place": "paragliding takeoff",
+        "countryCode": "cu",
+        "takeoff_altitude": "380",
+        "takeoff_description": "Sometimes it is possible to hire a horse with local farmers to get easier to the TO",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "1",
+        "SE": "0",
+        "S": "1",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "15662",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15662",
+        "ffvl_site_id": "0",
+        "flight_rules": "Contact local pilots first",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "19481",
+      "geometry": {
+        "coordinates": [
+          -78.8332,
+          22.3773
+        ]
+      },
+      "properties": {
+        "name": "San Juan - Punta Alegre",
+        "place": "paragliding takeoff",
+        "countryCode": "cu",
+        "takeoff_altitude": "90",
+        "takeoff_description": "easy",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "1",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19481",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19481",
+        "ffvl_site_id": "0",
+        "flight_rules": "As in every cuban site, contact local pilots before taking off, the authorities are very restrictive about the flying permission.",
+        "going_there": "",
+        "comments": "Perfect to enjoy some nice coastal soaring.",
+        "weather": ""
+      }
+    },
+    {
+      "id": "22385",
+      "geometry": {
+        "coordinates": [
+          -79.8746,
+          22.2114
+        ]
+      },
+      "properties": {
+        "name": "Santa Elena",
+        "place": "paragliding takeoff",
+        "countryCode": "cu",
+        "takeoff_altitude": "263",
+        "takeoff_description": "good for XC flying with south wind",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "22385",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22385",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "7274",
+      "geometry": {
+        "coordinates": [
+          -79.8204,
+          22.2571
+        ]
+      },
+      "properties": {
+        "name": "Santa Clara - Primero Enero",
+        "place": "paragliding takeoff",
+        "countryCode": "cu",
+        "takeoff_altitude": "332",
+        "takeoff_description": "a good hike up the hill",
+        "landing_lat": "22.24",
+        "landing_lng": "-79.79",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "1",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "7274",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7274",
+        "ffvl_site_id": "0",
+        "flight_rules": "It is forbidden to fly over Santa Clara city, better follow the highway.",
+        "going_there": "In the 289 Km of the national highway, with NE, E and SE orientations is located this 140 m (to the landing zone) hill. The proximity of the highway and the orientation of the slope makes' it a good place for follow-the-road XC. This site is near the geographic centre of the island that's why the conditions are thermal most of the time. About 30 km NW is Santa Clara city, don't land there, better to follow the highway. TO and landing are straightforward here. A small town of about 30 families is located in front of the hill, a strategic place to eat, stay for a night or only take a bath. This is the\r\nregular place for the Santa Clara Club and 2 local pilots (Eduardo and Chichi). There is no road to the take of. But once in the top the landscape makes you say 'It worth it!'",
+        "comments": "http://volarencuba.blogspot.com/2011/10/zonas-de-vuelo-vista-hermosa-villa.html",
+        "weather": "",
+        "landing": {
+          "site": "Santa Clara - Primero Enero",
+          "landing_name": "",
+          "landing_lat": "22.24",
+          "landing_lng": "-79.79",
+          "landing_altitude": "193",
+          "landing_description": "at the village in front of the school"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "19602",
+      "geometry": {
+        "coordinates": [
+          -52.7387,
+          -17.2636
+        ]
+      },
+      "properties": {
+        "name": "Miltolandia",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "729",
+        "takeoff_description": "ENGLISH please!",
+        "landing_lat": "-17.279",
+        "landing_lng": "-52.7218",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "19602",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19602",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "ENGLISH please!",
+        "comments": "ENGLISH please!",
+        "weather": "ENGLISH please!",
+        "landing": {
+          "site": "Miltolandia",
+          "landing_name": "",
+          "landing_lat": "-17.279",
+          "landing_lng": "-52.7218",
+          "landing_altitude": "699",
+          "landing_description": "ENGLISH please!"
+        }
+      }
+    }
+  ]
+}

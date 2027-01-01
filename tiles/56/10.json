@@ -1,0 +1,139 @@
+{
+  "features": [
+    {
+      "id": "12779",
+      "geometry": {
+        "coordinates": [
+          -159.352,
+          22.0621
+        ]
+      },
+      "properties": {
+        "name": "Giant",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "224",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "12779",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12779",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Not a good place for paragliding the top takeoff is to small for fly",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "16235",
+      "geometry": {
+        "coordinates": [
+          -159.35,
+          22.0214
+        ]
+      },
+      "properties": {
+        "name": "Kalepa",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "109",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16235",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16235",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "17782",
+      "geometry": {
+        "coordinates": [
+          -159.327,
+          22.1572
+        ]
+      },
+      "properties": {
+        "name": "Kong",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "165",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17782",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17782",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    }
+  ]
+}

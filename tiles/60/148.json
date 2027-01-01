@@ -1,0 +1,94 @@
+{
+  "features": [
+    {
+      "id": "22123",
+      "geometry": {
+        "coordinates": [
+          116.261,
+          31.0462
+        ]
+      },
+      "properties": {
+        "name": "Niucao Mountain",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "1344",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "22123",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22123",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "22905",
+      "geometry": {
+        "coordinates": [
+          117.806,
+          30.5981
+        ]
+      },
+      "properties": {
+        "name": "JiuHuaShan",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "414",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "2",
+        "SE": "1",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22905",
+        "last_edit": "2023-04-28",
+        "pge_link": "http://www.paraglidingearth.com/?site=22905",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "features": [
+    {
+      "id": "21292",
+      "geometry": {
+        "coordinates": [
+          -111.714,
+          46.5393
+        ]
+      },
+      "properties": {
+        "name": "Spokane Hills",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1552",
+        "takeoff_description": "",
+        "landing_lat": "46.5336",
+        "landing_lng": "-111.721",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "46.5328",
+        "landing_parking_lng": "-111.721",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21292",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21292",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Spokane Hills",
+          "landing_name": "LZ",
+          "landing_lat": "46.5336",
+          "landing_lng": "-111.721",
+          "landing_altitude": "1318",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "21365",
+      "geometry": {
+        "coordinates": [
+          -111.269,
+          46.4964
+        ]
+      },
+      "properties": {
+        "name": "Duck Creek Pass",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2305",
+        "takeoff_description": "Drive up and choose a spot",
+        "landing_lat": "46.4854",
+        "landing_lng": "-111.284",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21365",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21365",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Duck Creek Pass",
+          "landing_name": "Bailout LZ",
+          "landing_lat": "46.4854",
+          "landing_lng": "-111.284",
+          "landing_altitude": "1890",
+          "landing_description": "Long glide to alternate LZ (4.8:1) however the closer bailout LZ is easier to reach, but is hilly and requires a walkout."
+        }
+      }
+    },
+    {
+      "id": "22515",
+      "geometry": {
+        "coordinates": [
+          -111.106,
+          46.0165
+        ]
+      },
+      "properties": {
+        "name": "Pass Creek",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1846",
+        "takeoff_description": "The launches here are all hike up and unimproved. Careful assessment of winds, terrain and your abilities must be used for any launch area you use. Launches described are not an endorsement or recommendation as to their use.\n\nThe lowest launch is a flat area on the hillside visible from the parking area. This launch is rarely used. West wind is the preferred direction, winds from the South can cause rotor at launch. The LZ is 300 ft. below, across the road on State land, surrounded by private land.\n\nMidway Launch is above and north of the Lowest Launch, it is launchable in west to southwest winds. This launch uses the same landing zones as the Lower Launch and is rarely used.\n\n Upper Launch (P3 recommended) reached by hiking southeast, above the Midway Launch until reaching a deep ravine (here you’ll be able to see the Upper Launch), then turn to hike up. Launching is good with South to West winds, avoid North to East winds. \nThe South landing area can be seen by standing on launch, imagining the area between a line directly from launch to the intersection of Morgan Lane and Rocky Mountain Road, then another line due east from this intersection.",
+        "landing_lat": "46.0165",
+        "landing_lng": "-111.118",
+        "takeoff_parking_lat": "46.0184",
+        "takeoff_parking_lng": "-111.119",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22515",
+        "last_edit": "2026-06-30",
+        "pge_link": "http://www.paraglidingearth.com/?site=22515",
+        "ffvl_site_id": "0",
+        "flight_rules": "State of Montana Recreational land use permit is required. \nFlying south towards the \"M\" are a few cruxes where if you land you will not be welcome by the landowners.  Please contact a local and get the intel of where to avoid landing.",
+        "going_there": " Rocky Mountain Rd. From the parking area, cross the road and cross over the barbed wire fence, be sure you're on the public land! Follow the fence line till you're on the south side of the 1st drainage, then head up the drainage \n\nMontana State Recreational land use permit is required. ",
+        "comments": "Parking is a small dirt turnout, don't block the gate if livestock are present. room for 3-4 cars.\n\n Barbed wire fences on  sides of the road and surrounding LZ areas.\n\nLZ's are not flat and have clumps of sage brush.\n\nTarget shooting occurs in this area, if you see shooters near the LZ,  let them know your plans to hike and land. Carrying a whistle and sounding it at your landing approach to alert shooters is suggested. ",
+        "weather": "South and west winds depending on where you launch. Avoid North, NE and East winds.",
+        "landing": {
+          "site": "Pass Creek",
+          "landing_name": "LZ",
+          "landing_lat": "46.0165",
+          "landing_lng": "-111.118",
+          "landing_altitude": "1616",
+          "landing_description": "All LZ's are unimproved, not flat and have large growths of sagebrush and are surrounded by barbed wire fencing and are bordered by private land. Pilots are advised to walk the LZ 's before flight.\n  The North landing zone near where you park has the largest gaps of open ground between sagebrush growth. Located on the west side of the road, south of where you park on a small parcel of State land flanked by private lands.\n\nThe South landing zone is south of Morgan Cemetery. The LZ is mostly sage brush covered, and it may be difficult to land here without getting lines tangled in the sage. Notably, there is private land adjacent to this LZ without a visible indicator of the property line. The property line follows an imaginary line from the center of the Upper launch down to the intersection of Morgan Lane and Rocky Mountain Road."
+        }
+      }
+    }
+  ]
+}

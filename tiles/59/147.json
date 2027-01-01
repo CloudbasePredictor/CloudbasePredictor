@@ -1,0 +1,102 @@
+{
+  "features": [
+    {
+      "id": "22913",
+      "geometry": {
+        "coordinates": [
+          114.815,
+          29.9119
+        ]
+      },
+      "properties": {
+        "name": "HuanXian",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "429",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "22913",
+        "last_edit": "2021-06-10",
+        "pge_link": "http://www.paraglidingearth.com/?site=22913",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "23833",
+      "geometry": {
+        "coordinates": [
+          114.645,
+          29.7352
+        ]
+      },
+      "properties": {
+        "name": "大幕山滑翔伞基地",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "519",
+        "takeoff_description": "",
+        "landing_lat": "29.7454",
+        "landing_lng": "114.643",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "23833",
+        "last_edit": "2025-09-03",
+        "pge_link": "http://www.paraglidingearth.com/?site=23833",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "大幕山滑翔伞基地",
+          "landing_name": "大幕山降落场",
+          "landing_lat": "29.7454",
+          "landing_lng": "114.643",
+          "landing_altitude": "0",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

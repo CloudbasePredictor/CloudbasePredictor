@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "19279",
+      "geometry": {
+        "coordinates": [
+          99.1773,
+          18.8395
+        ]
+      },
+      "properties": {
+        "name": "Doi Pha-Phueng",
+        "place": "paragliding takeoff",
+        "countryCode": "th",
+        "takeoff_altitude": "453",
+        "takeoff_description": "Takeoff is clear but the altitude is not that great.  The wind is fairly weak and soaring may be rare.",
+        "landing_lat": "18.8346",
+        "landing_lng": "99.1778",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19279",
+        "last_edit": "2023-11-11",
+        "pge_link": "http://www.paraglidingearth.com/?site=19279",
+        "ffvl_site_id": "0",
+        "flight_rules": "Don't fly over 200m above takeoff to respect Chiang Mai airport airspace. ",
+        "going_there": "Google maps can get you 98% of the way there and the final leg up the hill is narrow but easy to find.",
+        "comments": "The takeoff, campground area and track are maintained by local volunteers. You can make a donation via PromptPay mentioning paragliding using the QR code they show on a banner, they really appreciate our support.",
+        "weather": "",
+        "landing": {
+          "site": "Doi Pha-Phueng",
+          "landing_name": "",
+          "landing_lat": "18.8346",
+          "landing_lng": "99.1778",
+          "landing_altitude": "346",
+          "landing_description": "The landing is readily visible from takeoff and is clear.  It is a large field with some grass like vegetation."
+        }
+      }
+    }
+  ]
+}

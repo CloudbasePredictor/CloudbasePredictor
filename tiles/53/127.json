@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "19633",
+      "geometry": {
+        "coordinates": [
+          74.1819,
+          16.7973
+        ]
+      },
+      "properties": {
+        "name": "Jyotiba Dongar",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "933",
+        "takeoff_description": "Near Kolhapur(Maharashtra). East and West facing, staggered elevation, so landing to takeoff is just over 100M high. If you can get the thermal cycle right long distances over the flats is possible. Takeoff is reachable by car, retrieve if you bomb out takes just a few minutes.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "19633",
+        "last_edit": "2023-02-17",
+        "pge_link": "http://www.paraglidingearth.com/?site=19633",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Kolhapur is nearest big town.",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

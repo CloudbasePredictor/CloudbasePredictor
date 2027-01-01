@@ -1,0 +1,282 @@
+{
+  "features": [
+    {
+      "id": "23186",
+      "geometry": {
+        "coordinates": [
+          147.09,
+          -36.3959
+        ]
+      },
+      "properties": {
+        "name": "Gundowring",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "650",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23186",
+        "last_edit": "2023-04-21",
+        "pge_link": "http://www.paraglidingearth.com/?site=23186",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "23900",
+      "geometry": {
+        "coordinates": [
+          147.123,
+          -36.7163
+        ]
+      },
+      "properties": {
+        "name": "Tawonga Gap",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "987",
+        "takeoff_description": "Although close to a main road, launch itself can be difficult to find. Its recommended to take a guide with you. There are 2 lookouts on the Bright Gap Rd. To find launch, locate the higher lookout (it has a viewing ramp sticking out from the ridge and a round shaped parking area). Opposite the lookout, drive up the steep rocky dirt track from the hairpin bend in the main road for about 1km. The first part of the track is very rough and needs care not to ground out your car on the rocks. 4WD is not necessary but a car with adequate ground clearance is advisable. A Subaru Forester or Outback will do it easy. Near the top, there will be a clearing where you can turn the car around. Do this here and drive back downhill 200m or so stopping when you see some steps cut into the embankment on your right. That is the walking track to launch.\r\n\r\nBe careful driving in or out of this track. Watch for traffic as the intersection with the main road is a blind corner!\r\n\r\nLaunch is an astroturfed ramp through a tree slot. ",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "1",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23900",
+        "last_edit": "2026-04-12",
+        "pge_link": "http://www.paraglidingearth.com/?site=23900",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": "The LZ can't be seen from launch. High tension powerlines run along this side of the valley and are visible from launch.",
+        "weather": null
+      }
+    },
+    {
+      "id": "23912",
+      "geometry": {
+        "coordinates": [
+          146.816,
+          -36.711
+        ]
+      },
+      "properties": {
+        "name": "Reed’s Lookout Paraglider launch",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "1300",
+        "takeoff_description": "Access\n\nLeave vehicles at the Crystal Brook or Cricket Oval car sidings and take the path across the Crystal Brook Falls. Follow the Big Walk (downhill) for about 15 mins and there is a sign for Reed’s Lookout to the right. The side path emerges at the lookout which overlooks the launch area.\n\nThe launch site can also be reached on foot by hiking up The Big Walk.\nLaunching\n\nThe launch gets the morning sun and takes the valley breeze so that conditions can be favourable first thing in light winds. The rocks warm up with the morning sun which can then create strong thermalling conditions. Any cross-wind may cause turbulence. The boulders offer only a few steps between the fissures so conditions have to be ideal for any launch to be considered. There is no room for error.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "23912",
+        "last_edit": "2026-04-12",
+        "pge_link": "http://www.paraglidingearth.com/?site=23912",
+        "ffvl_site_id": "0",
+        "flight_rules": "Rating \tPG5, PG4 under FI/SSO supervision. Unsuitable for Hang gliders.",
+        "going_there": null,
+        "comments": "Mt Buffalo is a large granite mountain. Reed’s lookout PG launch comprises a series of large (3-4m) boulders with a surface slope of around 35-40deg off level and deep fissures between the boulders. The surface is of ‘sharp’ granite which is helpfully non-slip but can grab lines and cause wing damage if movement against the rock face is excessive. Several options for launch are available: the conditions will indicate the optimum. The drop-off in front of the boulders is sheer where it is not closed by low trees thus there is no room for error. The site is rated PG5. PG4 may only launch under FI/SSO supervision. Visitors are strongly advised to seek local knowledge before attempting to fly here.\n\nEagle Attacks – most wedgetail eagles in the area are friendly, however there is a grumpy eagle resident on the Buffalo Foothills who may attack paragliders. ",
+        "weather": null
+      }
+    },
+    {
+      "id": "4650",
+      "geometry": {
+        "coordinates": [
+          147.976,
+          -36.1858
+        ]
+      },
+      "properties": {
+        "name": "Corryong, Mt Elliot",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "932",
+        "takeoff_description": "Westerly launch is a prepared earth ramp suitable for 1 PG/HG at a time.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "4650",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=4650",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Near Corryong, 320km NE of Melbourne. Takeoff is visible from the town. Take the road out to Kancoban and drive to the far side of the mountain. Enter the gate at Fishers Track and follow it up to the tower. Vicroads Map 37 H4.",
+        "weather": ""
+      }
+    },
+    {
+      "id": "4653",
+      "geometry": {
+        "coordinates": [
+          147.219,
+          -36.6719
+        ]
+      },
+      "properties": {
+        "name": "mount Emu",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "1362",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "4653",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=4653",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Mt Emu is a large mountain ridge overlooking Tawonga in the Kiewa Valley. It is the highest mountain launch in Victoria.\r\n>> all info to be found here: vhpa.org.au/Sites/Mt%20Emu.html",
+        "weather": ""
+      }
+    },
+    {
+      "id": "6595",
+      "geometry": {
+        "coordinates": [
+          146.966,
+          -36.7581
+        ]
+      },
+      "properties": {
+        "name": "Mystic (Bright)",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "779",
+        "takeoff_description": "The Mystic take-off is a professionally laid tennis court material (plastic grass) five gliders wide facing due North into the prevailing valley breeze and sun conditions. It is flyable most days.",
+        "landing_lat": "-36.7493",
+        "landing_lng": "146.98",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "6595",
+        "last_edit": "2026-04-12",
+        "pge_link": "http://www.paraglidingearth.com/?site=6595",
+        "ffvl_site_id": "0",
+        "flight_rules": "Pilots must have HGFA and club membership to fly here. 10,000 ft ASL is allowed over launch.",
+        "going_there": "About 3 hours from Melbourne by road, turn south at Wangaratta.",
+        "comments": "Probably the most easily accessable and most popular thermal site in Australia.",
+        "weather": "North winds can reinforce the northerly valley breeze and get quite strong. The nth end of the landing paddocks are in the lee of trees and should be avoided in strong conditions. The bowl in front of launch can be turbulent in westerlies.",
+        "landing": {
+          "site": "Mystic (Bright)",
+          "landing_name": "",
+          "landing_lat": "-36.7493",
+          "landing_lng": "146.98",
+          "landing_altitude": "341",
+          "landing_description": "The offical bomb-out is on the Wandiligong road to the east of launch. Landing may be either side of the bituman road. Best to look at this before going up the hill because it is out of sight  from launch."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "features": [
+    {
+      "id": "17090",
+      "geometry": {
+        "coordinates": [
+          36.95,
+          53.0149
+        ]
+      },
+      "properties": {
+        "name": "Vyazhi",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "193",
+        "takeoff_description": "The slope represents a horseshoe formed by the high river bank of Zush and focused to the west. The maximum height is 60 m. Flights are possible at the southern, western and northwest winds. The best conditions for soaring in DVP at the western wind. The best conditions for educational flights at a northwest wind. The slope allows to process thermal streams and to leave on a route.",
+        "landing_lat": "52.945",
+        "landing_lng": "37.0493",
+        "takeoff_parking_lat": "53.0158",
+        "takeoff_parking_lng": "36.9546",
+        "landing_parking_lat": "52.9443",
+        "landing_parking_lng": "37.0531",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17090",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17090",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Vyazhi",
+          "landing_name": "",
+          "landing_lat": "52.945",
+          "landing_lng": "37.0493",
+          "landing_altitude": "186",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "20140",
+      "geometry": {
+        "coordinates": [
+          37.0322,
+          52.9456
+        ]
+      },
+      "properties": {
+        "name": "Novosil",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "189",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "20140",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=20140",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "22219",
+      "geometry": {
+        "coordinates": [
+          36.8942,
+          53.0722
+        ]
+      },
+      "properties": {
+        "name": "Одинок",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "215",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22219",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22219",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "22472",
+      "geometry": {
+        "coordinates": [
+          37.4036,
+          53.6008
+        ]
+      },
+      "properties": {
+        "name": "Тюринка",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "216",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22472",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22472",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "Ю, ЮВ, ЮЗ"
+      }
+    },
+    {
+      "id": "22794",
+      "geometry": {
+        "coordinates": [
+          36.8305,
+          53.0733
+        ]
+      },
+      "properties": {
+        "name": "Gorodilovo",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "192",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22794",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22794",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

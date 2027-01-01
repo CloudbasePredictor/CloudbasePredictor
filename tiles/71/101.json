@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "16082",
+      "geometry": {
+        "coordinates": [
+          22.9142,
+          53.2011
+        ]
+      },
+      "properties": {
+        "name": "Zlotoria",
+        "place": "paragliding takeoff",
+        "countryCode": "pl",
+        "takeoff_altitude": "110",
+        "takeoff_description": "",
+        "landing_lat": "53.201",
+        "landing_lng": "22.9145",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "1",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "16082",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16082",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Zlotoria",
+          "landing_name": "",
+          "landing_lat": "53.201",
+          "landing_lng": "22.9145",
+          "landing_altitude": "110",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "7497",
+      "geometry": {
+        "coordinates": [
+          23.1715,
+          53.103
+        ]
+      },
+      "properties": {
+        "name": "Bialystok - Krywlany",
+        "place": "paragliding takeoff",
+        "countryCode": "pl",
+        "takeoff_altitude": "148",
+        "takeoff_description": "",
+        "landing_lat": "53.103",
+        "landing_lng": "23.1715",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "7497",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7497",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Aerodrome. Possibility of towed start on car winch.",
+        "weather": "",
+        "landing": {
+          "site": "Bialystok - Krywlany",
+          "landing_name": "",
+          "landing_lat": "53.103",
+          "landing_lng": "23.1715",
+          "landing_altitude": "148",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

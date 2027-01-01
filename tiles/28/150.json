@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "10498",
+      "geometry": {
+        "coordinates": [
+          121.674,
+          -33.8624
+        ]
+      },
+      "properties": {
+        "name": "80 Meter Dunes",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "80",
+        "takeoff_description": "Fantastic Freestyle and dune flying, fantastic low level freestyle.\r\n\r\nLaunch on top of the main front Dune. Works in ESE, SE  Winds, If the wind gets strong the launch from the lower bowl on the beach.",
+        "landing_lat": "-33.8643",
+        "landing_lng": "121.674",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "1",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10498",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10498",
+        "ffvl_site_id": "0",
+        "flight_rules": "None except the national park 46 km east",
+        "going_there": "Perth to Esperance bu road (721 km) or via jetstar (air). Drive to to 1 st turn of past 11 mile beach back on the pink lake road, you need a 4x4 or dif lock utility vehicle. Or drive to 11 mile beach and drive down to the beach and onto the sand alon the beach for 3 km until you can not drive further due to the rocks. Follow the path inland which curve to the left for +/- 300 meters. You are there.",
+        "comments": "There are many more ridges and sites to fly in esperance which is also excellent for Hangliding, Kiteboarding, surfing and exceptional Beauty",
+        "weather": "NE, NNE, N, NNW, NW, WNW, W, WSW, SSW, S is NOT flyable.\r\n\r\nOnly ESE, SE, SSE is flyable. Go to Orservation-High ridge (light wind) and Salmon beach-Low ridge (Strong Wind) is the wind is S, SSW, SW.\r\n\r\nHelfire Bay (Low Ridge) in the Nature 47 km east of esperance reserve is also flyable in E, ESE, SSE.",
+        "landing": {
+          "site": "80 Meter Dunes",
+          "landing_name": "",
+          "landing_lat": "-33.8643",
+          "landing_lng": "121.674",
+          "landing_altitude": "4",
+          "landing_description": "Anyware except in Turbulence"
+        }
+      }
+    }
+  ]
+}

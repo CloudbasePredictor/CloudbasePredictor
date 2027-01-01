@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "11445",
+      "geometry": {
+        "coordinates": [
+          114.171,
+          27.4527
+        ]
+      },
+      "properties": {
+        "name": "Mt.Wugong",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "1918",
+        "takeoff_description": "On the top of M.Wugong",
+        "landing_lat": "27.4971",
+        "landing_lng": "114.117",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "11445",
+        "last_edit": "2023-04-28",
+        "pge_link": "http://www.paraglidingearth.com/?site=11445",
+        "ffvl_site_id": "0",
+        "flight_rules": "guided by coach",
+        "going_there": "On foot",
+        "comments": "a very good place for paragliding",
+        "weather": "",
+        "landing": {
+          "site": "Mt.Wugong",
+          "landing_name": "",
+          "landing_lat": "27.4971",
+          "landing_lng": "114.117",
+          "landing_altitude": "354",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "23247",
+      "geometry": {
+        "coordinates": [
+          114.237,
+          27.6072
+        ]
+      },
+      "properties": {
+        "name": "Mt.MingyueShan/明月山",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "815",
+        "takeoff_description": "",
+        "landing_lat": "27.6182",
+        "landing_lng": "114.242",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23247",
+        "last_edit": "2023-05-24",
+        "pge_link": "http://www.paraglidingearth.com/?site=23247",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "Mt.MingyueShan/明月山",
+          "landing_name": "Club PG MingyueShan",
+          "landing_lat": "27.6182",
+          "landing_lng": "114.242",
+          "landing_altitude": "348",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

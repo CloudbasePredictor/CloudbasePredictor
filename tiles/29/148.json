@@ -1,0 +1,229 @@
+{
+  "features": [
+    {
+      "id": "4658",
+      "geometry": {
+        "coordinates": [
+          116.997,
+          -31.9656
+        ]
+      },
+      "properties": {
+        "name": "Greenhills - Penny's Tow Paddock, near York",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "226",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "1",
+        "E": "1",
+        "SE": "1",
+        "S": "1",
+        "SW": "1",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "4658",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=4658",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Tow Paddock near Greenhills, About 20km down the Quaraiding Road from York. 150km East of Perth Western Australia. Used mostly by Cloudbase Paraglding Club.\r\nPaddock is privately owned and is not always available. You must check with Cloudbase Paragliding Club before entering the property.",
+        "weather": ""
+      }
+    },
+    {
+      "id": "4666",
+      "geometry": {
+        "coordinates": [
+          117.5,
+          -31.1739
+        ]
+      },
+      "properties": {
+        "name": "Wyalkatchem, WA",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "335",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "1",
+        "E": "1",
+        "SE": "1",
+        "S": "1",
+        "SW": "1",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "4666",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=4666",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Towing site 200km ENE of Perth, home base of Western Soarers Hanggliding Club.\n\nStart point for the WA open distance records for Hanggliding (313km) and Paragliding (235km)",
+        "weather": ""
+      }
+    },
+    {
+      "id": "6613",
+      "geometry": {
+        "coordinates": [
+          116.952,
+          -31.8711
+        ]
+      },
+      "properties": {
+        "name": "Humphries Paddock",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "312",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "6613",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6613",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "6724",
+      "geometry": {
+        "coordinates": [
+          116.763,
+          -31.8528
+        ]
+      },
+      "properties": {
+        "name": "Mt Bakewell (top launches)",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "436",
+        "takeoff_description": "Takeoff: perfect spring day, main ridge\r\nThere are 3 takeoffs on top, -see Launch Options above.  On the ESE launch it is usually easier to inflate a paraglider as far back from the edge as possible, the airflow near the edge causes the glider to overshoot and requires a sharp run toward the edge before the glider is flying properly.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "6724",
+        "last_edit": "2026-08-08",
+        "pge_link": "http://www.paraglidingearth.com/?site=6724",
+        "ffvl_site_id": "0",
+        "flight_rules": "PG:\r\nNovice with Advanced Supervision/ Intermediate with Site Induction\r\n\r\nHG: Intermediate theory + 15 hours",
+        "going_there": "Mt Bakewell is near York in the Avon valley, about 1.5 hours drive east of Perth, access requires a 4WD or a long climb on foot.\r\n\r\nIf you haven't been here before, contact Cloudbase Paragliding Club or the Hill Flyers Club (See the main page for club contacts), organise your first flight with a club member who has good knowledge of this site. Access to this site is through private land. The site is very sensitive and could easily be lost.\r\nPlease engage 4WD on the track to minimise damage to the track, and observe the 30kph speed limit (much slower near the house). Access is now also possible from the lower launch (see below).",
+        "comments": "Probably the best thermalling hill within 1000km of Perth, nice high takeoff, and good cross country possibilities. Can be dangerous due to some very violent thermals in summer, also adorned with numerous antennas.  Very sensitive site due to some surrounding landowners and council has been lost to paragliders before. There are 3 launches and it is important to use the correct launch for the conditions\r\n\r\n\r\n\r\nAll pilots are required to log in at the box by the house, donations for the landowner can also be left at the box $2 suggested. It is recommended to advise the skydiving operation of flying operations before you go up the hill. It is not compulsory to contact the owner of the access road, but it is polite to do so occasionally, especially if you see him while passing through the property. There is a strict 30km/h speed limit on the access track at the owners request. Please respect his wishes and keep your speed very low. Walking pace is an appropriate speed near the house and sheds.\r\n\r\nPlease refer to lower launch access details below if accessing the top launches via that property.",
+        "weather": "As with any inland site this hill can feature strong lift, strong sink and turbulence.\r\n\r\nBeware of powerlines and aerials, with attendant guy wires near the top launch. In addition to the obvious powerlines on the spur to the right of the east-southeast launch there is another running up the gully to the left of launch, this powerlines has very few poles and is very difficult to spot.\r\n\r\nThere is a strip of paddock in front of launch west of the powerline and east of the gravel pit access.  This is not a permitted landing area, as the constriction of powerlines and trees on three sides and a significant slope mean it is easy to get into trouble if your approach is not perfect.\r\n\r\nThe gravel pit landing is very small and has numerous large painful obstacles it should only be used by intermediate pilots. All pilots should inspect the gravel pit on the ground before flying Bakewell for the first time.\r\n\r\nThere is a large commercial skydiving operation behind the hill. Watch out for the plane and don't fly over the airfield, which is also the drop zone.  It's a good idea to check in at the skydivers before flying to let them know you are in the area."
+      }
+    },
+    {
+      "id": "6777",
+      "geometry": {
+        "coordinates": [
+          116.519,
+          -31.5308
+        ]
+      },
+      "properties": {
+        "name": "The Range Toodyay",
+        "place": "paragliding takeoff",
+        "countryCode": "au",
+        "takeoff_altitude": "248",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "6777",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6777",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

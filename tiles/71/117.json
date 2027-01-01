@@ -1,0 +1,216 @@
+{
+  "features": [
+    {
+      "id": "19230",
+      "geometry": {
+        "coordinates": [
+          55.2914,
+          52.2
+        ]
+      },
+      "properties": {
+        "name": "Favor",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "179",
+        "takeoff_description": "",
+        "landing_lat": "52.1964",
+        "landing_lng": "55.2944",
+        "takeoff_parking_lat": "52.2",
+        "takeoff_parking_lng": "55.2914",
+        "landing_parking_lat": "52.1964",
+        "landing_parking_lng": "55.2944",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "1",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19230",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19230",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "car",
+        "comments": "You can climb to the top on the car",
+        "weather": "no",
+        "landing": {
+          "site": "Favor",
+          "landing_name": "",
+          "landing_lat": "52.1964",
+          "landing_lng": "55.2944",
+          "landing_altitude": "115",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "19231",
+      "geometry": {
+        "coordinates": [
+          55.3883,
+          52.1432
+        ]
+      },
+      "properties": {
+        "name": "Imangulovo (Anatolevka)",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "187",
+        "takeoff_description": "",
+        "landing_lat": "52.1391",
+        "landing_lng": "55.3804",
+        "takeoff_parking_lat": "52.1432",
+        "takeoff_parking_lng": "55.3883",
+        "landing_parking_lat": "52.1391",
+        "landing_parking_lng": "55.3804",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "19231",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19231",
+        "ffvl_site_id": "0",
+        "flight_rules": "no",
+        "going_there": "car",
+        "comments": "You can climb to the top on the car",
+        "weather": "no",
+        "landing": {
+          "site": "Imangulovo (Anatolevka)",
+          "landing_name": "",
+          "landing_lat": "52.1391",
+          "landing_lng": "55.3804",
+          "landing_altitude": "106",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "19237",
+      "geometry": {
+        "coordinates": [
+          55.1969,
+          52.4517
+        ]
+      },
+      "properties": {
+        "name": "Bulanovo",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "183",
+        "takeoff_description": "",
+        "landing_lat": "52.45",
+        "landing_lng": "55.1909",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19237",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19237",
+        "ffvl_site_id": "0",
+        "flight_rules": "no",
+        "going_there": "Car",
+        "comments": "You can climb to the top on the car",
+        "weather": "no",
+        "landing": {
+          "site": "Bulanovo",
+          "landing_name": "",
+          "landing_lat": "52.45",
+          "landing_lng": "55.1909",
+          "landing_altitude": "122",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "19246",
+      "geometry": {
+        "coordinates": [
+          55.2795,
+          52.2598
+        ]
+      },
+      "properties": {
+        "name": "Marevka",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "177",
+        "takeoff_description": "",
+        "landing_lat": "52.258",
+        "landing_lng": "55.2835",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19246",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19246",
+        "ffvl_site_id": "0",
+        "flight_rules": "no",
+        "going_there": "car",
+        "comments": "",
+        "weather": "no",
+        "landing": {
+          "site": "Marevka",
+          "landing_name": "",
+          "landing_lat": "52.258",
+          "landing_lng": "55.2835",
+          "landing_altitude": "121",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

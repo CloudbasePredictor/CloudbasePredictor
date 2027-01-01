@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "19666",
+      "geometry": {
+        "coordinates": [
+          119.422,
+          -9.6781
+        ]
+      },
+      "properties": {
+        "name": "Lapale",
+        "place": "paragliding takeoff",
+        "countryCode": "id",
+        "takeoff_altitude": "334",
+        "takeoff_description": "Hill 1",
+        "landing_lat": "-9.693",
+        "landing_lng": "119.457",
+        "takeoff_parking_lat": "-9.674",
+        "takeoff_parking_lng": "119.419",
+        "landing_parking_lat": "-9.6934",
+        "landing_parking_lng": "119.457",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "19666",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19666",
+        "ffvl_site_id": "0",
+        "flight_rules": "N/A.",
+        "going_there": "Park the car on the left after the last steep down hill from Waikabubak (half way to Wanukaka)",
+        "comments": "",
+        "weather": "Thunder and lightning when it is rain and during monsoon season",
+        "landing": {
+          "site": "Lapale",
+          "landing_name": "",
+          "landing_lat": "-9.693",
+          "landing_lng": "119.457",
+          "landing_altitude": "24",
+          "landing_description": "Bidadari lake"
+        }
+      }
+    }
+  ]
+}

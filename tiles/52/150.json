@@ -1,0 +1,367 @@
+{
+  "features": [
+    {
+      "id": "14425",
+      "geometry": {
+        "coordinates": [
+          121.039,
+          14.2847
+        ]
+      },
+      "properties": {
+        "name": "Carmona",
+        "place": "paragliding takeoff",
+        "countryCode": "ph",
+        "takeoff_altitude": "114",
+        "takeoff_description": "Ridge faces East, E or SE winds are good. Ridge soaring is common, cooler towards late afternoon, less thermic.\r\nSome huge Thermals mid afternoon if you like.",
+        "landing_lat": "14.2882",
+        "landing_lng": "121.042",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14425",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14425",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Hard to find, ask a local pilot.\r\nLeave South Luzon Expressway at Southwoods or Carmona.\r\nDirt road to the launch, but if it's been raining, the track is wet and you definitely need a 4WD.",
+        "comments": "This is our primary site due to it's closeness and ease of access from Manila when the Easterlies are blowing. (Called 'Amihan' locally.)",
+        "weather": "Mainly flyable from November to about June, depends on the monsoons.",
+        "landing": {
+          "site": "Carmona",
+          "landing_name": "",
+          "landing_lat": "14.2882",
+          "landing_lng": "121.042",
+          "landing_altitude": "47",
+          "landing_description": "Huge open grass area. Just watch out for the odd cow, and patches of 6ft tall grass that looks very deceiving as to height above ground when landing."
+        }
+      }
+    },
+    {
+      "id": "19617",
+      "geometry": {
+        "coordinates": [
+          120.197,
+          15.027
+        ]
+      },
+      "properties": {
+        "name": "Omaya mountain",
+        "place": "paragliding takeoff",
+        "countryCode": "ph",
+        "takeoff_altitude": "611",
+        "takeoff_description": "Find a place with not to many stones and not to high grass.",
+        "landing_lat": "14.9979",
+        "landing_lng": "120.19",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "1",
+        "SW": "1",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "19617",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19617",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "There are 3 trucks a day bringing down logs from the mountain. It's possible to go with them to the start or by strong motorbike or 4wd car(not to low).",
+        "comments": "This place have a great potential. The prevailing east wind(winter time) and the sea-breeze can produce a convergence zone.",
+        "weather": "",
+        "landing": {
+          "site": "Omaya mountain",
+          "landing_name": "",
+          "landing_lat": "14.9979",
+          "landing_lng": "120.19",
+          "landing_altitude": "61",
+          "landing_description": "No special landing."
+        }
+      }
+    },
+    {
+      "id": "19618",
+      "geometry": {
+        "coordinates": [
+          120.275,
+          15.5756
+        ]
+      },
+      "properties": {
+        "name": "Labney Grassy mountain",
+        "place": "paragliding takeoff",
+        "countryCode": "ph",
+        "takeoff_altitude": "687",
+        "takeoff_description": "Walk up a grassy ridge. Start on the top. Watch out for sharp stones under the grass.\r\n\r\nEasy walk along a small trail. Gets smaller and smaller. One small river to pass.",
+        "landing_lat": "15.5629",
+        "landing_lng": "120.3",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "19618",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19618",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Ruff road to Labney. Use a guide/carrier to the top. \r\nContact Dario Jose 09283612582, Representative for the tribes in Tarlac mountains, for guide.",
+        "comments": "There are plenty of valleys without landing possibilities.",
+        "weather": "",
+        "landing": {
+          "site": "Labney Grassy mountain",
+          "landing_name": "",
+          "landing_lat": "15.5629",
+          "landing_lng": "120.3",
+          "landing_altitude": "202",
+          "landing_description": "Along the river.\r\nThe mountain is quiet flat. If you don't reach the landing there are other fields closer and most of the mountain is grass."
+        }
+      }
+    },
+    {
+      "id": "19619",
+      "geometry": {
+        "coordinates": [
+          120.313,
+          15.5652
+        ]
+      },
+      "properties": {
+        "name": "Labney jungle start",
+        "place": "paragliding takeoff",
+        "countryCode": "ph",
+        "takeoff_altitude": "538",
+        "takeoff_description": "the start is cut out of the jungle.",
+        "landing_lat": "15.5629",
+        "landing_lng": "120.301",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "19619",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19619",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Ruff road to Labney. When you are at the top before going down to Labney take left to a even more ruff road. Park at endroad. Walk 5-10 min.",
+        "comments": "Contact Dario Jose 09283612582, Representative for the tribes in Tarlac mountains, for guide.",
+        "weather": "",
+        "landing": {
+          "site": "Labney jungle start",
+          "landing_name": "",
+          "landing_lat": "15.5629",
+          "landing_lng": "120.301",
+          "landing_altitude": "204",
+          "landing_description": "Along the river."
+        }
+      }
+    },
+    {
+      "id": "19703",
+      "geometry": {
+        "coordinates": [
+          120.495,
+          14.0522
+        ]
+      },
+      "properties": {
+        "name": "Mike V FlySite",
+        "place": "paragliding takeoff",
+        "countryCode": "ph",
+        "takeoff_altitude": "18",
+        "takeoff_description": "Take Off lunch 18Meters AGL\r\n\r\nEasy for takeoff just walk up stairs 30-40steps. Takeoff technique. upon takeoff crab to the right then you when you get the lift Crab to the right towards the jungle then there is a lot of lift. Veny nice wind no turbulent even in thermic day.30ft above the ground there is a lift!!",
+        "landing_lat": "14.0526",
+        "landing_lng": "120.495",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "1",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19703",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19703",
+        "ffvl_site_id": "0",
+        "flight_rules": "nil",
+        "going_there": "From Manila. \r\nTake a bus going to nasugbo then drop at the port of nasugbo then make a boat arrangement going to fortune island. from manila 2 and half hours going to fortune island.",
+        "comments": "This a very nice and beautiful Flysite in Batangas. The wind is clean and no turbulent. Very easy for take off. 3mins from landing zone going to Takeoff site. Flyable month. November until May. NorthEast Moonson",
+        "weather": "Dont fly in not flyable condition. and When you fly, if the wind getting strong land emediatly before you're blowing back to the mountain.",
+        "landing": {
+          "site": "Mike V FlySite",
+          "landing_name": "",
+          "landing_lat": "14.0526",
+          "landing_lng": "120.495",
+          "landing_altitude": "5",
+          "landing_description": "Landing A little bit tricky because the runway is short. need the accuracy landing, during landing."
+        }
+      }
+    },
+    {
+      "id": "9933",
+      "geometry": {
+        "coordinates": [
+          121.409,
+          15.3838
+        ]
+      },
+      "properties": {
+        "name": "Dingalan",
+        "place": "paragliding takeoff",
+        "countryCode": "ph",
+        "takeoff_altitude": "14",
+        "takeoff_description": "Launch is +250 meters asl covered by low grass. Very wide area to set up and do ground handling. Flyable for eastnortheast and northeast wind direction.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "9933",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=9933",
+        "ffvl_site_id": "0",
+        "flight_rules": "No regulations yet.",
+        "going_there": "From manila: Five hours drive total. Drive to Cabanatuan City then turn right to Palayan City then turn right to Dingalan.",
+        "comments": "Dingalan is a coastal ridge facing the pacific ocean.",
+        "weather": "Fly only between October to May."
+      }
+    },
+    {
+      "id": "9934",
+      "geometry": {
+        "coordinates": [
+          121.167,
+          14.7251
+        ]
+      },
+      "properties": {
+        "name": "Montalban",
+        "place": "paragliding takeoff",
+        "countryCode": "ph",
+        "takeoff_altitude": "405",
+        "takeoff_description": "Launch is +400 meters, usually a 4X4 drive up. Flyable for west and southwest wind direction. Another take of more to the north also exists for more northerly winds.",
+        "landing_lat": "14.7314",
+        "landing_lng": "121.152",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "9934",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=9934",
+        "ffvl_site_id": "0",
+        "flight_rules": "This area is near the final approach of Manila International Airport. Never fly higher than 1.900ft south of the launch. Airliners can be close.",
+        "going_there": "One hour drive from Manila via Payatas Quezon city. Unless it is dry, drive a 4X4 to the launch.",
+        "comments": "This site is the nearest to Manila",
+        "weather": "Fly this site between June and October. This is the rainy season and over-development is frequent: be there early enough.",
+        "landing": {
+          "site": "Montalban",
+          "landing_name": "",
+          "landing_lat": "14.7314",
+          "landing_lng": "121.152",
+          "landing_altitude": "27",
+          "landing_description": "Wide open abandoned fields are plentiful below."
+        }
+      }
+    }
+  ]
+}

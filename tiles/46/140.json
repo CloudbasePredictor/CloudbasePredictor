@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "10119",
+      "geometry": {
+        "coordinates": [
+          101.418,
+          2.8354
+        ]
+      },
+      "properties": {
+        "name": "Bukit Jugra, Banting",
+        "place": "paragliding takeoff",
+        "countryCode": "my",
+        "takeoff_altitude": "100",
+        "takeoff_description": "Headwind facing south.",
+        "landing_lat": "2.8325",
+        "landing_lng": "101.414",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "10119",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10119",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "1hr 30 min frm Kuala Lumpur",
+        "comments": "Jugra Hill approx 400ft fsl.\r\nGood infra and road excess.Nice for sight seeing too.",
+        "weather": "Be careful if the wind is strong from S or SSE as there can be rotor coming off the small hill in front left side. In these conditions stay soaring over the launch and ridge area and don't fly out front left of the launch unless well above launch height. \r\nBe careful in strong East winds when landing as penetration can be difficult to make the landing. Can be bumpy on landing with strong thermals coming off. Avoid using to much break on landing approach",
+        "landing": {
+          "site": "Bukit Jugra, Banting",
+          "landing_name": "",
+          "landing_lat": "2.8325",
+          "landing_lng": "101.414",
+          "landing_altitude": "11",
+          "landing_description": "Good large area landing zone below."
+        }
+      }
+    },
+    {
+      "id": "18784",
+      "geometry": {
+        "coordinates": [
+          101.678,
+          3.5588
+        ]
+      },
+      "properties": {
+        "name": "Kuala Kubu Bharu",
+        "place": "paragliding takeoff",
+        "countryCode": "my",
+        "takeoff_altitude": "426",
+        "takeoff_description": "The TO situated at 1,400ft ASL facing South, South-West. Accessible by 4x4 car from LZ and plenty of space for about 30 pilots to gather, about 3 gliders laid at the setup area. Plenty of lift upon launching and can easily climb to 2,000-3,000ft ASL before approaching LZ.",
+        "landing_lat": "3.54455",
+        "landing_lng": "101.675",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "18784",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18784",
+        "ffvl_site_id": "0",
+        "flight_rules": "The entire area is classified as VFR Class G for minimum 1.5km horizontal visibility from GND-5500, so if you do not plan to fly to cloud base then it should be within the allowed airspace.\r\n\r\nThe site is now open to public and managed by Local Council in participation by the local clubs, the access to the launch area is gated during weekdays and the key to open the gate is available from the site caretaker.\r\n\r\nHowever, there will always be pilots flying KKB during weekends.",
+        "going_there": "1. By Car :\r\nThere are several routes to this location from Kuala Lumpur, however for brevity's sake in giving directions, we often asked those without any GPS to drive north through PLUS highway and take Kuala Kubu Bharu exit then another about 36km on ordinary road to Ampang Pecah area of Kuala Kubu Bharu. \r\n\r\nLook for the signboard leading to IKBN, PLKN, MRSM or White Water Rafting activity area.\r\n\r\nAverage time to drive from KL-KKB is 1 hour.\r\n\r\n2. By Train\r\nFrom KL Sentral train station, board the train to Rawang and change the coach to take the one to Kuala Kubu Station. From the train station it will take about 15 minutes taxi ride to the stadium where pilots gather.",
+        "comments": "If you are visiting from other countries, it would be easier to organize the trip to KKB via Facebook group at http://facebook.com/groups/paraglidersmalaysia and post your trip itinerary, there will be pilots that may be available to help you getting there.\r\n\r\nDepending on situation, there may be petrol fee imposed by the local club for providing their 4x4 transport from LZ to TO, usually about RM10/day for each pilot.",
+        "weather": "Kuala Kubu Bharu is water collection area for the nearby dam and it is often raining in the evening. Clouds can build quite fast here so it's always good to study the local weather and observe the cloud formations before flying.\r\n\r\nPlease check weather forecast at Windfinder or Meteoblue to plan your trip.",
+        "landing": {
+          "site": "Kuala Kubu Bharu",
+          "landing_name": "",
+          "landing_lat": "3.54455",
+          "landing_lng": "101.675",
+          "landing_altitude": "59",
+          "landing_description": "Designated LZ is an open stadium located 1.8km in straight line-of-sight from TO at approximate 120ft ASL. Straight-line flight path takes about 10 minutes if without catching any thermals. Plenty of boom-out areas at the football fields nearby or plain grass areas next to the ponds and river."
+        }
+      }
+    }
+  ]
+}

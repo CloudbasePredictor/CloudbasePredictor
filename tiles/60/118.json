@@ -1,0 +1,163 @@
+{
+  "features": [
+    {
+      "id": "16118",
+      "geometry": {
+        "coordinates": [
+          57.1317,
+          30.0614
+        ]
+      },
+      "properties": {
+        "name": "Joupar",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "1931",
+        "takeoff_description": "Try for a reverse lunch when wind speed allows",
+        "landing_lat": "30.0645",
+        "landing_lng": "57.131",
+        "takeoff_parking_lat": "0",
+        "takeoff_parking_lng": "0",
+        "landing_parking_lat": "0",
+        "landing_parking_lng": "0",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16118",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16118",
+        "ffvl_site_id": "0",
+        "flight_rules": "You are welcome to Contact for help",
+        "going_there": "By car: Start from Kerman a big city in south east of Iran. Take Joupar road.Joupar is a small town 25 km away from Kerman.when you arive to Joupar. do not inter the town.  Take Joupar to Mahan Road. Drive 2 km. The magic long hill at your right side is the site. Take Valayat street at your right side. At the cemetery turn left. 300 m away you are at landing area. If you arrive around 6 pm and the wind speed is high enough and it is north, you see friends are flying and getting ridge. To get to the top of the hill you can walk up. To get there by car ask local people.",
+        "comments": "when the wind is north and has high speed the site is excellent for ridge paragliding. some times friends stay gliding for 3 hours and get lots of adrenalin. Enjoy your flight.",
+        "weather": "Fly just at north and mild wind. If the wind takes you there is a large flat landing area behind the hill. Land there.",
+        "landing": {
+          "site": "Joupar",
+          "landing_name": "",
+          "landing_lat": "30.0645",
+          "landing_lng": "57.131",
+          "landing_altitude": "1857",
+          "landing_description": "Be careful and mind the electricity poles near the landing area"
+        }
+      }
+    },
+    {
+      "id": "21785",
+      "geometry": {
+        "coordinates": [
+          57.3336,
+          30.4755
+        ]
+      },
+      "properties": {
+        "name": "kohpaye paragliding site",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "2157",
+        "takeoff_description": "",
+        "landing_lat": "30.4743",
+        "landing_lng": "57.3246",
+        "takeoff_parking_lat": "30.4763",
+        "takeoff_parking_lng": "57.3375",
+        "landing_parking_lat": "30.475",
+        "landing_parking_lng": "57.324",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "21785",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21785",
+        "ffvl_site_id": "0",
+        "flight_rules": "Novice and intermediate pilots",
+        "going_there": "kouhpaye has a good road from kerman about 35 km \nyou need 80 m mountain climbing to reaching takeoff",
+        "comments": "",
+        "weather": "termic and is very good for xc",
+        "landing": {
+          "site": "kohpaye paragliding site",
+          "landing_name": "",
+          "landing_lat": "30.4743",
+          "landing_lng": "57.3246",
+          "landing_altitude": "1867",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "21786",
+      "geometry": {
+        "coordinates": [
+          56.7929,
+          30.7344
+        ]
+      },
+      "properties": {
+        "name": "Khānūk paragliding site",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "2301",
+        "takeoff_description": "",
+        "landing_lat": "30.7237",
+        "landing_lng": "56.7708",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "21786",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21786",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Khānūk paragliding site",
+          "landing_name": "",
+          "landing_lat": "30.7237",
+          "landing_lng": "56.7708",
+          "landing_altitude": "1939",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

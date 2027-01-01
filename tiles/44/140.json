@@ -1,0 +1,216 @@
+{
+  "features": [
+    {
+      "id": "10112",
+      "geometry": {
+        "coordinates": [
+          100.573,
+          -1.3424
+        ]
+      },
+      "properties": {
+        "name": "Bukit Langkisau",
+        "place": "paragliding takeoff",
+        "countryCode": "id",
+        "takeoff_altitude": "168",
+        "takeoff_description": "Langkisau hill 250 m asl",
+        "landing_lat": "-1.3374",
+        "landing_lng": "100.569",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10112",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10112",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Take a flight to Padang in West Sumatera and continue to South coastal( or pesisir selatan in Indonesian language )city of Painan.\r\nit would be better if you rent a car with local driver. Car can reach the take off area.",
+        "comments": "be prepared for curry and seafood",
+        "weather": "",
+        "landing": {
+          "site": "Bukit Langkisau",
+          "landing_name": "",
+          "landing_lat": "-1.3374",
+          "landing_lng": "100.569",
+          "landing_altitude": "9",
+          "landing_description": "Salido beach"
+        }
+      }
+    },
+    {
+      "id": "12529",
+      "geometry": {
+        "coordinates": [
+          100.477,
+          -0.543067
+        ]
+      },
+      "properties": {
+        "name": "Singkarak",
+        "place": "paragliding takeoff",
+        "countryCode": "id",
+        "takeoff_altitude": "724",
+        "takeoff_description": "",
+        "landing_lat": "-0.5351",
+        "landing_lng": "100.489",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "12529",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12529",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Singkarak",
+          "landing_name": "",
+          "landing_lat": "-0.5351",
+          "landing_lng": "100.489",
+          "landing_altitude": "368",
+          "landing_description": "Some dry rice fields northeast of the takeoff"
+        }
+      }
+    },
+    {
+      "id": "13597",
+      "geometry": {
+        "coordinates": [
+          100.242,
+          -0.262483
+        ]
+      },
+      "properties": {
+        "name": "Maninjau",
+        "place": "paragliding takeoff",
+        "countryCode": "id",
+        "takeoff_altitude": "1189",
+        "takeoff_description": "For me the most beautiful flying site in Indonesia. At the takeoff you have a perfect view over lake Maninjau. Parawaiting at its best ;-)",
+        "landing_lat": "-0.2669",
+        "landing_lng": "100.215",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "13597",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=13597",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Maninjau",
+          "landing_name": "",
+          "landing_lat": "-0.2669",
+          "landing_lng": "100.215",
+          "landing_altitude": "470",
+          "landing_description": "A former rice field close to the lake. \r\n\r\nIn the late afternoon the wind from the lake can get quite strong. Don't approach to low."
+        }
+      }
+    },
+    {
+      "id": "19326",
+      "geometry": {
+        "coordinates": [
+          100.614,
+          -0.13194
+        ]
+      },
+      "properties": {
+        "name": "Taeh Bukit",
+        "place": "paragliding takeoff",
+        "countryCode": "id",
+        "takeoff_altitude": "1064",
+        "takeoff_description": "Take off area is about 1070 meters from sea level and can take off from two side of take off area, very comfortable if take to west direction. but, if wind comes from the north, we can take off to other side that facing the north direction.",
+        "landing_lat": "-0.136697",
+        "landing_lng": "100.599",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "1",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "19326",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19326",
+        "ffvl_site_id": "0",
+        "flight_rules": "FASI REGULATION -FASI is Indonesia Air Sport Federation.",
+        "going_there": "Take a flight to Padang in West Sumatera and continue to Taeh Bukit Gunung Bungsu just northeast of Padang City, just driving 3-4 hours from nearest airport in Padang.",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Taeh Bukit",
+          "landing_name": "",
+          "landing_lat": "-0.136697",
+          "landing_lng": "100.599",
+          "landing_altitude": "629",
+          "landing_description": "Landing Area is about 1,8 km from Take off. Landing in big grass field. Lot of space to set up for landing."
+        }
+      }
+    }
+  ]
+}

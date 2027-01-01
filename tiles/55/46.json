@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "18116",
+      "geometry": {
+        "coordinates": [
+          -87.4304,
+          20.2098
+        ]
+      },
+      "properties": {
+        "name": "Tulum",
+        "place": "paragliding takeoff",
+        "countryCode": "mx",
+        "takeoff_altitude": "1",
+        "takeoff_description": "To fly the Mayan ruins of Tulum, you have to go by walk on the public beach which is situated 500 meters south of the ruins.\r\nWhen you arrive at the end of the beach, there is some flat rocks before the small clifs and the lighthouse.\r\nThe best way to fly there is to inflate the glider on the beach and to walk in direction of the lighthouse. If the wind is in the good direction you will takeoff easily. BE CAREFULL, it's for expert pilot only!!! No landing place between the beach and the ruins and it's forbiden to land in the ruins or on the beach down the ruins...",
+        "landing_lat": "20.2099",
+        "landing_lng": "-87.4303",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18116",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18116",
+        "ffvl_site_id": "0",
+        "flight_rules": "I'm not sure the flight is always allowed by mexican's autorities and Tulum ruins security. Ask informations to local people",
+        "going_there": "From Tulum city, take the road to the Mayan's ruins and stop the car at the public beach before the ruins",
+        "comments": "EXPERT PILOTS ONLY... You need very good skills to takeoff behind the rocks and there is no landing place down the cliff. the ocean is rough and there is only rocks...\r\nVIDEO : https://vimeo.com/63196255",
+        "weather": "You need the perfect wind direction to fly there (east or south-east) and at least 20 km/h. The wind is often strong...",
+        "landing": {
+          "site": "Tulum",
+          "landing_name": "",
+          "landing_lat": "20.2099",
+          "landing_lng": "-87.4303",
+          "landing_altitude": "1",
+          "landing_description": "On the public beach (BE CAREFULL with the people, the sea and the rocks...)"
+        }
+      }
+    },
+    {
+      "id": "18117",
+      "geometry": {
+        "coordinates": [
+          -87.4753,
+          20.0893
+        ]
+      },
+      "properties": {
+        "name": "Boca Paila Dune",
+        "place": "paragliding takeoff",
+        "countryCode": "mx",
+        "takeoff_altitude": "1",
+        "takeoff_description": "Takeoff from the beach after the Boca Paila Hotel at the south of Tulum before the National Park entry.",
+        "landing_lat": "20.0891",
+        "landing_lng": "-87.4752",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18117",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18117",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Take the road to the south from Tulum in direction of the National Park. 200 meters fter the Boca Paila Hotel, the road arrive near the Ocean. this is the place...",
+        "comments": "Its possible to fly on the small Dune but there is some bungalow of the Hotem. Ask the permission before to fly. It's also possible to fly south and soar the forest...\r\nVIDEO : https://vimeo.com/63196255",
+        "weather": "Need at least 20 km/h...",
+        "landing": {
+          "site": "Boca Paila Dune",
+          "landing_name": "",
+          "landing_lat": "20.0891",
+          "landing_lng": "-87.4752",
+          "landing_altitude": "1",
+          "landing_description": "Landing on the beach"
+        }
+      }
+    }
+  ]
+}

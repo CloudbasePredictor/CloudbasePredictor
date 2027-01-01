@@ -1,0 +1,147 @@
+{
+  "features": [
+    {
+      "id": "17119",
+      "geometry": {
+        "coordinates": [
+          107,
+          11.8172
+        ]
+      },
+      "properties": {
+        "name": "Bara",
+        "place": "paragliding takeoff",
+        "countryCode": "vn",
+        "takeoff_altitude": "715",
+        "takeoff_description": "750m (MSL) or 450m (AGL), West, Wind light",
+        "landing_lat": "11.8196",
+        "landing_lng": "106.984",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "17119",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17119",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Bara",
+          "landing_name": "",
+          "landing_lat": "11.8196",
+          "landing_lng": "106.984",
+          "landing_altitude": "173",
+          "landing_description": "150m (MSL), West."
+        }
+      }
+    },
+    {
+      "id": "23465",
+      "geometry": {
+        "coordinates": [
+          107.552,
+          11.6035
+        ]
+      },
+      "properties": {
+        "name": " Dateh Paragliding",
+        "place": "paragliding takeoff",
+        "countryCode": "vn",
+        "takeoff_altitude": "621",
+        "takeoff_description": "11°36'06.9\"N 107°33'07.9\"E; \n11.601927, 107.552183",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23465",
+        "last_edit": "2024-01-06",
+        "pge_link": "http://www.paraglidingearth.com/?site=23465",
+        "ffvl_site_id": "0",
+        "flight_rules": ">\u001cP3 ",
+        "going_there": null,
+        "comments": null,
+        "weather": "All Months of year"
+      }
+    },
+    {
+      "id": "23466",
+      "geometry": {
+        "coordinates": [
+          107.187,
+          10.5995
+        ]
+      },
+      "properties": {
+        "name": "\bNui Nghe",
+        "place": "paragliding takeoff",
+        "countryCode": "vn",
+        "takeoff_altitude": "189",
+        "takeoff_description": "https://maps.app.goo.gl/wfFkzKVZjpXBPogDA",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23466",
+        "last_edit": "2024-01-06",
+        "pge_link": "http://www.paraglidingearth.com/?site=23466",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": "S, SE"
+      }
+    }
+  ]
+}

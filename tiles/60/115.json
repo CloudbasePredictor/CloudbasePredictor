@@ -1,0 +1,163 @@
+{
+  "features": [
+    {
+      "id": "15984",
+      "geometry": {
+        "coordinates": [
+          50.1735,
+          31.3638
+        ]
+      },
+      "properties": {
+        "name": "Seydun",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "2272",
+        "takeoff_description": "Has good take-off place. You can go up with normal car from imamzadeh abdollah road. Then you should turn left behind base of electric wiring( wood base).\r\nAbout 50 meters to take-off",
+        "landing_lat": "31.368",
+        "landing_lng": "50.0746",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15984",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15984",
+        "ffvl_site_id": "0",
+        "flight_rules": "W. SW. SSW",
+        "going_there": "Go to bagh-e malek then go to seydun town.\r\nIn the immamzade abdollah road turn left behind base of electical wiring",
+        "comments": "Great place for newbies.",
+        "weather": "",
+        "landing": {
+          "site": "Seydun",
+          "landing_name": "",
+          "landing_lat": "31.368",
+          "landing_lng": "50.0746",
+          "landing_altitude": "930",
+          "landing_description": "Big landing place. Land in farms and farm's roads"
+        }
+      }
+    },
+    {
+      "id": "19705",
+      "geometry": {
+        "coordinates": [
+          50.3917,
+          30.5946
+        ]
+      },
+      "properties": {
+        "name": "Melika",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "529",
+        "takeoff_description": "",
+        "landing_lat": "30.6038",
+        "landing_lng": "50.3751",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19705",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19705",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Melika",
+          "landing_name": "",
+          "landing_lat": "30.6038",
+          "landing_lng": "50.3751",
+          "landing_altitude": "434",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "21853",
+      "geometry": {
+        "coordinates": [
+          51.5501,
+          30.1376
+        ]
+      },
+      "properties": {
+        "name": "Shohadaye Nourabad",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "1247",
+        "takeoff_description": "This site is beautiful and very safe for every pilot at any level. there is a road from below to the top of mountain and you can use that . The best way to get to the top of mountain is to drive your car or rent a car for one day with driver. So you can take of and land and come back to the site with that car.\nAlt : 1247",
+        "landing_lat": "30.1362",
+        "landing_lng": "51.5386",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "21853",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21853",
+        "ffvl_site_id": "0",
+        "flight_rules": "there is no specific rule but before take off please contact with the marshal of site and he will manage a flight for you and tell you the rules if there are some rules .",
+        "going_there": "you can find the this site near the Nourabad city in Fars province. the entrance will be in the Shiraz-Ahvaz road , and in front of the entrance of Nourabad city.",
+        "comments": "",
+        "weather": "The weather is really good except for summer that the temperature is really high, about 45 c . \nbut the best time for fly is in spring and autumn .For xc flights the best time is spring and summer.",
+        "landing": {
+          "site": "Shohadaye Nourabad",
+          "landing_name": "Landing",
+          "landing_lat": "30.1362",
+          "landing_lng": "51.5386",
+          "landing_altitude": "958",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

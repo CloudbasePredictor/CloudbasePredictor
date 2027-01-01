@@ -1,0 +1,163 @@
+{
+  "features": [
+    {
+      "id": "18391",
+      "geometry": {
+        "coordinates": [
+          77.7688,
+          13.0704
+        ]
+      },
+      "properties": {
+        "name": "Hoskote Lake Bed",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "859",
+        "takeoff_description": "Flat lake bed. Not for take-offs.",
+        "landing_lat": "13.0702",
+        "landing_lng": "77.7679",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "1",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "18391",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18391",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "30Km to the east of Bangalore city, on the NH4 Highway.",
+        "comments": "Excellent for doing kitting practice. This site has continuous breeze.",
+        "weather": "Nil",
+        "landing": {
+          "site": "Hoskote Lake Bed",
+          "landing_name": "",
+          "landing_lat": "13.0702",
+          "landing_lng": "77.7679",
+          "landing_altitude": "859",
+          "landing_description": "Flat dry lake bed."
+        }
+      }
+    },
+    {
+      "id": "18392",
+      "geometry": {
+        "coordinates": [
+          77.5025,
+          12.7373
+        ]
+      },
+      "properties": {
+        "name": "Captain Hill Yadamadu",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "862",
+        "takeoff_description": "East side take off is bit rocky.\r\nWest side take off has good space and nice slope.",
+        "landing_lat": "12.7391",
+        "landing_lng": "77.4969",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18392",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18392",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "It is on Kanakpura road and approximately 30 Km away from the Nice road junction.",
+        "comments": "West side is preferred.",
+        "weather": "Nil",
+        "landing": {
+          "site": "Captain Hill Yadamadu",
+          "landing_name": "",
+          "landing_lat": "12.7391",
+          "landing_lng": "77.4969",
+          "landing_altitude": "711",
+          "landing_description": "East side landing area is limited and is in fields.\r\nWest side landing area is huge and is in fields."
+        }
+      }
+    },
+    {
+      "id": "9880",
+      "geometry": {
+        "coordinates": [
+          77.6853,
+          13.372
+        ]
+      },
+      "properties": {
+        "name": "Nandi Hills",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "1450",
+        "takeoff_description": "Bangalore(Karnataka). There are five launch sites that takes winds from S-SE-SW-N-NE-NW.\nSouth launch is a cliff launch & the surface is rocky.\nSE launch site is a large grassy slope.\nSW launch site is a tight launch.\nNE launch site is grassy with rocky outcrops.\nNW launch site is located on the adjoining hill called Nandi-2.It is a vast grassy,gentle slope.This site is toplandable.\nMore info on www.flynandi.com",
+        "landing_lat": "13.354",
+        "landing_lng": "77.686",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "9880",
+        "last_edit": "2023-02-17",
+        "pge_link": "http://www.paraglidingearth.com/?site=9880",
+        "ffvl_site_id": "0",
+        "flight_rules": "Please follow internationally accecpted paragliding rules.",
+        "going_there": "Nandi hills is located 70 kms due North of Bangalore.The best way to reach Nandihills is by\r\na car/taxi. \r\nGovt. buses also connect Nandihills from Bangalore bus station. \r\nOne could also reach Nandi hills by train-Bangalore-Chikkaballapur mail. Get off at Nandi railway station & take an autorickshaw (Tuk-tuk) to Nandihills.",
+        "comments": "We offer complete visiting pilot services, kindly email or call us fo our services.\r\nEmail:flynandi@gmail.com\r\nPhone: +919448225707 or +919980227550",
+        "weather": "Flying season:Oct-May. Fly conservatively... fly safe. Please choose the conditions to match your skill level. Weather website links available on our website www.flynandi.com .",
+        "landing": {
+          "site": "Nandi Hills",
+          "landing_name": "",
+          "landing_lat": "13.354",
+          "landing_lng": "77.686",
+          "landing_altitude": "975",
+          "landing_description": "Plenty of open fields all around the hills.However be very careful of power lines & fences. Please do not land in fields with crops. We have designated LZ's which facilitates easy retrieval.\r\nMore info on www.flynandi.com"
+        }
+      }
+    }
+  ]
+}

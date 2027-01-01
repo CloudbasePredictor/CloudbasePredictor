@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "15848",
+      "geometry": {
+        "coordinates": [
+          125.079,
+          5.9533
+        ]
+      },
+      "properties": {
+        "name": "safi ranch",
+        "place": "paragliding takeoff",
+        "countryCode": "ph",
+        "takeoff_altitude": "324",
+        "takeoff_description": "About 970feet ASL with multiple take-off site facing South-East facing Sarangani bay.  a combination of sea breeze and thermal wind condition.",
+        "landing_lat": "5.9486",
+        "landing_lng": "125.095",
+        "takeoff_parking_lat": "6.057",
+        "takeoff_parking_lng": "125.102",
+        "landing_parking_lat": "5.9483",
+        "landing_parking_lng": "125.093",
+        "N": "0",
+        "NE": "1",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "15848",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15848",
+        "ffvl_site_id": "0",
+        "flight_rules": "Airport is nearby about 20-30mins drive. Please observe 1500ft ceiling when there is a scheduled airplane arriving/departing.",
+        "going_there": "It is a private land operated by local pilots(Sarangani Paragliders Club). \r\nYou need to get registered in SPC to be able to access flysite.",
+        "comments": "SAFI Ranch--\r\n\r\nSafi Ranch airsports park, Municipality of Maasim, Sarangani Province. 20 minutes away from the airport of General Santos and about 25-minutes from the city. The park proves to be the largest airsports arena in the Philippines to date. paragliding soaring and great possibilities for thermal cross country flying because of its vast dry land in the surrounding the area. Dry and hot weather most of the year with a few days of rain in the months of July and August.\r\n\r\nThe launch area is flat with a gentle slope upon exiting the launch area. There are also several directions you may launch to favor the wind direction. \r\n\r\nGround handling is easy at both launch and landing zones. However for the more experienced pilots.\r\nImproved paved concrete road going up launch with the help of the local government units. Operated by the Sarangani Paragliders Club.",
+        "weather": "Maybe thermic and bumpy during the peak of Sun normally 9AM to 3PM'ish.",
+        "landing": {
+          "site": "safi ranch",
+          "landing_name": "",
+          "landing_lat": "5.9486",
+          "landing_lng": "125.095",
+          "landing_altitude": "71",
+          "landing_description": "plateu at 300 feet ASL"
+        }
+      }
+    }
+  ]
+}

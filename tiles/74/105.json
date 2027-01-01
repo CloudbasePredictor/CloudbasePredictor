@@ -1,0 +1,322 @@
+{
+  "features": [
+    {
+      "id": "10781",
+      "geometry": {
+        "coordinates": [
+          30.1675,
+          59.6988
+        ]
+      },
+      "properties": {
+        "name": "Mozhayka (severo-zapad)",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "141",
+        "takeoff_description": "",
+        "landing_lat": "59.7001",
+        "landing_lng": "30.1644",
+        "takeoff_parking_lat": "59.6991",
+        "takeoff_parking_lng": "30.1678",
+        "landing_parking_lat": "59.6976",
+        "landing_parking_lng": "30.1696",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "10781",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10781",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Because of the proximity to the airport Pulkovo, maximum flight altitude 300 meters!!!",
+        "weather": "",
+        "landing": {
+          "site": "Mozhayka (severo-zapad)",
+          "landing_name": "",
+          "landing_lat": "59.7001",
+          "landing_lng": "30.1644",
+          "landing_altitude": "108",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "17104",
+      "geometry": {
+        "coordinates": [
+          31.4322,
+          59.8687
+        ]
+      },
+      "properties": {
+        "name": "Putilovo",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "51",
+        "takeoff_description": "",
+        "landing_lat": "59.871",
+        "landing_lng": "31.4281",
+        "takeoff_parking_lat": "59.8677",
+        "takeoff_parking_lng": "31.4326",
+        "landing_parking_lat": "59.8675",
+        "landing_parking_lng": "31.4312",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17104",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17104",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Perfect weather and the weak North-North-West wind in the summer and mild in winter. Sometimes turbulent because of the proximity of lake Ladoga. Not for beginners.",
+        "weather": "",
+        "landing": {
+          "site": "Putilovo",
+          "landing_name": "",
+          "landing_lat": "59.871",
+          "landing_lng": "31.4281",
+          "landing_altitude": "22",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "17110",
+      "geometry": {
+        "coordinates": [
+          30.9766,
+          58.1968
+        ]
+      },
+      "properties": {
+        "name": "Ilmen",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "27",
+        "takeoff_description": "",
+        "landing_lat": "58.196",
+        "landing_lng": "30.9804",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17110",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17110",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Ilmen",
+          "landing_name": "",
+          "landing_lat": "58.196",
+          "landing_lng": "30.9804",
+          "landing_altitude": "27",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "17133",
+      "geometry": {
+        "coordinates": [
+          31.8789,
+          59.9203
+        ]
+      },
+      "properties": {
+        "name": "Ratnica",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "58",
+        "takeoff_description": "",
+        "landing_lat": "59.9223",
+        "landing_lng": "31.872",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "1",
+        "SE": "1",
+        "S": "1",
+        "SW": "1",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "17133",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17133",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Ratnica",
+          "landing_name": "",
+          "landing_lat": "59.9223",
+          "landing_lng": "31.872",
+          "landing_altitude": "48",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "18172",
+      "geometry": {
+        "coordinates": [
+          30.1186,
+          59.6924
+        ]
+      },
+      "properties": {
+        "name": "Orekhovaya gora (Avrora)",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "115",
+        "takeoff_description": "Start not simple. Limited relief and height. Trees, a fence, a transmission line. Not for beginners!",
+        "landing_lat": "59.6917",
+        "landing_lng": "30.1236",
+        "takeoff_parking_lat": "59.6928",
+        "takeoff_parking_lng": "30.1201",
+        "landing_parking_lat": "59.6928",
+        "landing_parking_lng": "30.1203",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "18172",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18172",
+        "ffvl_site_id": "0",
+        "flight_rules": "Because of the proximity to the airport Pulkovo, maximum flight altitude 300 meters!!!",
+        "going_there": "",
+        "comments": "Well for flights. Depending on the wind direction can accommodate quite a lot of wings. In termals can be firmly of the buildings for the start and large fields before the start. Not to fly in the maximum wind! Deflate nowhere!",
+        "weather": "",
+        "landing": {
+          "site": "Orekhovaya gora (Avrora)",
+          "landing_name": "",
+          "landing_lat": "59.6917",
+          "landing_lng": "30.1236",
+          "landing_altitude": "100",
+          "landing_description": "Trees, a fence, a transmission line. Not for beginners!"
+        }
+      }
+    },
+    {
+      "id": "19731",
+      "geometry": {
+        "coordinates": [
+          30.1866,
+          59.6994
+        ]
+      },
+      "properties": {
+        "name": "Mozhayka (yugo-vostok)",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "129",
+        "takeoff_description": "",
+        "landing_lat": "59.699",
+        "landing_lng": "30.1881",
+        "takeoff_parking_lat": "59.6992",
+        "takeoff_parking_lng": "30.1858",
+        "landing_parking_lat": "59.6991",
+        "landing_parking_lng": "30.1858",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "19731",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19731",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Because of the proximity to the airport Pulkovo, maximum flight altitude 300 meters!!!",
+        "weather": "",
+        "landing": {
+          "site": "Mozhayka (yugo-vostok)",
+          "landing_name": "",
+          "landing_lat": "59.699",
+          "landing_lng": "30.1881",
+          "landing_altitude": "119",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

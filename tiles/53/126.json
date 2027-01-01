@@ -1,0 +1,192 @@
+{
+  "features": [
+    {
+      "id": "13208",
+      "geometry": {
+        "coordinates": [
+          73.8183,
+          17.897
+        ]
+      },
+      "properties": {
+        "name": "Khingar",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "1174",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "13208",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=13208",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "16150",
+      "geometry": {
+        "coordinates": [
+          73.8337,
+          17.8172
+        ]
+      },
+      "properties": {
+        "name": "Marli",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "1094",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16150",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16150",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "17512",
+      "geometry": {
+        "coordinates": [
+          73.8043,
+          17.9338
+        ]
+      },
+      "properties": {
+        "name": "Panchgani",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "1218",
+        "takeoff_description": "Coords not really correct...",
+        "landing_lat": "17.9338",
+        "landing_lng": "73.8043",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "17512",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17512",
+        "ffvl_site_id": "0",
+        "flight_rules": "Flying licence required/ Tandem NOT allowed\r\n>> http://ravinehotel.com/para-gliding.php",
+        "going_there": "panchgani thapa",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Panchgani",
+          "landing_name": "",
+          "landing_lat": "17.9338",
+          "landing_lng": "73.8043",
+          "landing_altitude": "1218",
+          "landing_description": "TOP-landing can be done with 'mild' winds.\r\nBut many incidents/ accidents have happend while pilots attempted to topland in inadequate\r\nconditions!! If in any doubt: land 'below'."
+        }
+      }
+    },
+    {
+      "id": "9251",
+      "geometry": {
+        "coordinates": [
+          73.8316,
+          17.9435
+        ]
+      },
+      "properties": {
+        "name": "Harisson\\'s Folly",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "1100",
+        "takeoff_description": "Panchgani(Maharashtra). Harison's Folley. Motorable access. Nearly 1000 ft heigh. Lots of flat ground for top landing even for student pilots. Flyable with westerly winds.Great",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "2",
+        "SE": "1",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "9251",
+        "last_edit": "2023-02-17",
+        "pge_link": "http://www.paraglidingearth.com/?site=9251",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Nearest City Pune.(1&1/2 hour drive)\r\ninternational airports - Mumbai (4 hrs drive)",
+        "comments": "Harrison'folly the take of point is accessable by road & is 2 minutes drive from the small hill-station town called PANCHGANI near Mahabaleshwar - Maharashtra - India.\r\nPilot friendly! Dynamic lift + thermals. Air time builder for novice pilots.Great flying weather. Season lasts from Nov to Febn",
+        "weather": ""
+      }
+    }
+  ]
+}

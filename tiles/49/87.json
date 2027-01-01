@@ -1,0 +1,155 @@
+{
+  "features": [
+    {
+      "id": "19809",
+      "geometry": {
+        "coordinates": [
+          -5.6067,
+          9.5504
+        ]
+      },
+      "properties": {
+        "name": "Lataha",
+        "place": "paragliding takeoff",
+        "countryCode": "ci",
+        "takeoff_altitude": "563",
+        "takeoff_description": "Rock outcrops approximately 200 meters higher than the  LZ.",
+        "landing_lat": "9.5435",
+        "landing_lng": "-5.6072",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "39.9922",
+        "landing_parking_lng": "-3.9052",
+        "N": "0",
+        "NE": "1",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "19809",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19809",
+        "ffvl_site_id": "0",
+        "flight_rules": "N/A",
+        "going_there": "Lataha is about 12 km from Korhogo where there is a local airport where one can fly every day of the week from Abidjan the economic Centre for Cote d'Ivoire. Once in Korhogo there are taxis reasonably priced that can haul you to the different flying sights. The general population of the region are quite used to seeing paragliding activity and tend to be very friendly and helpful.",
+        "comments": "",
+        "weather": "Thunder storms.",
+        "landing": {
+          "site": "Lataha",
+          "landing_name": "",
+          "landing_lat": "9.5435",
+          "landing_lng": "-5.6072",
+          "landing_altitude": "396",
+          "landing_description": "Any number of bare spots between fields or in fields at certain times of the year."
+        }
+      }
+    },
+    {
+      "id": "21333",
+      "geometry": {
+        "coordinates": [
+          -5.65038,
+          9.45154
+        ]
+      },
+      "properties": {
+        "name": "Mont Korhogo",
+        "place": "paragliding takeoff",
+        "countryCode": "ci",
+        "takeoff_altitude": "537",
+        "takeoff_description": "Plusieurs possibilités au sommet. Attention au lignes sur les roches.",
+        "landing_lat": "9.44428",
+        "landing_lng": "-5.64631",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "1",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21333",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21333",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "A pied",
+        "comments": "Si les éperviers sont présents cela veux dire qu'il y a des bonnes thermiques.",
+        "weather": "",
+        "landing": {
+          "site": "Mont Korhogo",
+          "landing_name": "Téguéré",
+          "landing_lat": "9.44428",
+          "landing_lng": "-5.64631",
+          "landing_altitude": "401",
+          "landing_description": "Terrain de football à côté d'un petit camp militaire. Les gens sont très cool et accueillants."
+        }
+      }
+    },
+    {
+      "id": "22096",
+      "geometry": {
+        "coordinates": [
+          -5.02367,
+          9.66963
+        ]
+      },
+      "properties": {
+        "name": "Petinagpou",
+        "place": "paragliding takeoff",
+        "countryCode": "ci",
+        "takeoff_altitude": "599",
+        "takeoff_description": "Avec un vent SO, S et SE ca marche",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22096",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22096",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "A pied environ 1 heure.",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

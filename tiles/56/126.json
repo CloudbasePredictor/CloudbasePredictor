@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "11133",
+      "geometry": {
+        "coordinates": [
+          73.5158,
+          22.4702
+        ]
+      },
+      "properties": {
+        "name": "Pavagadh",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "644",
+        "takeoff_description": "Near Vadodara(Gujarat)\nSite elevation: 644m ASL\nFacing: East\nGPS Co-ordinates (UTM):\n43 Q 347318 m E 2485715 m N",
+        "landing_lat": "22.4713",
+        "landing_lng": "73.5172",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "11133",
+        "last_edit": "2023-02-17",
+        "pge_link": "http://www.paraglidingearth.com/?site=11133",
+        "ffvl_site_id": "0",
+        "flight_rules": "No governing body yet",
+        "going_there": "50 km from Vadodara, Gujarat, INDIA",
+        "comments": "Newly discovered site",
+        "weather": "",
+        "landing": {
+          "site": "Pavagadh",
+          "landing_name": "",
+          "landing_lat": "22.4713",
+          "landing_lng": "73.5172",
+          "landing_altitude": "240",
+          "landing_description": "240 m ASL"
+        }
+      }
+    }
+  ]
+}

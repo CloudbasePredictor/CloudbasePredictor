@@ -1,0 +1,102 @@
+{
+  "features": [
+    {
+      "id": "19239",
+      "geometry": {
+        "coordinates": [
+          56.7233,
+          52.1412
+        ]
+      },
+      "properties": {
+        "name": "Tazlarovo",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "406",
+        "takeoff_description": "",
+        "landing_lat": "52.134",
+        "landing_lng": "56.7185",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "19239",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19239",
+        "ffvl_site_id": "0",
+        "flight_rules": "no",
+        "going_there": "Car",
+        "comments": "",
+        "weather": "no",
+        "landing": {
+          "site": "Tazlarovo",
+          "landing_name": "",
+          "landing_lat": "52.134",
+          "landing_lng": "56.7185",
+          "landing_altitude": "194",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "23792",
+      "geometry": {
+        "coordinates": [
+          56.0991,
+          53.5545
+        ]
+      },
+      "properties": {
+        "name": "Shikhan",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "398",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "23792",
+        "last_edit": "2025-06-10",
+        "pge_link": "http://www.paraglidingearth.com/?site=23792",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

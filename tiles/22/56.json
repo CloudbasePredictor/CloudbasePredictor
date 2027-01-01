@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "19579",
+      "geometry": {
+        "coordinates": [
+          -67.5591,
+          -45.946
+        ]
+      },
+      "properties": {
+        "name": "Rada Tilly",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "148",
+        "takeoff_description": "",
+        "landing_lat": "-45.9383",
+        "landing_lng": "-67.5568",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "1",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19579",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19579",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "just take the road to 'punta del marquez', and when you are on the top of the hill, you will see the take off place",
+        "comments": "",
+        "weather": "Only fly with Eeast Wind (NNE to NEE)",
+        "landing": {
+          "site": "Rada Tilly",
+          "landing_name": "",
+          "landing_lat": "-45.9383",
+          "landing_lng": "-67.5568",
+          "landing_altitude": "1",
+          "landing_description": "suitable for top landing, or just go to the beach"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "23453",
+      "geometry": {
+        "coordinates": [
+          84.5472,
+          49.1172
+        ]
+      },
+      "properties": {
+        "name": "Kokterek",
+        "place": "paragliding takeoff",
+        "countryCode": "kz",
+        "takeoff_altitude": "1221",
+        "takeoff_description": "null",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23453",
+        "last_edit": "2024-02-27",
+        "pge_link": "http://www.paraglidingearth.com/?site=23453",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

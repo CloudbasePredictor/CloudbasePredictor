@@ -1,0 +1,314 @@
+{
+  "features": [
+    {
+      "id": "10882",
+      "geometry": {
+        "coordinates": [
+          -75.4668,
+          45.4522
+        ]
+      },
+      "properties": {
+        "name": "Ottawa paragliding school",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "88",
+        "takeoff_description": "SCooter Towing",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10882",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10882",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Exit Ines from the 417 go all the way to ines and trim rd take a R pass the farm on your Left , the towing field its on your left after the farm",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "14092",
+      "geometry": {
+        "coordinates": [
+          -75.962,
+          45.5298
+        ]
+      },
+      "properties": {
+        "name": "LaFramboise",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "328",
+        "takeoff_description": "Nice cliff take off on the stone; place for one paragliding at a time for inflation ;",
+        "landing_lat": "45.5226",
+        "landing_lng": "-75.9681",
+        "takeoff_parking_lat": "45.5167",
+        "takeoff_parking_lng": "-75.9677",
+        "landing_parking_lat": "45.5162",
+        "landing_parking_lng": "-75.9668",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14092",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14092",
+        "ffvl_site_id": "0",
+        "flight_rules": "please don't fly over the farm where they raise horses ;  don't land in the second field at you right, the farmer isn't friendly !",
+        "going_there": "From Gatineau take the 148 north for about 30 minutes; right turn to chemin Cregheur; at .4km on your left you find a small parking lot; be careful don't leave your gears or other stuff in your car !",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "LaFramboise",
+          "landing_name": "",
+          "landing_lat": "45.5226",
+          "landing_lng": "-75.9681",
+          "landing_altitude": "101",
+          "landing_description": "There is a large field huge between the parking lot and the montain;"
+        }
+      }
+    },
+    {
+      "id": "15447",
+      "geometry": {
+        "coordinates": [
+          -75.9772,
+          45.5318
+        ]
+      },
+      "properties": {
+        "name": "Luskville Ouest",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "305",
+        "takeoff_description": "",
+        "landing_lat": "45.5227",
+        "landing_lng": "-75.9681",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15447",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15447",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Luskville Ouest",
+          "landing_name": "",
+          "landing_lat": "45.5227",
+          "landing_lng": "-75.9681",
+          "landing_altitude": "101",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "19410",
+      "geometry": {
+        "coordinates": [
+          -75.8806,
+          45.9275
+        ]
+      },
+      "properties": {
+        "name": "Mont Ste-Marie (MSM) South",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "348",
+        "takeoff_description": "Large take off oriented south, south west and west from a cliff.",
+        "landing_lat": "45.9252",
+        "landing_lng": "-75.8901",
+        "takeoff_parking_lat": "45.9275",
+        "takeoff_parking_lng": "-75.8806",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "19410",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19410",
+        "ffvl_site_id": "0",
+        "flight_rules": "Contact local pilot before going to fly and be a member of HPAC with a valid insurance.",
+        "going_there": "take 105 direction Maniwaki, turn right to Lac Ste-Marie, then turn right on Ryanville road",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Mont Ste-Marie (MSM) South",
+          "landing_name": "",
+          "landing_lat": "45.9252",
+          "landing_lng": "-75.8901",
+          "landing_altitude": "146",
+          "landing_description": "Large field between the road and the lake"
+        }
+      }
+    },
+    {
+      "id": "19550",
+      "geometry": {
+        "coordinates": [
+          -75.8767,
+          45.9344
+        ]
+      },
+      "properties": {
+        "name": "Mont Ste-Marie (MSM) West",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "399",
+        "takeoff_description": "place for one wing at a time\r\nIn front of a rock cliff",
+        "landing_lat": "45.9331",
+        "landing_lng": "-75.8894",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "19550",
+        "last_edit": "2023-02-21",
+        "pge_link": "http://www.paraglidingearth.com/?site=19550",
+        "ffvl_site_id": "0",
+        "flight_rules": "must be a member of ACVL and contact a member of Go free fly\r\nno problem till 6000 feet",
+        "going_there": "Take the 105 to Lac Ste-Marie and follow directions to Mont Ste-Marie parking lot",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Mont Ste-Marie (MSM) West",
+          "landing_name": "",
+          "landing_lat": "45.9331",
+          "landing_lng": "-75.8894",
+          "landing_altitude": "143",
+          "landing_description": "land beside a golf course in front of chemin de Ryanville"
+        }
+      }
+    },
+    {
+      "id": "9837",
+      "geometry": {
+        "coordinates": [
+          -75.6718,
+          45.3941
+        ]
+      },
+      "properties": {
+        "name": "carlosparaglideclub",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "60",
+        "takeoff_description": "BY carlosparaglide scootertow",
+        "landing_lat": "45.3945",
+        "landing_lng": "-75.6731",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "9837",
+        "last_edit": "2021-04-28",
+        "pge_link": "http://www.paraglidingearth.com/?site=9837",
+        "ffvl_site_id": "0",
+        "flight_rules": "contac carlos 6137966986",
+        "going_there": "carr 20min out of ottawa E",
+        "comments": "new site , nice for towing flys",
+        "weather": "",
+        "landing": {
+          "site": "carlosparaglideclub",
+          "landing_name": "",
+          "landing_lat": "45.3945",
+          "landing_lng": "-75.6731",
+          "landing_altitude": "58",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

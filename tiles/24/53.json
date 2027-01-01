@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "18829",
+      "geometry": {
+        "coordinates": [
+          -73.8428,
+          -41.3036
+        ]
+      },
+      "properties": {
+        "name": "Llico Bajo",
+        "place": "paragliding takeoff",
+        "countryCode": "cl",
+        "takeoff_altitude": "53",
+        "takeoff_description": "",
+        "landing_lat": "-41.3044",
+        "landing_lng": "-73.8433",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18829",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18829",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Llico Bajo",
+          "landing_name": "",
+          "landing_lat": "-41.3044",
+          "landing_lng": "-73.8433",
+          "landing_altitude": "14",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

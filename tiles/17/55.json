@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "11216",
+      "geometry": {
+        "coordinates": [
+          -68.2221,
+          -54.8026
+        ]
+      },
+      "properties": {
+        "name": "Playa Larga",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "54",
+        "takeoff_description": "Walk 100m back along the road and turn right up a wide track, crossing a small fence. Follow the ridge line up to an obvious take off place with a streamer from the local club.",
+        "landing_lat": "-54.8051",
+        "landing_lng": "-68.2213",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "11216",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11216",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Head East out of Ushuaia on the coastal road. The hill is visible from the whole of the bay and the parking place is clearly marked as the site is popular for campers, barbecues etc.",
+        "comments": "",
+        "weather": "Wind is very changable. Seek local advise (it is the Southern most city in the world!)",
+        "landing": {
+          "site": "Playa Larga",
+          "landing_name": "",
+          "landing_lat": "-54.8051",
+          "landing_lng": "-68.2213",
+          "landing_altitude": "6",
+          "landing_description": "On the beach or grassy fields next to it."
+        }
+      }
+    }
+  ]
+}

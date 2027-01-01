@@ -1,0 +1,184 @@
+{
+  "features": [
+    {
+      "id": "10574",
+      "geometry": {
+        "coordinates": [
+          54.6973,
+          24.1636
+        ]
+      },
+      "properties": {
+        "name": "Wathba Hill",
+        "place": "paragliding takeoff",
+        "countryCode": "ae",
+        "takeoff_altitude": "73",
+        "takeoff_description": "Any direction",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "1",
+        "E": "1",
+        "SE": "2",
+        "S": "1",
+        "SW": "1",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10574",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10574",
+        "ffvl_site_id": "0",
+        "flight_rules": "non regulated yet. Around 10miles approach path of military air base. Themalling no allowed AT ALL. stay close to the ridge to avoid an unpleasant iron bird surprises...",
+        "going_there": "30min drive from Abu Dhabi or 1:30min from Dubai",
+        "comments": "This man-made hill is made of sands of flattened dunes.",
+        "weather": "Winds tend to pick up very quickly out here. Flyable wind window is between 18kph to 25kph. Take off is unconventional, lots of glider control and quick responses required in order not to lose any skin....:)"
+      }
+    },
+    {
+      "id": "11256",
+      "geometry": {
+        "coordinates": [
+          55.8137,
+          25.0679
+        ]
+      },
+      "properties": {
+        "name": "Jebel Fayah",
+        "place": "paragliding takeoff",
+        "countryCode": "ae",
+        "takeoff_altitude": "168",
+        "takeoff_description": "150m-200m MSL. Sanddune in front of Jebel Faya. NW direction (310 degrees).",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "11256",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11256",
+        "ffvl_site_id": "0",
+        "flight_rules": "MAX Altitude of 1500ft MSL or 500m MSL!!! the flying site is in the final approach of Dubai and Sharjah Int. Airport. \r\nit's IMPORTANT to follow the altitude restrictions!!",
+        "going_there": "take the road E611 from Dubai to Northern Emirates. Take the exit with the sign (Kalba, Eastern Region, Siyouh). it will be the Maleha road (E102). follow this road for around 18km. then take the exit to Batayhe, Mahafiz, Ibn Rasheed. In the rondabout just go right to Mahafiz. follow this road (S149) for 4.5km. take the next road to the left and follow this road for 11km. on the left side you can see the sanddune. take the gravel road to the bottom of the dune.",
+        "comments": "normaly it's good to fly after around 3pm.\r\n\r\nto have an idea about the weather condition there you can call Sharjah ATIS (Automatic Terminal Information Service). +971 6 508 49 99. Sharjah Int. Airport is just 35km away.\r\n\r\nthe reported wind should be somewhere between 280-340 degrees, 8-11kts)\r\n\r\nbest condition to fly there is, when the wind at the bottom of the sanddune is around 5-10km/h.\r\n\r\nbe aware of altitude restrictions. sensitive area because the flying site is in the approach to Dubai and Sharjah Int. Airport.",
+        "weather": "-strong wind condition or sandstorm\r\n-sometimes the wind is from the side. be careful with rotors around the cliff\r\n-the wind can be very strong at higher altitude."
+      }
+    },
+    {
+      "id": "12039",
+      "geometry": {
+        "coordinates": [
+          54.5271,
+          24.096
+        ]
+      },
+      "properties": {
+        "name": "Surami Dune",
+        "place": "paragliding takeoff",
+        "countryCode": "ae",
+        "takeoff_altitude": "68",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "12039",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12039",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo\r\n\r\nPrivate property, no access without permission or invite from owner. Only flyable South wind which is quite rare....",
+        "weather": ""
+      }
+    },
+    {
+      "id": "12483",
+      "geometry": {
+        "coordinates": [
+          55.8354,
+          25.1465
+        ]
+      },
+      "properties": {
+        "name": "Fossil Rock",
+        "place": "paragliding takeoff",
+        "countryCode": "ae",
+        "takeoff_altitude": "311",
+        "takeoff_description": "From the aeolian dune buttressing the mountain",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "12483",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12483",
+        "ffvl_site_id": "0",
+        "flight_rules": "Maximum altitude of 1500ft AMSL or 500m AMSL!!! The flying site is in the final approach of Dubai and Sharjah airports.",
+        "going_there": "",
+        "comments": "Initialy imported from International Leonardo. This site is the northern extension of the Jebel Fayah Range.",
+        "weather": ""
+      }
+    }
+  ]
+}

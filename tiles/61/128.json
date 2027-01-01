@@ -1,0 +1,290 @@
+{
+  "features": [
+    {
+      "id": "12059",
+      "geometry": {
+        "coordinates": [
+          77.2238,
+          32.3569
+        ]
+      },
+      "properties": {
+        "name": "rohtang",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "3584",
+        "takeoff_description": "",
+        "landing_lat": "32.3485",
+        "landing_lng": "77.2167",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "12059",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12059",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "rohtang",
+          "landing_name": "",
+          "landing_lat": "32.3485",
+          "landing_lng": "77.2167",
+          "landing_altitude": "3327",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "12870",
+      "geometry": {
+        "coordinates": [
+          77.184,
+          32.1275
+        ]
+      },
+      "properties": {
+        "name": "Hallan",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "2387",
+        "takeoff_description": "Nice TO around noon when wind valley starts",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "32.1227",
+        "takeoff_parking_lng": "77.1915",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "12870",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12870",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Easy walk from Hallan (25 minutes / 180 m eight difference)",
+        "comments": "initially imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "15561",
+      "geometry": {
+        "coordinates": [
+          77.148,
+          32.1825
+        ]
+      },
+      "properties": {
+        "name": "saurkundi thatch",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "3339",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "15561",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15561",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Maps for Thermocompass http://thermocompass.nethouse.me/page/19190\r\n==============================================================",
+        "weather": ""
+      }
+    },
+    {
+      "id": "16699",
+      "geometry": {
+        "coordinates": [
+          77.3698,
+          32.038
+        ]
+      },
+      "properties": {
+        "name": "parvati",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "3177",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "16699",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16699",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "22253",
+      "geometry": {
+        "coordinates": [
+          77.1556,
+          32.3142
+        ]
+      },
+      "properties": {
+        "name": "Solang",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "2484",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22253",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22253",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "6789",
+      "geometry": {
+        "coordinates": [
+          76.7445,
+          32.0598
+        ]
+      },
+      "properties": {
+        "name": "Billing - Bir",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "2428",
+        "takeoff_description": "Bir(Himachal Pradesh) is at the foothills of Dhauladhar mountains. Billing takeoff(~2400M) is about 45 minutes drive from Bir Tibetan Colony (taxi stand). (INR 700 as of 2023). There is a trail to the launch starting from the check-post, about 4 km.\n\nThe launch options include east, south and west facing. There are mainly 2 cross-country flying seasons, Oct-November and March-May. Tandem operations and short flights are possible from mid-September to mid-July.\n\nSite weather station: https://ws.paraguide.in",
+        "landing_lat": "32.0423",
+        "landing_lng": "76.7084",
+        "takeoff_parking_lat": "32.0594",
+        "takeoff_parking_lng": "76.744",
+        "landing_parking_lat": "32.0412",
+        "landing_parking_lng": "76.7099",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "6789",
+        "last_edit": "2024-03-07",
+        "pge_link": "http://www.paraglidingearth.com/?site=6789",
+        "ffvl_site_id": "0",
+        "flight_rules": "SPOT and VHF Radio,\r\nhttp://international.findmespot.com/\r\n\r\nAlways share your flight plans with someone.",
+        "going_there": "There are three options to travel from New Delhi to Bir.\n\nBy Air: IGIA New Delhi to Gaggal Airport (Kangra, near Dharamsala) and then taxi or bus to Bir Tibetan Colony. Taxi from Kangra Airport is INR1800 as of 2018.\n\nBy Train: Delhi to Pathankot, then taxi or bus to Bir Tibetan Colony.\n\nBy A/C Bus (HRTC): Delhi ISBT NE Basement to Baijnath.\n\nhttp://www.hrtc.gov.in/hrtctickets/Availability.aspx",
+        "comments": "Billing is the takeoff and Bir the local village/place to stay/landing zone.\nIt's heaven for cross country flying and vol-bivouac.\n==============================================\nMaps for Thermocompass http://thermocompass.nethouse.me/page/19190\n==============================================",
+        "weather": ":/",
+        "landing": {
+          "site": "Billing - Bir",
+          "landing_name": "",
+          "landing_lat": "32.0423",
+          "landing_lng": "76.7084",
+          "landing_altitude": "1410",
+          "landing_description": "The official landing zone is at the edge of Bir Tibetan Colony at ~1400M. It is also known as sunset ground."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "19470",
+      "geometry": {
+        "coordinates": [
+          -41.969,
+          -22.4154
+        ]
+      },
+      "properties": {
+        "name": "Pote (RJ)",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "118",
+        "takeoff_description": "Low height takeoff, but extreme potential.\r\nTakeoff from 115 meters and get about 1500 meters.\r\n\r\nE / SE / N / NE",
+        "landing_lat": "-22.4147",
+        "landing_lng": "-41.966",
+        "takeoff_parking_lat": "-22.4144",
+        "takeoff_parking_lng": "-41.9658",
+        "landing_parking_lat": "-22.4144",
+        "landing_parking_lng": "-41.9658",
+        "N": "1",
+        "NE": "2",
+        "E": "2",
+        "SE": "1",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "19470",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19470",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Pote (RJ)",
+          "landing_name": "",
+          "landing_lat": "-22.4147",
+          "landing_lng": "-41.966",
+          "landing_altitude": "31",
+          "landing_description": "Big and open"
+        }
+      }
+    },
+    {
+      "id": "7113",
+      "geometry": {
+        "coordinates": [
+          -41.9378,
+          -22.806
+        ]
+      },
+      "properties": {
+        "name": "Buzios -rampa da Serra das Emerencias (RJ)",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "171",
+        "takeoff_description": "Space for 2 simutaneos TOs.",
+        "landing_lat": "-22.8051",
+        "landing_lng": "-41.9308",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "7113",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7113",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "4WD recommended",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Buzios -rampa da Serra das Emerencias (RJ)",
+          "landing_name": "Praia do Tucuns",
+          "landing_lat": "-22.8051",
+          "landing_lng": "-41.9308",
+          "landing_altitude": "0",
+          "landing_description": "or anywhere along the beach"
+        }
+      }
+    }
+  ]
+}

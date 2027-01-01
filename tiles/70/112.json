@@ -1,0 +1,428 @@
+{
+  "features": [
+    {
+      "id": "11620",
+      "geometry": {
+        "coordinates": [
+          45.7535,
+          51.6851
+        ]
+      },
+      "properties": {
+        "name": "Rohmanka",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "241",
+        "takeoff_description": "",
+        "landing_lat": "51.6823",
+        "landing_lng": "45.7542",
+        "takeoff_parking_lat": "51.6851",
+        "takeoff_parking_lng": "45.7548",
+        "landing_parking_lat": "51.6825",
+        "landing_parking_lng": "45.7555",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "11620",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11620",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Rohmanka",
+          "landing_name": "",
+          "landing_lat": "51.6823",
+          "landing_lng": "45.7542",
+          "landing_altitude": "166",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "11621",
+      "geometry": {
+        "coordinates": [
+          45.7009,
+          51.2349
+        ]
+      },
+      "properties": {
+        "name": "Sinenkie",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "202",
+        "takeoff_description": "",
+        "landing_lat": "51.2378",
+        "landing_lng": "45.7001",
+        "takeoff_parking_lat": "51.2368",
+        "takeoff_parking_lng": "45.705",
+        "landing_parking_lat": "51.2382",
+        "landing_parking_lng": "45.7081",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "11621",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11621",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Sinenkie",
+          "landing_name": "",
+          "landing_lat": "51.2378",
+          "landing_lng": "45.7001",
+          "landing_altitude": "144",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "11622",
+      "geometry": {
+        "coordinates": [
+          45.7581,
+          51.2043
+        ]
+      },
+      "properties": {
+        "name": "Sinenkie 2",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "192",
+        "takeoff_description": "",
+        "landing_lat": "51.2047",
+        "landing_lng": "45.7505",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "11622",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11622",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Sinenkie 2",
+          "landing_name": "",
+          "landing_lat": "51.2047",
+          "landing_lng": "45.7505",
+          "landing_altitude": "176",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "11623",
+      "geometry": {
+        "coordinates": [
+          45.6999,
+          50.8166
+        ]
+      },
+      "properties": {
+        "name": "Zolotoe-Suvorovo",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "210",
+        "takeoff_description": "",
+        "landing_lat": "50.8135",
+        "landing_lng": "45.6932",
+        "takeoff_parking_lat": "50.8198",
+        "takeoff_parking_lng": "45.6993",
+        "landing_parking_lat": "50.8265",
+        "landing_parking_lng": "45.6897",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "2",
+        "S": "0",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "11623",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11623",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Zolotoe-Suvorovo",
+          "landing_name": "",
+          "landing_lat": "50.8135",
+          "landing_lng": "45.6932",
+          "landing_altitude": "101",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "11624",
+      "geometry": {
+        "coordinates": [
+          45.9809,
+          51.552
+        ]
+      },
+      "properties": {
+        "name": "Strelka and Strelbiche",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "262",
+        "takeoff_description": "",
+        "landing_lat": "51.548",
+        "landing_lng": "45.9825",
+        "takeoff_parking_lat": "51.551",
+        "takeoff_parking_lng": "45.9783",
+        "landing_parking_lat": "51.5506",
+        "landing_parking_lng": "45.9771",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "11624",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11624",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Strelka and Strelbiche",
+          "landing_name": "",
+          "landing_lat": "51.548",
+          "landing_lng": "45.9825",
+          "landing_altitude": "167",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "15177",
+      "geometry": {
+        "coordinates": [
+          45.7107,
+          50.8337
+        ]
+      },
+      "properties": {
+        "name": "Suvorovo",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "191",
+        "takeoff_description": "1",
+        "landing_lat": "50.836",
+        "landing_lng": "45.7146",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "15177",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15177",
+        "ffvl_site_id": "0",
+        "flight_rules": "1",
+        "going_there": "1",
+        "comments": "1",
+        "weather": "1",
+        "landing": {
+          "site": "Suvorovo",
+          "landing_name": "",
+          "landing_lat": "50.836",
+          "landing_lng": "45.7146",
+          "landing_altitude": "124",
+          "landing_description": "1"
+        }
+      }
+    },
+    {
+      "id": "15178",
+      "geometry": {
+        "coordinates": [
+          45.6724,
+          50.5989
+        ]
+      },
+      "properties": {
+        "name": "Durman Gora",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "181",
+        "takeoff_description": "1",
+        "landing_lat": "50.6007",
+        "landing_lng": "45.6763",
+        "takeoff_parking_lat": "50.5993",
+        "takeoff_parking_lng": "45.6686",
+        "landing_parking_lat": "50.5962",
+        "landing_parking_lng": "45.6743",
+        "N": "0",
+        "NE": "2",
+        "E": "1",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "15178",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15178",
+        "ffvl_site_id": "0",
+        "flight_rules": "1",
+        "going_there": "1",
+        "comments": "1",
+        "weather": "1",
+        "landing": {
+          "site": "Durman Gora",
+          "landing_name": "",
+          "landing_lat": "50.6007",
+          "landing_lng": "45.6763",
+          "landing_altitude": "113",
+          "landing_description": "1"
+        }
+      }
+    },
+    {
+      "id": "7417",
+      "geometry": {
+        "coordinates": [
+          45.793,
+          51.4368
+        ]
+      },
+      "properties": {
+        "name": "Budaniha",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "232",
+        "takeoff_description": "",
+        "landing_lat": "51.4347",
+        "landing_lng": "45.7917",
+        "takeoff_parking_lat": "51.4367",
+        "takeoff_parking_lng": "45.7946",
+        "landing_parking_lat": "51.4367",
+        "landing_parking_lng": "45.7957",
+        "N": "2",
+        "NE": "1",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "7417",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7417",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Budaniha",
+          "landing_name": "",
+          "landing_lat": "51.4347",
+          "landing_lng": "45.7917",
+          "landing_altitude": "182",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

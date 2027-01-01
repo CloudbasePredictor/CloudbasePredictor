@@ -1,0 +1,473 @@
+{
+  "features": [
+    {
+      "id": "10581",
+      "geometry": {
+        "coordinates": [
+          1.63459,
+          41.6635
+        ]
+      },
+      "properties": {
+        "name": "Las Mallolas",
+        "place": "paragliding takeoff",
+        "countryCode": "es",
+        "takeoff_altitude": "779",
+        "takeoff_description": "Pretty straightforward, but reverse launching mandatory. Beware of the small bushes when preinflating your wing.",
+        "landing_lat": "41.658",
+        "landing_lng": "1.636",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10581",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10581",
+        "ffvl_site_id": "0",
+        "flight_rules": "Due to the approach for toplanding, priorities are reversed : you have to give priority to the one who has terrain on the left.",
+        "going_there": "From Barcelona, take A2 direction Lleida.\r\nAfter Igualada, take exit 545 to Calaf, and follow that direction (turn left just after the exit).\r\nAfter a while, you'll be climbing the hill with all the windmills. At the top, on your right, there's a dirtroad. Follow it untill you see a small cross in stone on the edge of the hill, the take off is there, park near the windmill.",
+        "comments": "Site used mostly from May to October, when the marine breeze enters at the end of the day.\r\nHowever, with meteo wind from the south, it may work other periods of the year, but chances are smaller.\r\nEasy to see with all the windmills.",
+        "weather": "You have to fly with wind from S or SW. Wind can be too strong to fly.",
+        "landing": {
+          "site": "Las Mallolas",
+          "landing_name": "",
+          "landing_lat": "41.658",
+          "landing_lng": "1.636",
+          "landing_altitude": "579",
+          "landing_description": "Top landing possible and recommended, but following this approach : you have to come from the west, i.e. have the windmills on your left, fly over the takeoff which should be then on your right, make a U turn and then land. \r\nDespite what you may think, there are no turbulences at all, and toplanding is usually nice and easy.\r\n\r\nIf top landing is not possible (not enough wind), it is possible to land on the dirtroad 200m below, that you can see if you look from the cross."
+        }
+      }
+    },
+    {
+      "id": "11110",
+      "geometry": {
+        "coordinates": [
+          0.532279,
+          41.895
+        ]
+      },
+      "properties": {
+        "name": "Castillonroi",
+        "place": "paragliding takeoff",
+        "countryCode": "es",
+        "takeoff_altitude": "658",
+        "takeoff_description": "",
+        "landing_lat": "41.8892",
+        "landing_lng": "0.5281",
+        "takeoff_parking_lat": "41.8951",
+        "takeoff_parking_lng": "0.5331",
+        "landing_parking_lat": "41.8894",
+        "landing_parking_lng": "0.5286",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "11110",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11110",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Castillonroy, is located in the N-230 above the edge of Catalonia and Aragon regions, has a take-off which is accessible from the road linking with Baldellou Castillonroy, accessible by car, landing just below the takeoff, although also can land at the area lends itself particularly for flights away being a good starting point towards the East or the Northea",
+        "comments": "The village has services where you can eat, drink, bathe, also has a hostel where you can sleep, plus this is the home of the famous Ktxadorada.\r\n\r\nYou can visit the page for more information http://www.castillonroy.com/",
+        "weather": "",
+        "landing": {
+          "site": "Castillonroi",
+          "landing_name": "",
+          "landing_lat": "41.8892",
+          "landing_lng": "0.5281",
+          "landing_altitude": "449",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "11396",
+      "geometry": {
+        "coordinates": [
+          1.8962,
+          41.5624
+        ]
+      },
+      "properties": {
+        "name": "salt del equip",
+        "place": "paragliding takeoff",
+        "countryCode": "es",
+        "takeoff_altitude": "353",
+        "takeoff_description": "despegue  bueno para dos velas",
+        "landing_lat": "41.5561",
+        "landing_lng": "1.8902",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "11396",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11396",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "crta de  Olesa  A terrassa",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "salt del equip",
+          "landing_name": "",
+          "landing_lat": "41.5561",
+          "landing_lng": "1.8902",
+          "landing_altitude": "181",
+          "landing_description": "muy amplio"
+        }
+      }
+    },
+    {
+      "id": "13611",
+      "geometry": {
+        "coordinates": [
+          0.984783,
+          41.2443
+        ]
+      },
+      "properties": {
+        "name": "Los Castillejos",
+        "place": "paragliding takeoff",
+        "countryCode": "es",
+        "takeoff_altitude": "912",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "1",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "13611",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=13611",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "14511",
+      "geometry": {
+        "coordinates": [
+          1.2254,
+          41.3567
+        ]
+      },
+      "properties": {
+        "name": "Coll de Lilla",
+        "place": "paragliding takeoff",
+        "countryCode": "es",
+        "takeoff_altitude": "748",
+        "takeoff_description": "with N-NO winds, winter, fall and spring seasons are flyable.\r\nGood dinamic and thermal flight but this place is best known for its great wind confluence from norht and south which lets you fligh form Vall to Berga, 100km aprox.",
+        "landing_lat": "41.3615",
+        "landing_lng": "1.2126",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "14511",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14511",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Get the c-14 form reus or from Vall go to Coll de lilla and get to the miramar village (very small village but beautifull) Keep going and just when the road ends turn right and go up to he antenas. The trail become a concrete road. Park and the end. Follow the track to the left of the antenas by foot and you'll see the take off.",
+        "comments": "have fun!",
+        "weather": "This place it's quite windy. So be carefull and watch the forecast at 'www.meteosim.com' as the wind can become to hard in minutes.",
+        "landing": {
+          "site": "Coll de Lilla",
+          "landing_name": "",
+          "landing_lat": "41.3615",
+          "landing_lng": "1.2126",
+          "landing_altitude": "420",
+          "landing_description": "There are many camp areas down the take off place. Usually we use the one next to a little house where you can park."
+        }
+      }
+    },
+    {
+      "id": "14512",
+      "geometry": {
+        "coordinates": [
+          1.7657,
+          41.7429
+        ]
+      },
+      "properties": {
+        "name": "Collbaix",
+        "place": "paragliding takeoff",
+        "countryCode": "es",
+        "takeoff_altitude": "454",
+        "takeoff_description": "take off easy, south\r\n normally strong wind\r\n soaring in summer from 18 hours\r\n xc from 13 hours.",
+        "landing_lat": "41.7363",
+        "landing_lng": "1.7691",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "14512",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14512",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "City Manresa from Sant Juan Torruella, direction Monistrolet Rajadell",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Collbaix",
+          "landing_name": "",
+          "landing_lat": "41.7363",
+          "landing_lng": "1.7691",
+          "landing_altitude": "307",
+          "landing_description": "evident"
+        }
+      }
+    },
+    {
+      "id": "15838",
+      "geometry": {
+        "coordinates": [
+          0.2701,
+          40.2643
+        ]
+      },
+      "properties": {
+        "name": "Alcocebre",
+        "place": "paragliding takeoff",
+        "countryCode": "es",
+        "takeoff_altitude": "334",
+        "takeoff_description": "from the road, shortly before the hermitage",
+        "landing_lat": "40.2529",
+        "landing_lng": "0.2707",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "1",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "15838",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15838",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "car, get up to the hermitage San Benet via the urbanitzacio El Pinar",
+        "comments": "nice in sea breeze",
+        "weather": "not weather, but power lines below take-off, might be in the way when flying out low (after scratching the hill)",
+        "landing": {
+          "site": "Alcocebre",
+          "landing_name": "",
+          "landing_lat": "40.2529",
+          "landing_lng": "0.2707",
+          "landing_altitude": "74",
+          "landing_description": "down below or at the beach"
+        }
+      }
+    },
+    {
+      "id": "18100",
+      "geometry": {
+        "coordinates": [
+          1.1989,
+          41.4911
+        ]
+      },
+      "properties": {
+        "name": "Belltall",
+        "place": "paragliding takeoff",
+        "countryCode": "es",
+        "takeoff_altitude": "781",
+        "takeoff_description": "",
+        "landing_lat": "41.4872",
+        "landing_lng": "1.207",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18100",
+        "last_edit": "2024-10-13",
+        "pge_link": "http://www.paraglidingearth.com/?site=18100",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Very nice place for soaring but also for doing a very good XC flights to the pyrinees, check the xcontest webside",
+        "weather": "",
+        "landing": {
+          "site": "Belltall",
+          "landing_name": "",
+          "landing_lat": "41.4872",
+          "landing_lng": "1.207",
+          "landing_altitude": "648",
+          "landing_description": "In front of take off, next to a road"
+        }
+      }
+    },
+    {
+      "id": "23278",
+      "geometry": {
+        "coordinates": [
+          0.818445,
+          41.8659
+        ]
+      },
+      "properties": {
+        "name": "St Llorenc",
+        "place": "paragliding takeoff",
+        "countryCode": "es",
+        "takeoff_altitude": "618",
+        "takeoff_description": "Astroturf-ed launch next to Hermita de Sant Cristofol.",
+        "landing_lat": "41.863",
+        "landing_lng": "0.811289",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23278",
+        "last_edit": "2023-07-19",
+        "pge_link": "http://www.paraglidingearth.com/?site=23278",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": "Walk up from St Llorenc train station.\nDrive up is possible (from somewhere else) - anyone pls update",
+        "comments": "Ridge soaring possible in 12-15 (?) km/h SE wind.\n XC is also apparently possible.",
+        "weather": null,
+        "landing": {
+          "site": "St Llorenc",
+          "landing_name": "top landing",
+          "landing_lat": "41.863",
+          "landing_lng": "0.811289",
+          "landing_altitude": "554",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

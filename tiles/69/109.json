@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "22343",
+      "geometry": {
+        "coordinates": [
+          38.8882,
+          49.8981
+        ]
+      },
+      "properties": {
+        "name": "Rovenki",
+        "place": "paragliding takeoff",
+        "countryCode": "ru",
+        "takeoff_altitude": "147",
+        "takeoff_description": "Flat top of the hill, easy launch, good for education and beginners. Ridge soaring at northeast wind (45-75) from 4 m/s to 8 m/s",
+        "landing_lat": "49.8993",
+        "landing_lng": "38.8918",
+        "takeoff_parking_lat": "49.905",
+        "takeoff_parking_lng": "38.8904",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22343",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22343",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Rovenki",
+          "landing_name": "",
+          "landing_lat": "49.8993",
+          "landing_lng": "38.8918",
+          "landing_altitude": "76",
+          "landing_description": "On the field, top landing preferred"
+        }
+      }
+    }
+  ]
+}

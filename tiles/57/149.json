@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "23832",
+      "geometry": {
+        "coordinates": [
+          118.437,
+          25.2316
+        ]
+      },
+      "properties": {
+        "name": "QuanZhou  JiuDu/泉州九都",
+        "place": "paragliding takeoff",
+        "countryCode": "",
+        "takeoff_altitude": "655",
+        "takeoff_description": "",
+        "landing_lat": "25.2142",
+        "landing_lng": "118.449",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "23832",
+        "last_edit": "2025-09-09",
+        "pge_link": "http://www.paraglidingearth.com/?site=23832",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "QuanZhou  JiuDu/泉州九都",
+          "landing_name": "九都降落场",
+          "landing_lat": "25.2142",
+          "landing_lng": "118.449",
+          "landing_altitude": "97",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

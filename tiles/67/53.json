@@ -1,0 +1,269 @@
+{
+  "features": [
+    {
+      "id": "22980",
+      "geometry": {
+        "coordinates": [
+          -72.8797,
+          45.4542
+        ]
+      },
+      "properties": {
+        "name": "CVLY OUEST",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "323",
+        "takeoff_description": "",
+        "landing_lat": "45.4555",
+        "landing_lng": "-72.8976",
+        "takeoff_parking_lat": "45.476",
+        "takeoff_parking_lng": "-72.8819",
+        "landing_parking_lat": "45.4758",
+        "landing_parking_lng": "-72.882",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "22980",
+        "last_edit": "2022-11-16",
+        "pge_link": "http://www.paraglidingearth.com/?site=22980",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": "Club members",
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "CVLY OUEST",
+          "landing_name": "CVLY ATTERO OUEST (235)",
+          "landing_lat": "45.4555",
+          "landing_lng": "-72.8976",
+          "landing_altitude": "55",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "22981",
+      "geometry": {
+        "coordinates": [
+          -72.8577,
+          45.4728
+        ]
+      },
+      "properties": {
+        "name": "CVLY NORD EST",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "389",
+        "takeoff_description": "",
+        "landing_lat": "45.4767",
+        "landing_lng": "-72.8824",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "22981",
+        "last_edit": "2022-11-03",
+        "pge_link": "http://www.paraglidingearth.com/?site=22981",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": "Shuttle from the club",
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "CVLY NORD EST",
+          "landing_name": "Club main landing",
+          "landing_lat": "45.4767",
+          "landing_lng": "-72.8824",
+          "landing_altitude": "52",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "22982",
+      "geometry": {
+        "coordinates": [
+          -72.8586,
+          45.4729
+        ]
+      },
+      "properties": {
+        "name": "CVLY NORD",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "386",
+        "takeoff_description": "",
+        "landing_lat": "45.4767",
+        "landing_lng": "-72.8826",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "22982",
+        "last_edit": "2022-11-03",
+        "pge_link": "http://www.paraglidingearth.com/?site=22982",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": "Shuttle from club",
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "CVLY NORD",
+          "landing_name": "Club main landing",
+          "landing_lat": "45.4767",
+          "landing_lng": "-72.8826",
+          "landing_altitude": "52",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "22983",
+      "geometry": {
+        "coordinates": [
+          -72.8725,
+          45.447
+        ]
+      },
+      "properties": {
+        "name": "Yamaska deco SUD",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "392",
+        "takeoff_description": "",
+        "landing_lat": "45.4765",
+        "landing_lng": "-72.8828",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "22983",
+        "last_edit": "2022-11-03",
+        "pge_link": "http://www.paraglidingearth.com/?site=22983",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": "Private, privé ",
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "Yamaska deco SUD",
+          "landing_name": "Club main landing",
+          "landing_lat": "45.4765",
+          "landing_lng": "-72.8828",
+          "landing_altitude": "53",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "7082",
+      "geometry": {
+        "coordinates": [
+          -72.8781,
+          45.4522
+        ]
+      },
+      "properties": {
+        "name": "Yamaska (Montreal)",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "358",
+        "takeoff_description": "6 launches all around the mountain: 2 North, 2 West, 1 East, 1 South.",
+        "landing_lat": "45.4554",
+        "landing_lng": "-72.8899",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "1",
+        "E": "1",
+        "SE": "0",
+        "S": "1",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "7082",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7082",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "There are two competing clubs that each have their own private property take-off and landing sites at Mount Yamaska, and they each organize their own shuttles up the hill (about a 30 minute ride up)                            \n                                                                                                    \n1 )  DVL : Distance Vol Libre (Club & Paragliding School) \nOn Site Office +1-450-379-5102\n                                                                                                    \nand                                                                                                                        \n                                                                                                    \n2 ) CVLY: Club de Vol Libre Yamaska\nDenis Laferrière,  président : +1-514-727-8910\n                                                                                                    \nwebsites below - both clubs also have facebook group pages",
+        "weather": "",
+        "landing": {
+          "site": "Yamaska (Montreal)",
+          "landing_name": "",
+          "landing_lat": "45.4554",
+          "landing_lng": "-72.8899",
+          "landing_altitude": "84",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

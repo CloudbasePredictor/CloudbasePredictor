@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "15455",
+      "geometry": {
+        "coordinates": [
+          173.335,
+          -34.8607
+        ]
+      },
+      "properties": {
+        "name": "Puheke",
+        "place": "paragliding takeoff",
+        "countryCode": "nz",
+        "takeoff_altitude": "130",
+        "takeoff_description": "Gorse weeds cover much of the mound and the fields below but there is a large grassy section on the south slope which can be accessed from the top.  The top has tall grass and is gorse free.",
+        "landing_lat": "-34.8606",
+        "landing_lng": "173.336",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15455",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15455",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Public Reserve.  Drive Right to the base - 5 minute walk to the summit.",
+        "comments": "I flew this site in 2009 after asking some local far north residents for advise on where to find cliffs or mounds facing the prevailing winds.  I soared for just a few minutes in 10-15mph south/southwest winds before a rain squall moved in (video attached).",
+        "weather": "",
+        "landing": {
+          "site": "Puheke",
+          "landing_name": "",
+          "landing_lat": "-34.8606",
+          "landing_lng": "173.336",
+          "landing_altitude": "130",
+          "landing_description": "Top landing or possibly beach to the west where there is road access."
+        }
+      }
+    },
+    {
+      "id": "15456",
+      "geometry": {
+        "coordinates": [
+          173.134,
+          -35.1822
+        ]
+      },
+      "properties": {
+        "name": "Shipwreck Bay",
+        "place": "paragliding takeoff",
+        "countryCode": "nz",
+        "takeoff_altitude": "200",
+        "takeoff_description": "Unflown development site",
+        "landing_lat": "-35.1768",
+        "landing_lng": "173.135",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15456",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15456",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Drive up gumfields road",
+        "comments": "SO or PG3 to comment",
+        "weather": "",
+        "landing": {
+          "site": "Shipwreck Bay",
+          "landing_name": "",
+          "landing_lat": "-35.1768",
+          "landing_lng": "173.135",
+          "landing_altitude": "1",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

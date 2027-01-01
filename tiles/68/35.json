@@ -1,0 +1,184 @@
+{
+  "features": [
+    {
+      "id": "21444",
+      "geometry": {
+        "coordinates": [
+          -108.528,
+          47.9385
+        ]
+      },
+      "properties": {
+        "name": "Beaver butte",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1721",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21444",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21444",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "21639",
+      "geometry": {
+        "coordinates": [
+          -108.525,
+          47.9113
+        ]
+      },
+      "properties": {
+        "name": "Squaw Tit",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1342",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "21639",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21639",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "21697",
+      "geometry": {
+        "coordinates": [
+          -109.503,
+          46.7679
+        ]
+      },
+      "properties": {
+        "name": "Crystal Lake Guard Station",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2443",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21697",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21697",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "21698",
+      "geometry": {
+        "coordinates": [
+          -108.625,
+          47.9202
+        ]
+      },
+      "properties": {
+        "name": "Mission Peak",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1656",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21698",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21698",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

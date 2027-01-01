@@ -1,0 +1,139 @@
+{
+  "features": [
+    {
+      "id": "21667",
+      "geometry": {
+        "coordinates": [
+          123.409,
+          9.52688
+        ]
+      },
+      "properties": {
+        "name": "Oslob, Cebu",
+        "place": "paragliding takeoff",
+        "countryCode": "ph",
+        "takeoff_altitude": "515",
+        "takeoff_description": "Facing NE, E, S.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "21667",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21667",
+        "ffvl_site_id": "0",
+        "flight_rules": "Register, site fee at MWR. P2 or better. Radio, reserve, speedbar, helmet, buddy.  Tip the farmer and driver, but don,t spoil them.",
+        "going_there": "Drive up paved road, 7 mins. Walk in 100 mts.",
+        "comments": "This is a private sute, paid for and managed by OCPD. by permission only.  Oct thru June are  highest thermal, longest flying days. Summer intermittent rain",
+        "weather": "Sunrise take off, 7 am thermaling through 1 pm. After noon, extended sleddies; High Season starts Oct through May."
+      }
+    },
+    {
+      "id": "23005",
+      "geometry": {
+        "coordinates": [
+          123.688,
+          8.16111
+        ]
+      },
+      "properties": {
+        "name": "Mount Malindang Gardens of the World",
+        "place": "paragliding takeoff",
+        "countryCode": "ph",
+        "takeoff_altitude": "1084",
+        "takeoff_description": "Tight takeoff needs a SE or light winds to avoid rotar",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23005",
+        "last_edit": "2022-11-16",
+        "pge_link": "http://www.paraglidingearth.com/?site=23005",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "23006",
+      "geometry": {
+        "coordinates": [
+          123.713,
+          8.16155
+        ]
+      },
+      "properties": {
+        "name": "Mount Malindang East Landing",
+        "place": "paragliding takeoff",
+        "countryCode": "ph",
+        "takeoff_altitude": "565",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23006",
+        "last_edit": "2022-11-16",
+        "pge_link": "http://www.paraglidingearth.com/?site=23006",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

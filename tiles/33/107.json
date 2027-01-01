@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "11617",
+      "geometry": {
+        "coordinates": [
+          35.4936,
+          -23.2329
+        ]
+      },
+      "properties": {
+        "name": "Morongulu beach dune",
+        "place": "paragliding takeoff",
+        "countryCode": "mz",
+        "takeoff_altitude": "0",
+        "takeoff_description": "Dune overlooking the sea",
+        "landing_lat": "-23.2326",
+        "landing_lng": "35.4936",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "2",
+        "SE": "1",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "11617",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11617",
+        "ffvl_site_id": "0",
+        "flight_rules": "None.  Won't get high anyway - just soaring",
+        "going_there": "This site will be flown by scuba divers since the scuba is the reason to go there.  From the Morongulu scuba diving area, walk along the beach to the south about 10 minutes.  There is a low dune on the right hand side, above a rocky beach area.  If the wind is straight onto the dune and flyable, climb to the top, lay out your glider, take off and soar above the sea where you have just had a fantastic scuba dive a few hours before.",
+        "comments": "Be careful when hiking up the dune after a scuba dive since it would be particularly tiring and may hold DCS problems for some.",
+        "weather": "Strong wind from the sea",
+        "landing": {
+          "site": "Morongulu beach dune",
+          "landing_name": "",
+          "landing_lat": "-23.2326",
+          "landing_lng": "35.4936",
+          "landing_altitude": "0",
+          "landing_description": "Land on the beach below"
+        }
+      }
+    }
+  ]
+}

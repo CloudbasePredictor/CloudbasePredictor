@@ -1,0 +1,200 @@
+{
+  "features": [
+    {
+      "id": "10526",
+      "geometry": {
+        "coordinates": [
+          102.402,
+          2.78523
+        ]
+      },
+      "properties": {
+        "name": "Bukit Naga",
+        "place": "paragliding takeoff",
+        "countryCode": "my",
+        "takeoff_altitude": "353",
+        "takeoff_description": "N.E and S.W",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "1",
+        "SE": "1",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "10526",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10526",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "frm Kuala Lumpur 2 hrs driving.",
+        "comments": "yet the best flying site i've been.",
+        "weather": "paragliders friendly"
+      }
+    },
+    {
+      "id": "10655",
+      "geometry": {
+        "coordinates": [
+          102.406,
+          2.7812
+        ]
+      },
+      "properties": {
+        "name": "Bukit Jeram",
+        "place": "paragliding takeoff",
+        "countryCode": "my",
+        "takeoff_altitude": "354",
+        "takeoff_description": "The take off site is 1000 ft above sea level . It consist of 2   ridges running  in a line North to south 9 km and 4 km long. Take off is easy because wind direction will most of the time be headwind. towards east or west. and our country's dorminant wind is the Norh East Monsoon and South West monsoon. Most favourable for ridge soaring, Thermalling and x country.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "1",
+        "SE": "1",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "10655",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10655",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "It is situated 90 km south of Kuala Lumpur or KLIA airport.",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "11229",
+      "geometry": {
+        "coordinates": [
+          102.609,
+          2.36603
+        ]
+      },
+      "properties": {
+        "name": "Gunung Ledang",
+        "place": "paragliding takeoff",
+        "countryCode": "my",
+        "takeoff_altitude": "1025",
+        "takeoff_description": "Take off is at 1052 Meters ASL. landing 70 meters ASL. GPS coordinates:N2 21.962 E102 36.549 Launch is quite steep facing South East and Intermediate or over only.",
+        "landing_lat": "2.3408",
+        "landing_lng": "102.632",
+        "takeoff_parking_lat": "2.366",
+        "takeoff_parking_lng": "102.609",
+        "landing_parking_lat": "2.3408",
+        "landing_parking_lng": "102.632",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "1",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "11229",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11229",
+        "ffvl_site_id": "0",
+        "flight_rules": "North Side of Gunung Ledang is a Military redistricted zone no fly area.",
+        "going_there": "Takes 2 hours from Kuala Lumpur to launch going south on express way E2 heading to Singapore. Turn left at the Tankak Exit on to Rd 23 and the Gunung Ledang road is left of Rd23 about 2 to 3klm on the other side of Tankak. If you have reached Sagil you have missed it. Its not well posted so need to keep an eye out for a dirt raod. There is a national Park Toll half Way up to get into the National Park.Last time I went it was Locals MYR5, foreigners MYR10. There is a waiver if you contact the GL National Park Management. Contact KL paragliding forum for details. kl-paragliding@yahoogroups.com",
+        "comments": "Launch is quite steep facing South East and Intermediate or over only. Best winds are from Sth Est, Sth, Sth Wst. There is about 2.5 klm of Jungle to cover before reaching the Landing on a straight flight so watch out for strong winds and penetration. Another reason not for beginners Can also fly if wind is light from the back when thermic. Site tends to cloud in quite often and be unlaunchable. Early morning is best to avoid this. Launch area is on the upside left of the road in about 80 meters and about 2Klm before reaching the top of Gunung Ledang. \r\nRecommend Check the weather forecasts as clouding in is a regular occurrence.",
+        "weather": "Caution when wind over 15klm hr from SE S SW. Ridge will be soarable if wind is S SE so its still flyable and can make landing ok if good height reached and heading SW along the ridge. If heading straight out from launch in this condition penetration over the jungle to reach landing maybe difficult. Beginners should not fly in these conditions and again, not recommended site for beginners. Landing is easy reached on no wind straight flight out on a sledie and usually have a good height of 200M to 300M or more by the time you reach it. Flyable if wind from the back N NW NE if light, but watch for strong sink is its stronger.",
+        "landing": {
+          "site": "Gunung Ledang",
+          "landing_name": "",
+          "landing_lat": "2.3408",
+          "landing_lng": "102.632",
+          "landing_altitude": "56",
+          "landing_description": "Landing area use to be at GPS Coordinate N2 20.459 E102 38.311 ASL 70 Meters. but this may have changed now."
+        }
+      }
+    },
+    {
+      "id": "18776",
+      "geometry": {
+        "coordinates": [
+          102.046,
+          2.65355
+        ]
+      },
+      "properties": {
+        "name": "Hijauan Heights, Pedas",
+        "place": "paragliding takeoff",
+        "countryCode": "my",
+        "takeoff_altitude": "219",
+        "takeoff_description": "The TO is situated at 800ft ASL, with launch direction of S, SW and W. Best wind direction for soaring would be W. Plenty of space at TO area, could accommodate several pilots at once.",
+        "landing_lat": "2.647",
+        "landing_lng": "102.043",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18776",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18776",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "To get here, exit from PLUS highway at Senawang interchange, then take the exit to Jalan Tampin and drive for a few km until the road is in parallel with the railtrack. There is no signboard to the turn but look for the left turn that drives through under the railtrack and proceed to the guardhouse to register.",
+        "comments": "Suitable for beginners to practice launching and landing, with plenty of space.",
+        "weather": "",
+        "landing": {
+          "site": "Hijauan Heights, Pedas",
+          "landing_name": "",
+          "landing_lat": "2.647",
+          "landing_lng": "102.043",
+          "landing_altitude": "86",
+          "landing_description": "The LZ is situated at 350ft ASL, an open space about 500m from the TO. There are shades and a lake at LZ with public amenities and parking space."
+        }
+      }
+    }
+  ]
+}

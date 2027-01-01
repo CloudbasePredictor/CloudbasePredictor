@@ -1,0 +1,216 @@
+{
+  "features": [
+    {
+      "id": "11443",
+      "geometry": {
+        "coordinates": [
+          36.0376,
+          34.245
+        ]
+      },
+      "properties": {
+        "name": "The Cedars - Soaring ridge",
+        "place": "paragliding takeoff",
+        "countryCode": "lb",
+        "takeoff_altitude": "1817",
+        "takeoff_description": "Accessible from the main road (Behind the Polaris building).",
+        "landing_lat": "34.245",
+        "landing_lng": "36.0376",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "11443",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11443",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "A few steps from the main road",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "The Cedars - Soaring ridge",
+          "landing_name": "",
+          "landing_lat": "34.245",
+          "landing_lng": "36.0376",
+          "landing_altitude": "1817",
+          "landing_description": "On take-off. Relatively easy."
+        }
+      }
+    },
+    {
+      "id": "9295",
+      "geometry": {
+        "coordinates": [
+          36.0797,
+          34.2339
+        ]
+      },
+      "properties": {
+        "name": "The Cedars - Top takeoff",
+        "place": "paragliding takeoff",
+        "countryCode": "lb",
+        "takeoff_altitude": "2670",
+        "takeoff_description": "this is the top take-off, at around 2900m, this is the highest take-off in the middle east. Take off is very easy on a nice slope.",
+        "landing_lat": "34.2459",
+        "landing_lng": "36.0632",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "9295",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=9295",
+        "ffvl_site_id": "0",
+        "flight_rules": "There is a sensitive area (army) just north of the landing, please ask locals before flying!",
+        "going_there": "",
+        "comments": "The nicest paragliding site in lebanon....\r\n\r\nRespect the local legislation :\r\n- the municipality card is mandatory to fly (one picture + 20.000 LP). See this with the local flyers or ask Georges (www.cedarsparagliding.com)\r\n- Army positions area. The Army has to be notified before flying. Contact the locals (www.cedarsparagliding.com) before you fly.\r\n\r\nShuttle is possible.",
+        "weather": "Eatern winds can create a rotor and give a false head wind at the take-off. If you are not familiar with the site dynamics, contact the locals.",
+        "landing": {
+          "site": "The Cedars - Top takeoff",
+          "landing_name": "",
+          "landing_lat": "34.2459",
+          "landing_lng": "36.0632",
+          "landing_altitude": "1996",
+          "landing_description": "Very big landing area. Cars are not allowed to use the dirst road to pick-up the passengers, only the shuttle is allowed in."
+        }
+      }
+    },
+    {
+      "id": "9296",
+      "geometry": {
+        "coordinates": [
+          36.0593,
+          34.2043
+        ]
+      },
+      "properties": {
+        "name": "The Cedars - Bekaa side",
+        "place": "paragliding takeoff",
+        "countryCode": "lb",
+        "takeoff_altitude": "2543",
+        "takeoff_description": "A little rocky take-off under the main road. An alternative take-off is above the road used in southern winds.",
+        "landing_lat": "34.203",
+        "landing_lng": "36.0814",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "9296",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=9296",
+        "ffvl_site_id": "0",
+        "flight_rules": "Meet the locals and talk to them before flying",
+        "going_there": "",
+        "comments": "Ask the local before flying.",
+        "weather": "The site is oriented inwards toward the Bekaa and has some very strong thermals espacially during the day. The site is only is usually used in the morning and the evening only.",
+        "landing": {
+          "site": "The Cedars - Bekaa side",
+          "landing_name": "",
+          "landing_lat": "34.203",
+          "landing_lng": "36.0814",
+          "landing_altitude": "1818",
+          "landing_description": "Very easy landing on a strip by the main road, right where the road makes a 270 degrees turn."
+        }
+      }
+    },
+    {
+      "id": "9297",
+      "geometry": {
+        "coordinates": [
+          36.0654,
+          34.2323
+        ]
+      },
+      "properties": {
+        "name": "The Cedars - Intermediate takeoff",
+        "place": "paragliding takeoff",
+        "countryCode": "lb",
+        "takeoff_altitude": "2370",
+        "takeoff_description": "Maybe the nicest site in lebanon....\r\nShuttle is possible : meeting point at the snack.\r\nThe meeting point for paragliders is a snack close to the road to the landing.",
+        "landing_lat": "34.246",
+        "landing_lng": "36.0632",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "9297",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=9297",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Respect the local legislation :\r\n- the municipality card is mandatory to fly (one picture + 20.000 LP). See this with the local flyers or ask Georges (www.cedarsparagliding.com)\r\n- Army positions area : don't fly low over it and never land here !\r\n- Warn the army at the check point that you are going to fly.",
+        "weather": "",
+        "landing": {
+          "site": "The Cedars - Intermediate takeoff",
+          "landing_name": "",
+          "landing_lat": "34.246",
+          "landing_lng": "36.0632",
+          "landing_altitude": "1996",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

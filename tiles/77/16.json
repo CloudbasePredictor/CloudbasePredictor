@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "14743",
+      "geometry": {
+        "coordinates": [
+          -147.455,
+          65.0465
+        ]
+      },
+      "properties": {
+        "name": "Cleary Summit",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "661",
+        "takeoff_description": "There are 2 main launches facing NNE and NE",
+        "landing_lat": "65.0505",
+        "landing_lng": "-147.449",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14743",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14743",
+        "ffvl_site_id": "0",
+        "flight_rules": "AIRSPACE: CONTROLLED CLASS E (above 1200' AGL)",
+        "going_there": "20 minutes north of town on the Steese highway, turn left at the top of the Steese\r\non Pedro Dome road, turn right on the second dirt road, take next right, up the hill to the\r\nsummit. Cleary is a great site with a half mile of soarable ridge. The main LZ is the parking\r\narea below launch which extends twice as long as you can see from launch. Although it is\r\nlong, it is too narrow for a hang glider. Alternate LZs are the highway (not recommended), ski\r\ntrails below the highway, and the valley below, which involves a long hike out. Pedro Dome is\r\nthe closest hill. It also has multiple launches, but most are not maintained.",
+        "comments": "Please Contact local Pilots before flying. There are no guaranteed permissions to fly here so please be respectful of the neighborhood and drive slowly, pick up any trash you may see.\r\nRATING: NOVICE / INTERMEDIATE, P2, P3\r\nWIND DIRECTION: NE / NW\r\nALTITUDE: 2550' MSL\r\nBEST SEASON: SPRING, SUMMER, FALL\r\nBEST TIME OF DAY: AFTERNOON\r\nHAZARDS TO AVOID: Power lines behind launch, and another near the LZ.\r\nDRIVE UP: YES\r\nFOUR WHEEL DRIVE: Not required, but it helps.\r\nALL YEAR ACCESS: Yes, on well maintained paved roads.\r\nAIRSPACE: CONTROLLED CLASS E (above 1200' AGL)\r\nBRING FOOD AND WATER",
+        "weather": "",
+        "landing": {
+          "site": "Cleary Summit",
+          "landing_name": "",
+          "landing_lat": "65.0505",
+          "landing_lng": "-147.449",
+          "landing_altitude": "573",
+          "landing_description": "Parking area at bottom along side hwy.\r\nor glide out over valley and land in the bottom if you don't mind a long hike out."
+        }
+      }
+    }
+  ]
+}

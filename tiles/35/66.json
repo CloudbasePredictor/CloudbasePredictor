@@ -1,0 +1,216 @@
+{
+  "features": [
+    {
+      "id": "22772",
+      "geometry": {
+        "coordinates": [
+          -47.0037,
+          -18.9126
+        ]
+      },
+      "properties": {
+        "name": "Patrocínio Christ Paragliding Ramp",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "1200",
+        "takeoff_description": "Grassy take off on the left, outside of the Christ statue area.",
+        "landing_lat": "-18.9058",
+        "landing_lng": "-46.997",
+        "takeoff_parking_lat": "-18.9125",
+        "takeoff_parking_lng": "-47.0039",
+        "landing_parking_lat": "-18.9127",
+        "landing_parking_lng": "-46.9959",
+        "N": "0",
+        "NE": "1",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "22772",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22772",
+        "ffvl_site_id": "0",
+        "flight_rules": "No cars or motorbikes on top of the take off grass!",
+        "going_there": "5 minute drive from Patrocínio City, mostly asphalt.",
+        "comments": "",
+        "weather": "Good flying all year round.",
+        "landing": {
+          "site": "Patrocínio Christ Paragliding Ramp",
+          "landing_name": "Larger Left side landing field",
+          "landing_lat": "-18.9058",
+          "landing_lng": "-46.997",
+          "landing_altitude": "971",
+          "landing_description": "Larger Left side landing field"
+        }
+      }
+    },
+    {
+      "id": "22773",
+      "geometry": {
+        "coordinates": [
+          -47.0954,
+          -18.2594
+        ]
+      },
+      "properties": {
+        "name": "Coromandel Cruzeiro Paragliding Ramp",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "937",
+        "takeoff_description": "Grassy large take off near the Cruzeiro Cross and Paranaiba River.",
+        "landing_lat": "-18.2724",
+        "landing_lng": "-47.0868",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "22773",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22773",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Coromandel Cruzeiro Paragliding Ramp",
+          "landing_name": "Landing",
+          "landing_lat": "-18.2724",
+          "landing_lng": "-47.0868",
+          "landing_altitude": "800",
+          "landing_description": "Close any gates opened and don't damage the crops"
+        }
+      }
+    },
+    {
+      "id": "22774",
+      "geometry": {
+        "coordinates": [
+          -46.3954,
+          -18.6185
+        ]
+      },
+      "properties": {
+        "name": "Patos de Minas Paragliding Hill E/NE/SE 50m",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "1055",
+        "takeoff_description": "Small hill and take off, but amazing flying conditions.",
+        "landing_lat": "-18.619",
+        "landing_lng": "-46.3939",
+        "takeoff_parking_lat": "-18.6194",
+        "takeoff_parking_lng": "-46.3955",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "22774",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22774",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Patos de Minas Paragliding Hill E/NE/SE 50m",
+          "landing_name": "Landing before power line.",
+          "landing_lat": "-18.619",
+          "landing_lng": "-46.3939",
+          "landing_altitude": "1027",
+          "landing_description": "Small slope landing before the power line. Do not fly straight down into the powerline."
+        }
+      }
+    },
+    {
+      "id": "7045",
+      "geometry": {
+        "coordinates": [
+          -46.8488,
+          -19.7085
+        ]
+      },
+      "properties": {
+        "name": "Araxa - Horizonte Perdido",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "1353",
+        "takeoff_description": "Alti: 1237m.nNice grassy slope near a restaurant with room for 6 pilots or so. There is another take-off fifty meters west with room for many more.",
+        "landing_lat": "-19.7",
+        "landing_lng": "-46.8385",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "1",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "7045",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7045",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "There is a van that takes pilots to the take-off on Saturdays and Sundays. If you do a top to bottom the van will retrieve you from the landing and take you back to the take off, from where it will later take you back to town. If you do some distance, retrieval has to be arranged with another vehicle or hitch-hiking.",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Araxa - Horizonte Perdido",
+          "landing_name": "",
+          "landing_lat": "-19.7",
+          "landing_lng": "-46.8385",
+          "landing_altitude": "1128",
+          "landing_description": "If you don't manage to catch any thermals there are many fields below the take off. No particular risks.\r\n\r\nIf you gain height but don't go cross country, you can easily top-land near the take-off (farm to the southeast, behind telecommunication towers)."
+        }
+      }
+    }
+  ]
+}

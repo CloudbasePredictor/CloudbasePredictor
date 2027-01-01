@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "10132",
+      "geometry": {
+        "coordinates": [
+          -124.067,
+          44.6748
+        ]
+      },
+      "properties": {
+        "name": "Yaquina Head",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "103",
+        "takeoff_description": "A rocky promontory with a lighthouse forms the outer part of the headland. Launches are possible to the north and south along the ridge to the east of the lighthouse, or to the south after a short hike to the top of the headland. Beware of strong shear layers which can produce light winds on the surface with blow-back conditions only a few dozen feet above. If the weather station wind sensors are spinning madly, don't assume the light winds you feel are real!",
+        "landing_lat": "44.6694",
+        "landing_lng": "-124.063",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10132",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10132",
+        "ffvl_site_id": "0",
+        "flight_rules": "Read the directions on the sign by the yellow gate about approved flight areas. Flight out near the lighthouse is not allowed due to nesting seabirds. Flight to the beach is allowed only when departing for landing, no out-and-back to the beach.",
+        "going_there": "West on Highway 20 from Corvallis (10 miles west of Interstate 5, exit 228) to Newport. North on Highway 101 to Yaquina Head Scenic Area. Pay the daily use fee ($5) or buy a season pass. Park at the turnout by the yellow gate.",
+        "comments": "Can be good, but can be too strong very easily. Hang gliders may have difficulty launching from the summit because of brush/tree growth, which is hopefully to be corrected. Nice coastal soaring if the wind speed is right. May get quite strong on summer afternoons.",
+        "weather": "Coastal winds may change abruptly, and laminar shear layers can produce surprisingly high backwards-flying-velocities. Low clouds and fog may obscure visibility, and a nearby non-towered airport with ILS approach makes operation unwise with ceiling below 1000 feet. Check current NOTAMS before flying, and contact local club for information.",
+        "landing": {
+          "site": "Yaquina Head",
+          "landing_name": "",
+          "landing_lat": "44.6694",
+          "landing_lng": "-124.063",
+          "landing_altitude": "0",
+          "landing_description": "A grassy area across from the visitor center works well in south conditions, or you can fly slightly to the east and land on the beach. The grass can develop rotor, so land up-slope out of the hole. The beach is open and fairly wide."
+        }
+      }
+    }
+  ]
+}

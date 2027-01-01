@@ -1,0 +1,163 @@
+{
+  "features": [
+    {
+      "id": "10933",
+      "geometry": {
+        "coordinates": [
+          -43.8984,
+          -16.718
+        ]
+      },
+      "properties": {
+        "name": "Pedreira",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "815",
+        "takeoff_description": "Grassy Take-off located 10 min from the town centre.\r\n\r\nRampa gramada a 10 minutos do centro da cidade.",
+        "landing_lat": "-16.7177",
+        "landing_lng": "-43.8924",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "10933",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10933",
+        "ffvl_site_id": "0",
+        "flight_rules": "Montes Claros Paraglider Clube - MCPC\r\nhttp://br.groups.yahoo.com/group/montes_claros_paraglider_club/",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Pedreira",
+          "landing_name": "",
+          "landing_lat": "-16.7177",
+          "landing_lng": "-43.8924",
+          "landing_altitude": "675",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "11020",
+      "geometry": {
+        "coordinates": [
+          -43.6847,
+          -16.3769
+        ]
+      },
+      "properties": {
+        "name": "Rampa do Pai de Cobra",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "820",
+        "takeoff_description": "40x40m take-off which has just been levelled and planted grass seed.\r\n\r\nThere are building plans awaiting the approval of the environmental authorities to open a west and southeast take-off.",
+        "landing_lat": "-16.3802",
+        "landing_lng": "-43.6771",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "1",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "11020",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11020",
+        "ffvl_site_id": "0",
+        "flight_rules": "Fly As Far As You Can!!!",
+        "going_there": "Less than 1km from BR122.",
+        "comments": "The current record is around 160km made still during the winter. The region offers excellent conditions for long XC as it is mainly dry and its topography consists of lines of 100-300m hills in a plateau. There are many farms, well connected by dirty roads and tarmac roads.",
+        "weather": "Yesterday was sunny. Today is Sunny, tomorrow also will be sunny, provided it is not between December-February :D",
+        "landing": {
+          "site": "Rampa do Pai de Cobra",
+          "landing_name": "",
+          "landing_lat": "-16.3802",
+          "landing_lng": "-43.6771",
+          "landing_altitude": "583",
+          "landing_description": "Plenty of Landing fields as the hill are in the middle of a flat terrain.\r\nBe aware of the redneck farmer whose property is below the hill behind of the take off. He can spoil your day. \r\n\r\nNevertheless this is an exception. Most people are extremely welcoming and friendly.\r\n\r\nBut if you climbed out and got away you will definitively fly past his property. So careful with thermal gusts and don't allow to be blown backwards into to the rotor and landing there."
+        }
+      }
+    },
+    {
+      "id": "7073",
+      "geometry": {
+        "coordinates": [
+          -42.2653,
+          -16.1569
+        ]
+      },
+      "properties": {
+        "name": "Salinas - Morro das Torres - Rampa do Ralador",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "703",
+        "takeoff_description": "Vertical Drop: 240m",
+        "landing_lat": "-16.1458",
+        "landing_lng": "-42.2684",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "7073",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7073",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Salinas - Morro das Torres - Rampa do Ralador",
+          "landing_name": "",
+          "landing_lat": "-16.1458",
+          "landing_lng": "-42.2684",
+          "landing_altitude": "494",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

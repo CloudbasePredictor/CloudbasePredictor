@@ -1,0 +1,229 @@
+{
+  "features": [
+    {
+      "id": "13989",
+      "geometry": {
+        "coordinates": [
+          17.3287,
+          53.8123
+        ]
+      },
+      "properties": {
+        "name": "Konarzyny",
+        "place": "paragliding takeoff",
+        "countryCode": "pl",
+        "takeoff_altitude": "152",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "13989",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=13989",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "18483",
+      "geometry": {
+        "coordinates": [
+          17.2565,
+          53.5242
+        ]
+      },
+      "properties": {
+        "name": "Debrzno",
+        "place": "paragliding takeoff",
+        "countryCode": "pl",
+        "takeoff_altitude": "150",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18483",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18483",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "21924",
+      "geometry": {
+        "coordinates": [
+          16.7116,
+          53.1698
+        ]
+      },
+      "properties": {
+        "name": "Piła",
+        "place": "paragliding takeoff",
+        "countryCode": "pl",
+        "takeoff_altitude": "115",
+        "takeoff_description": "Winch start.\nThis place is old military airfield - asfalt/concern/grass",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21924",
+        "last_edit": "2021-04-28",
+        "pge_link": "http://www.paraglidingearth.com/?site=21924",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "7498",
+      "geometry": {
+        "coordinates": [
+          17.9431,
+          53.9518
+        ]
+      },
+      "properties": {
+        "name": "Borsk",
+        "place": "paragliding takeoff",
+        "countryCode": "pl",
+        "takeoff_altitude": "137",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "1",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "1",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "7498",
+        "last_edit": "2021-04-28",
+        "pge_link": "http://www.paraglidingearth.com/?site=7498",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Old military airstrip. Towed launch possible on a car winch.\nContact: Glide Club Gdynia : http://www.paralotnie.nid.pl/",
+        "weather": ""
+      }
+    },
+    {
+      "id": "7520",
+      "geometry": {
+        "coordinates": [
+          17.3682,
+          53.8298
+        ]
+      },
+      "properties": {
+        "name": "Konarzyny",
+        "place": "paragliding takeoff",
+        "countryCode": "pl",
+        "takeoff_altitude": "146",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "7520",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7520",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Old military airstrip. Towed launch probably possible.",
+        "weather": ""
+      }
+    }
+  ]
+}

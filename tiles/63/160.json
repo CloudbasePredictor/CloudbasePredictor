@@ -1,0 +1,216 @@
+{
+  "features": [
+    {
+      "id": "11291",
+      "geometry": {
+        "coordinates": [
+          140.166,
+          36.1717
+        ]
+      },
+      "properties": {
+        "name": "Tsukuba -NiihariKomachi",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "295",
+        "takeoff_description": "another take off (Wind:NE) : 36 10'23' (36.1730)N; 140 9'16' (140.154)E - Elevation : 352 m.(Height : 316 m, GR : 3.86)",
+        "landing_lat": "36.1629",
+        "landing_lng": "140.16",
+        "takeoff_parking_lat": "36.1732",
+        "takeoff_parking_lng": "140.162",
+        "landing_parking_lat": "36.1644",
+        "landing_parking_lng": "140.16",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "11291",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11291",
+        "ffvl_site_id": "0",
+        "flight_rules": "Check with PG school!",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Tsukuba -NiihariKomachi",
+          "landing_name": "",
+          "landing_lat": "36.1629",
+          "landing_lng": "140.16",
+          "landing_altitude": "36",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "11960",
+      "geometry": {
+        "coordinates": [
+          140.188,
+          36.3178
+        ]
+      },
+      "properties": {
+        "name": "Mt Itajiki Hangglider Area",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "297",
+        "takeoff_description": "Three takeoff ramps for hang glider pilots only. Ramps all generally face S-SSW (named East, Main, West).",
+        "landing_lat": "36.305",
+        "landing_lng": "140.179",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "11960",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11960",
+        "ffvl_site_id": "0",
+        "flight_rules": "All visiting hang glider pilots must contact a local club  for a site briefing and orientation before flying and are required to adhere to all JHF regulations.",
+        "going_there": "",
+        "comments": "mainly for HG; PG's use 'Airpark COO' or 'Ashio'",
+        "weather": "wind: https://de.windfinder.com/forecast/mt_itajiki_hangglider_area",
+        "landing": {
+          "site": "Mt Itajiki Hangglider Area",
+          "landing_name": "",
+          "landing_lat": "36.305",
+          "landing_lng": "140.179",
+          "landing_altitude": "43",
+          "landing_description": "Landing areas available to hanggliders and paragliders."
+        }
+      }
+    },
+    {
+      "id": "19612",
+      "geometry": {
+        "coordinates": [
+          140.146,
+          36.2753
+        ]
+      },
+      "properties": {
+        "name": "Soratopia (aka Ashio / Ashio-san)",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "523",
+        "takeoff_description": "Different TO's available for allmost all wind directions (except W).\r\nShown on map: main TO on top of ridge.\r\nSouth TO: N36 16 06.1 E140 09 01.4; 445m",
+        "landing_lat": "36.2622",
+        "landing_lng": "140.169",
+        "takeoff_parking_lat": "36.2748",
+        "takeoff_parking_lng": "140.145",
+        "landing_parking_lat": "36.2627",
+        "landing_parking_lng": "140.168",
+        "N": "2",
+        "NE": "1",
+        "E": "2",
+        "SE": "1",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "19612",
+        "last_edit": "2021-04-18",
+        "pge_link": "http://www.paraglidingearth.com/?site=19612",
+        "ffvl_site_id": "0",
+        "flight_rules": "check with school!",
+        "going_there": "Take train to 'Ishioka'; then either arrange pick-up or by taxi.",
+        "comments": "In spring, the whole area (also nearby Ibaraki/ Airpark COO) offers excellent flying opportunities. Different competions have been held in this area.",
+        "weather": "Wind/ weather:\n- https://de.windfinder.com/forecast/ibaraki_air_park_coo\nIshioka: https://www.jma.go.jp/bosai/#lang=en&pattern=forecast&area_type=class20s&area_code=0820500",
+        "landing": {
+          "site": "Soratopia (aka Ashio / Ashio-san)",
+          "landing_name": "",
+          "landing_lat": "36.2622",
+          "landing_lng": "140.169",
+          "landing_altitude": "32",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "7365",
+      "geometry": {
+        "coordinates": [
+          140.141,
+          36.2696
+        ]
+      },
+      "properties": {
+        "name": "Ibaraki (Air Park COO)",
+        "place": "paragliding takeoff",
+        "countryCode": "jp",
+        "takeoff_altitude": "526",
+        "takeoff_description": "Different TO/ LZ for HG's",
+        "landing_lat": "36.2586",
+        "landing_lng": "140.162",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "7365",
+        "last_edit": "2021-04-18",
+        "pge_link": "http://www.paraglidingearth.com/?site=7365",
+        "ffvl_site_id": "0",
+        "flight_rules": "Check with PG school!",
+        "going_there": "- Train: take train to 'Ishioka', then bus to 'Kakiako Shako', then walk (15min) or taxi or arrange pick-up.\r\n- car:  From Tokyo take the JOBAN expressway and get off on the TSUCHIURAKITA exit, route 125 going north west to SHIMOTSUMA -SHI, after a short distance take the road right leading to TSUKUBA SKYLINE. At a sharp bend left going to the Skyline take the fork right direction KASAMA-SHI. Take a left turn to SHIMODATE-SHI and the school is situated on the left.",
+        "comments": "different comps held here (ie PWC 2007)\r\n>> you HAVE to go through school in order to fly here!",
+        "weather": "Wind/ weather:\n- https://de.windfinder.com/forecast/ibaraki_air_park_coo\n- Ishioka: https://www.jma.go.jp/bosai/#lang=en&pattern=forecast&area_type=class20s&area_code=0820500",
+        "landing": {
+          "site": "Ibaraki (Air Park COO)",
+          "landing_name": "",
+          "landing_lat": "36.2586",
+          "landing_lng": "140.162",
+          "landing_altitude": "36",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

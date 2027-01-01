@@ -1,0 +1,237 @@
+{
+  "features": [
+    {
+      "id": "14241",
+      "geometry": {
+        "coordinates": [
+          -150.023,
+          61.1433
+        ]
+      },
+      "properties": {
+        "name": "Kincaid Bluffs",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "44",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14241",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14241",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "14617",
+      "geometry": {
+        "coordinates": [
+          -150.271,
+          61.7145
+        ]
+      },
+      "properties": {
+        "name": "willow",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "30",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14617",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14617",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "14618",
+      "geometry": {
+        "coordinates": [
+          -150.628,
+          61.6768
+        ]
+      },
+      "properties": {
+        "name": "Luce's",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "19",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14618",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14618",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "14619",
+      "geometry": {
+        "coordinates": [
+          -150.66,
+          61.7216
+        ]
+      },
+      "properties": {
+        "name": "Yentna Roadhouse",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "21",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14619",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14619",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "18090",
+      "geometry": {
+        "coordinates": [
+          -150.315,
+          60.9896
+        ]
+      },
+      "properties": {
+        "name": "Point Possesion Bluffs",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "30",
+        "takeoff_description": "A meadow on the NE Facing bluffs of Pt. Possesion.",
+        "landing_lat": "60.9881",
+        "landing_lng": "-150.313",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18090",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18090",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Via boat or plane.",
+        "comments": "Launch has major bear trail going through it. High vegetation in summer blocks view of trail. Watch tides.",
+        "weather": "Rapid change in wind velocity possible.",
+        "landing": {
+          "site": "Point Possesion Bluffs",
+          "landing_name": "",
+          "landing_lat": "60.9881",
+          "landing_lng": "-150.313",
+          "landing_altitude": "1",
+          "landing_description": "Anywhere on beach."
+        }
+      }
+    }
+  ]
+}

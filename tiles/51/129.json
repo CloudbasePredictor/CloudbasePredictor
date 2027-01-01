@@ -1,0 +1,200 @@
+{
+  "features": [
+    {
+      "id": "10804",
+      "geometry": {
+        "coordinates": [
+          78.6401,
+          12.6001
+        ]
+      },
+      "properties": {
+        "name": "Yelagiri",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "1111",
+        "takeoff_description": "Yelagiri launch site is 500m a.g.l & the ridge is 8kms long. Has launch sites for NW,SW & SE wind directions.\r\nVisit www.yasa.co.in, for more info.",
+        "landing_lat": "12.6068",
+        "landing_lng": "78.6079",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "0",
+        "SW": "2",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10804",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10804",
+        "ffvl_site_id": "0",
+        "flight_rules": "Rules set by YASA(YPC) must be followed.",
+        "going_there": "Yelagiri is 160 kms from Bangalore & 220 kms from Chennai.National Highway number 7 ( NH 7)connects Yelagiri with both the cities.Nearest railway station is Jolarpet junction.Both Chennai & Bangalore have Internal airports.",
+        "comments": "Excellent quality accomodation is available at Yelagiri ...from budget to luxury.\r\n While Govt. run YATRI NIVAS  caters to the budget traveller, a host of private resorts with varying comfort levels/ tariffs can be chosen from.\r\nAmong the private resorts,SILENT WATERS is highly recommended.",
+        "weather": "SW(June,July,Aug) & NE(Dec,Jan) monsoon season to be avoided.",
+        "landing": {
+          "site": "Yelagiri",
+          "landing_name": "",
+          "landing_lat": "12.6068",
+          "landing_lng": "78.6079",
+          "landing_altitude": "414",
+          "landing_description": "Common designated for both NW & SW launch sites. LZ is located by the side of a large pond & very close to the Tourist park."
+        }
+      }
+    },
+    {
+      "id": "11998",
+      "geometry": {
+        "coordinates": [
+          78.6524,
+          12.5589
+        ]
+      },
+      "properties": {
+        "name": "Jaya Krishna, Yelagiri",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "990",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "11998",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11998",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "12586",
+      "geometry": {
+        "coordinates": [
+          78.6141,
+          12.5758
+        ]
+      },
+      "properties": {
+        "name": "Yelagiri (Ramakrishna)",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "1044",
+        "takeoff_description": "Source: http://www.yasa.co.in/YPC/About_Yela.html\r\n\r\nName: Ramakrishna\r\nOrientation: WSW/WNW\r\nAltitude AGL: 600m",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "12586",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12586",
+        "ffvl_site_id": "0",
+        "flight_rules": "Source: http://www.yasa.co.in/YPC/welcome.html\r\n\r\nOn arrival one must  register with YPC (Yelagiri Paragliding Club) at the tourist office near Attanavoor before flying at Yelagiri. Minimum flying experience required is the P3 level.",
+        "going_there": "Source: http://www.yasa.co.in/YPC/About_Yela.html\r\n\r\nBY ROAD:\r\n\r\nFrom CHENNAI take NH 4 direction toward Bangaluru. Before Vellore change to NH 46 and head towards Vanniyambadi, direction Krishnagiri. Once you have crossed the town look out for a sign to Yelagiri.\r\n\r\nApprox. 204 km from Chennai\r\n\r\n\r\nFrom BANGALURU take the Hosur road NH 7 and head towards Krishnagiri. At Krishnagiri toll gate take a left for Chennai on NH 46 and drive till you see a sign Yelagiri to your right. Approx. 126 km.\r\n\r\n\r\nFrom SALEM take NH 7 to Dharmapuri. Continue on direction to Chennai and after Krishnagiri toll gate drive on NH 46 and look out for a sign to Yelagiri to your right. Approx. 161 km.\r\n\r\n\r\nBY RAIL:\r\n\r\nFrom where ever you are take a train up to Jolarpettai an important train junction in South India, nestling at the base of the Yelagiri massive and catch the local bus or taxi for a 45 min. ride to Attanavoor, the main town in Yelagiri.\r\n\r\n\r\nBY AIR:\r\n\r\nCHENNAI and BANGALURU  have the closest airports. After that by train or car which is mentioned above.",
+        "comments": "Initialy imported from DHV XC Contest Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "18393",
+      "geometry": {
+        "coordinates": [
+          78.0201,
+          12.219
+        ]
+      },
+      "properties": {
+        "name": "Raghav Hill",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "934",
+        "takeoff_description": "Small sized, tricky take off towards east. One can drive in an SUV till the point of take off.",
+        "landing_lat": "12.2166",
+        "landing_lng": "78.0284",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "18393",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18393",
+        "ffvl_site_id": "0",
+        "flight_rules": "You need to seek permission from local police station. There will be police booth present near the take-off point.",
+        "going_there": "120 Km towards SSE of Bangalore, near Dharmapuri town in Tamil Nadu state.",
+        "comments": "Excellent ridge, very good opportunities for ridge soaring and thermalling. \r\n\r\nBeware of the naxalite zone and biosphere reserve on the west side of the hill.",
+        "weather": "",
+        "landing": {
+          "site": "Raghav Hill",
+          "landing_name": "",
+          "landing_lat": "12.2166",
+          "landing_lng": "78.0284",
+          "landing_altitude": "533",
+          "landing_description": "Landing zone is in the fields in front of the hill."
+        }
+      }
+    }
+  ]
+}

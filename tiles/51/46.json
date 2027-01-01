@@ -1,0 +1,322 @@
+{
+  "features": [
+    {
+      "id": "14750",
+      "geometry": {
+        "coordinates": [
+          -87.6388,
+          13.2739
+        ]
+      },
+      "properties": {
+        "name": "Isla de la Tigre",
+        "place": "paragliding takeoff",
+        "countryCode": "hn",
+        "takeoff_altitude": "764",
+        "takeoff_description": "Isla de la Tigre/ Tiger Island lies in the gulf of Fonseca in southern Honduras. The island is an inactive, conical volcano of 780 meters and the launch is from a north and nne facing meadow at the top of the mountain.\r\nAccessable by a Rough dirt road/4by4 only or by foot (start early on foot to avoid the heat)",
+        "landing_lat": "13.2917",
+        "landing_lng": "-87.6282",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14750",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14750",
+        "ffvl_site_id": "0",
+        "flight_rules": "no",
+        "going_there": "2-2 1/2 hrs south from Tegucigalpa and international flights. Drive south to Coyalito and take water taxis to the island. The main town is Amapala which is a popular local tourist destination with services, resturaunts, hotels etc.",
+        "comments": "Nice coastal soaring site with beautiful views looking north across the gulf to mainland Honduras, land on Playa del Burro for cheap and fresh seafood/beer and accomodations as well.  Super laidback local atmosphere.",
+        "weather": "it is a north facing launch/afternoon south winds develope sometimes.",
+        "landing": {
+          "site": "Isla de la Tigre",
+          "landing_name": "",
+          "landing_lat": "13.2917",
+          "landing_lng": "-87.6282",
+          "landing_altitude": "7",
+          "landing_description": "Playa del Burro/ Donkey Beach when the tide is out, several other options can be seen from launch"
+        }
+      }
+    },
+    {
+      "id": "15670",
+      "geometry": {
+        "coordinates": [
+          -87.1072,
+          13.9431
+        ]
+      },
+      "properties": {
+        "name": "Azacualpa",
+        "place": "paragliding takeoff",
+        "countryCode": "hn",
+        "takeoff_altitude": "1853",
+        "takeoff_description": "An East facing launch easily reached from Tegucigalpa. Launch is at 1850 meters, can only be flown in East winds.",
+        "landing_lat": "13.9086",
+        "landing_lng": "-87.074",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "15670",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15670",
+        "ffvl_site_id": "0",
+        "flight_rules": "none other than asking permission from landowner",
+        "going_there": "Leave the ring road in Tegucigalpa to exit to UNITEC university. Pass UNITEC and continue 16kms to Azacualpa. Ask local directions to cross private property to launch site. It is a 10 minute walk to the site.",
+        "comments": "A beautiful new site recently discovered.",
+        "weather": "November to February-north winds",
+        "landing": {
+          "site": "Azacualpa",
+          "landing_name": "",
+          "landing_lat": "13.9086",
+          "landing_lng": "-87.074",
+          "landing_altitude": "766",
+          "landing_description": "1;Top landing, huge fields behind launch for easy top landing.\r\n2;A road passes 250 meters below launch to a bailout field for those that don't wish to retrieve from the valley- a long drive....\r\n3; 1,000 meters below launch is Piedra Blanca with various landing choices, the North South running valley offers landing in both directions for cross country flights."
+        }
+      }
+    },
+    {
+      "id": "15671",
+      "geometry": {
+        "coordinates": [
+          -86.5416,
+          13.9887
+        ]
+      },
+      "properties": {
+        "name": "Danli, Bella Vista",
+        "place": "paragliding takeoff",
+        "countryCode": "hn",
+        "takeoff_altitude": "1178",
+        "takeoff_description": "Just south of the city of Danli, elevation 1180 meters. Easy South facing launch due to ample area and nice rounded form.",
+        "landing_lat": "13.9761",
+        "landing_lng": "-86.5435",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "15671",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15671",
+        "ffvl_site_id": "0",
+        "flight_rules": "have fun",
+        "going_there": "Danli is 1 1/2-2hrs East of Tegucigalpa. Drive from Danli South approx 3kms and turn left at the hospital.  2kms later turn left again for road to Bella Vista. Road climbs for approx 4kms where you will see a small round knoll appear to your right. Park and climb 50 meters to launch.",
+        "comments": "great site for the occasional south wind days, easy launch and variety of landing options.",
+        "weather": "",
+        "landing": {
+          "site": "Danli, Bella Vista",
+          "landing_name": "",
+          "landing_lat": "13.9761",
+          "landing_lng": "-86.5435",
+          "landing_altitude": "806",
+          "landing_description": "Abundant landing opportunities from immediately below launch and all over the wide valley extending south to El Paraiso 15kms away."
+        }
+      }
+    },
+    {
+      "id": "15870",
+      "geometry": {
+        "coordinates": [
+          -87.8475,
+          13.2718
+        ]
+      },
+      "properties": {
+        "name": "Conchagua",
+        "place": "paragliding takeoff",
+        "countryCode": "sv",
+        "takeoff_altitude": "1148",
+        "takeoff_description": "1163 mts above sea level",
+        "landing_lat": "13.2797",
+        "landing_lng": "-87.7935",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "15870",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15870",
+        "ffvl_site_id": "0",
+        "flight_rules": "Fly at your own risk",
+        "going_there": "Contact Los Zopilotos, we access a through a private property.",
+        "comments": "Cant miss this beautiful spot of El Salvador and the view of the islands, Nicaragua coast, and Salvadorean Coast.",
+        "weather": "North/East winds",
+        "landing": {
+          "site": "Conchagua",
+          "landing_name": "",
+          "landing_lat": "13.2797",
+          "landing_lng": "-87.7935",
+          "landing_altitude": "11",
+          "landing_description": "Playita Beach"
+        }
+      }
+    },
+    {
+      "id": "17088",
+      "geometry": {
+        "coordinates": [
+          -87.7802,
+          13.2919
+        ]
+      },
+      "properties": {
+        "name": "Punta Chiquirrin",
+        "place": "paragliding takeoff",
+        "countryCode": "sv",
+        "takeoff_altitude": "8",
+        "takeoff_description": "hill",
+        "landing_lat": "13.2923",
+        "landing_lng": "-87.7813",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17088",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17088",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "10 minutes from la Union, towards La Playita",
+        "comments": "excellent, consistent, great training hill on a beautiful empty beach.",
+        "weather": "",
+        "landing": {
+          "site": "Punta Chiquirrin",
+          "landing_name": "",
+          "landing_lat": "13.2923",
+          "landing_lng": "-87.7813",
+          "landing_altitude": "7",
+          "landing_description": "beach"
+        }
+      }
+    },
+    {
+      "id": "7252",
+      "geometry": {
+        "coordinates": [
+          -86.8616,
+          13.9296
+        ]
+      },
+      "properties": {
+        "name": "yuscaran",
+        "place": "paragliding takeoff",
+        "countryCode": "hn",
+        "takeoff_altitude": "1447",
+        "takeoff_description": "North East facing launch 4.5 kms by rough road above the village of Yuscaran, Honduras.\r\nChallenging, compact launch with fence. Its necessary to have 12-20km wind or cycles to launch easily.  Approx 650 meters of free elevation with launch at 1450 mtrs above sea level.  Dry season is late Feb-end of May with high cloud base and combination of mountain thermal and flatland flights. 60+kms flights to date. No one has ever flown a hanglider here but the launch looks suitable to me and the El Llano landing field is also suitable.",
+        "landing_lat": "13.9376",
+        "landing_lng": "-86.8299",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "1",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "7252",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7252",
+        "ffvl_site_id": "0",
+        "flight_rules": "Are you kidding??",
+        "going_there": "If you are in Tegucigalpa (capital of Honduras) take the highway East in the direction of Danli.  Turn South off the highway at approx 53kms from Teguc.  17kms from the junction is Yuscaran.  The road goes directly up the mountain just before entering the town.  When you get to the launch you will be able to see the 2 landing fields.  El Llano out to the east over the flatlands and the football stadium directly below launch on the road leading south out of Yuscaran.",
+        "comments": "Don't come through Central America without visiting this beautiful country.  While you are here, and if you have your wing with you give me a call.",
+        "weather": "Tropical conditions-no flight suits but it can over develop quickly in the rainy season. We often have windy conditions in Nov-Feb.  Dry season is Feb-May=good flying.  Avoid late day flights in rainey season except on clear days due to frequent thunderstorms.",
+        "landing": {
+          "site": "yuscaran",
+          "landing_name": "",
+          "landing_lat": "13.9376",
+          "landing_lng": "-86.8299",
+          "landing_altitude": "809",
+          "landing_description": "Normal landing field is El Llano, about 4kms by road South East of Yuscaran and also 4.5 kms flight path from launch.  Bailout in the footbal grounds is allways an easy glide from launch."
+        }
+      }
+    }
+  ]
+}

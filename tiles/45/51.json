@@ -1,0 +1,428 @@
+{
+  "features": [
+    {
+      "id": "10203",
+      "geometry": {
+        "coordinates": [
+          -77.4269,
+          1.1208
+        ]
+      },
+      "properties": {
+        "name": "Moechisa",
+        "place": "paragliding takeoff",
+        "countryCode": "co",
+        "takeoff_altitude": "2652",
+        "takeoff_description": "",
+        "landing_lat": "1.12642",
+        "landing_lng": "-77.437",
+        "takeoff_parking_lat": "1.11937",
+        "takeoff_parking_lng": "-77.4258",
+        "landing_parking_lat": "1.1254",
+        "landing_parking_lng": "-77.4369",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "10203",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10203",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Moechisa",
+          "landing_name": "",
+          "landing_lat": "1.12642",
+          "landing_lng": "-77.437",
+          "landing_altitude": "2264",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "10207",
+      "geometry": {
+        "coordinates": [
+          -77.2628,
+          1.38606
+        ]
+      },
+      "properties": {
+        "name": "Cundur",
+        "place": "paragliding takeoff",
+        "countryCode": "co",
+        "takeoff_altitude": "2262",
+        "takeoff_description": "Taking off from easy access to all types of cars",
+        "landing_lat": "1.39961",
+        "landing_lng": "-77.2557",
+        "takeoff_parking_lat": "1.38588",
+        "takeoff_parking_lng": "-77.2629",
+        "landing_parking_lat": "1.39982",
+        "landing_parking_lng": "-77.2556",
+        "N": "2",
+        "NE": "0",
+        "E": "1",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "10207",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10207",
+        "ffvl_site_id": "0",
+        "flight_rules": "Airport to the west, banned from flying on Air Corridor",
+        "going_there": "visit the website \r\nhttp://es.wikiloc.com/wikiloc/view.do?id=214258",
+        "comments": "andscape of great beauty",
+        "weather": "presents fog and rain",
+        "landing": {
+          "site": "Cundur",
+          "landing_name": "",
+          "landing_lat": "1.39961",
+          "landing_lng": "-77.2557",
+          "landing_altitude": "1744",
+          "landing_description": "Landing with extensive road-side"
+        }
+      }
+    },
+    {
+      "id": "14444",
+      "geometry": {
+        "coordinates": [
+          -76.93,
+          1.21717
+        ]
+      },
+      "properties": {
+        "name": "Sibundoy",
+        "place": "paragliding takeoff",
+        "countryCode": "co",
+        "takeoff_altitude": "2370",
+        "takeoff_description": "Takeoff facing south east slope suitable for paragliding and hang gliding",
+        "landing_lat": "1.20671",
+        "landing_lng": "-76.9268",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "14444",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14444",
+        "ffvl_site_id": "0",
+        "flight_rules": "Pilots must be licensed flight",
+        "going_there": "",
+        "comments": "4x4 transport 20 minutes from the city of Sibundoy",
+        "weather": "Strong winds in July and August",
+        "landing": {
+          "site": "Sibundoy",
+          "landing_name": "",
+          "landing_lat": "1.20671",
+          "landing_lng": "-76.9268",
+          "landing_altitude": "2106",
+          "landing_description": "Landing wide without obstacles,"
+        }
+      }
+    },
+    {
+      "id": "21343",
+      "geometry": {
+        "coordinates": [
+          -77.3655,
+          1.68142
+        ]
+      },
+      "properties": {
+        "name": "Remolino",
+        "place": "paragliding takeoff",
+        "countryCode": "co",
+        "takeoff_altitude": "1291",
+        "takeoff_description": "Policarpa",
+        "landing_lat": "1.67172",
+        "landing_lng": "-77.3433",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "1",
+        "SE": "1",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21343",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21343",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Remolino",
+          "landing_name": "Remolino",
+          "landing_lat": "1.67172",
+          "landing_lng": "-77.3433",
+          "landing_altitude": "514",
+          "landing_description": "rio patia"
+        }
+      }
+    },
+    {
+      "id": "7367",
+      "geometry": {
+        "coordinates": [
+          -77.3513,
+          1.2204
+        ]
+      },
+      "properties": {
+        "name": "Galeras",
+        "place": "paragliding takeoff",
+        "countryCode": "co",
+        "takeoff_altitude": "4147",
+        "takeoff_description": "3911m AMSL\r\nN 1 12 52.4   W 77 20 53.5",
+        "landing_lat": "1.229",
+        "landing_lng": "-77.2844",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "7367",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7367",
+        "ffvl_site_id": "0",
+        "flight_rules": "RESTRICCION DE ACUERDO AL NIVEL DE ACTIVIDAD DEL VOLCAN",
+        "going_there": "",
+        "comments": "Height: 1421 m",
+        "weather": "",
+        "landing": {
+          "site": "Galeras",
+          "landing_name": "",
+          "landing_lat": "1.229",
+          "landing_lng": "-77.2844",
+          "landing_altitude": "2492",
+          "landing_description": "2487m AMSL\r\nN 1 13 45.9   W 77 17 07.3"
+        }
+      }
+    },
+    {
+      "id": "7368",
+      "geometry": {
+        "coordinates": [
+          -77.3677,
+          1.68067
+        ]
+      },
+      "properties": {
+        "name": "Remolino",
+        "place": "paragliding takeoff",
+        "countryCode": "co",
+        "takeoff_altitude": "1358",
+        "takeoff_description": "Morning thermals take you to cloudbase opening up the possibility of crossing the canyon to the Patia River. mid morning thermic and XC flights.\r\n\r\nLay out on the giant grassy launch and ridge/thermal up with the birds showing the way.",
+        "landing_lat": "1.67208",
+        "landing_lng": "-77.3441",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "1",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "7368",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7368",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "800 MTS OF GRADIENT",
+        "weather": "local strong wind in the afternoon",
+        "landing": {
+          "site": "Remolino",
+          "landing_name": "",
+          "landing_lat": "1.67208",
+          "landing_lng": "-77.3441",
+          "landing_altitude": "535",
+          "landing_description": "Wide landing on the shores of the river Patia"
+        }
+      }
+    },
+    {
+      "id": "7370",
+      "geometry": {
+        "coordinates": [
+          -77.4268,
+          1.12075
+        ]
+      },
+      "properties": {
+        "name": "Chapacual Moechisa Taindala",
+        "place": "paragliding takeoff",
+        "countryCode": "co",
+        "takeoff_altitude": "2652",
+        "takeoff_description": "N 1 06 972\r\nW 77 26 475",
+        "landing_lat": "1.12075",
+        "landing_lng": "-77.4268",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "0",
+        "landing_parking_lng": "-77.4266",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "7370",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7370",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Chapacual Moechisa Taindala",
+          "landing_name": "",
+          "landing_lat": "1.12075",
+          "landing_lng": "-77.4268",
+          "landing_altitude": "2652",
+          "landing_description": "N 1 07 487\r\nW 77 26 541"
+        }
+      }
+    },
+    {
+      "id": "7407",
+      "geometry": {
+        "coordinates": [
+          -77.2898,
+          1.14761
+        ]
+      },
+      "properties": {
+        "name": "Cerro Guadalupe",
+        "place": "paragliding takeoff",
+        "countryCode": "co",
+        "takeoff_altitude": "3210",
+        "takeoff_description": "N1 08 51.4\r\nw 77 17 23.3",
+        "landing_lat": "1.16608",
+        "landing_lng": "-77.2918",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "7407",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7407",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "410 Mts de desnivel",
+        "weather": "",
+        "landing": {
+          "site": "Cerro Guadalupe",
+          "landing_name": "",
+          "landing_lat": "1.16608",
+          "landing_lng": "-77.2918",
+          "landing_altitude": "2782",
+          "landing_description": "N1 09 57.9\r\nw77 17 30.4"
+        }
+      }
+    }
+  ]
+}

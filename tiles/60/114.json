@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "17117",
+      "geometry": {
+        "coordinates": [
+          49.9484,
+          31.5677
+        ]
+      },
+      "properties": {
+        "name": "Bagh Malek",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "1233",
+        "takeoff_description": "",
+        "landing_lat": "31.545",
+        "landing_lng": "49.936",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "1",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17117",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17117",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Bagh Malek",
+          "landing_name": "",
+          "landing_lat": "31.545",
+          "landing_lng": "49.936",
+          "landing_altitude": "856",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

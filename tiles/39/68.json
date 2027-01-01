@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "22767",
+      "geometry": {
+        "coordinates": [
+          -42.1094,
+          -11.3917
+        ]
+      },
+      "properties": {
+        "name": "Uibaí",
+        "place": "paragliding takeoff",
+        "countryCode": "br",
+        "takeoff_altitude": "774",
+        "takeoff_description": "fácil",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22767",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22767",
+        "ffvl_site_id": "0",
+        "flight_rules": "o vento predominande é sudeste, no entanto, a direção da rampa é Leste.\napós conclusão da esrada de acesso ao parque eólico, teremos uma rampa norte, onde será possível decolar apenas na epóca que entra frentes do norte",
+        "going_there": "estrada do parque eólico até o topo",
+        "comments": "",
+        "weather": "semi árido"
+      }
+    }
+  ]
+}

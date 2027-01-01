@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "10996",
+      "geometry": {
+        "coordinates": [
+          -115.277,
+          36.1279
+        ]
+      },
+      "properties": {
+        "name": "Kiting Park (Las Vegas)",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "791",
+        "takeoff_description": "None!!!",
+        "landing_lat": "36.1279",
+        "landing_lng": "-115.277",
+        "takeoff_parking_lat": "36.1298",
+        "takeoff_parking_lng": "-115.277",
+        "landing_parking_lat": "36.1298",
+        "landing_parking_lng": "-115.277",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10996",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10996",
+        "ffvl_site_id": "0",
+        "flight_rules": "Common folks walking thrugh or soccer player have right of way.",
+        "going_there": "From downtown, North on 95 to Summerlin Pkwy, West to S. Durango Dr., South past Desert Inn Rd. Park is on the East side of street. Basin is on the West side of park.\r\n\r\nParking on North, West shopping areas or South base ball field parking lot or far east side entrance off of Spring Mountain Rd.",
+        "comments": "Excellent place to practice no wind / low wind forward and reverse launch procedure, has short inclines in all directions.",
+        "weather": "WARNING:  WARNING:  WARNING:  WARNING:  WARNING:\r\nWARNING:  WARNING:  WARNING:  WARNING:  WARNING:\r\n\r\nDO NOT ATTEMPT TO UTILIZE DURING OR AFTER RAIN, THE BASIN IS IN MORTAL DANGER OF FLOODING.\r\n\r\nWARNING:  WARNING:  WARNING:  WARNING:  WARNING:\r\nWARNING:  WARNING:  WARNING:  WARNING:  WARNING:",
+        "landing": {
+          "site": "Kiting Park (Las Vegas)",
+          "landing_name": "",
+          "landing_lat": "36.1279",
+          "landing_lng": "-115.277",
+          "landing_altitude": "791",
+          "landing_description": "None!!!"
+        }
+      }
+    }
+  ]
+}

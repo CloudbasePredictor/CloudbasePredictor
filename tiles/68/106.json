@@ -1,0 +1,269 @@
+{
+  "features": [
+    {
+      "id": "10432",
+      "geometry": {
+        "coordinates": [
+          32.2027,
+          47.3624
+        ]
+      },
+      "properties": {
+        "name": "Kashpero-Nikolaevka",
+        "place": "paragliding takeoff",
+        "countryCode": "ua",
+        "takeoff_altitude": "55",
+        "takeoff_description": "",
+        "landing_lat": "47.3623",
+        "landing_lng": "32.206",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10432",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10432",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Kashpero-Nikolaevka",
+          "landing_name": "",
+          "landing_lat": "47.3623",
+          "landing_lng": "32.206",
+          "landing_altitude": "9",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "10435",
+      "geometry": {
+        "coordinates": [
+          32.0231,
+          46.6306
+        ]
+      },
+      "properties": {
+        "name": "Luparevo",
+        "place": "paragliding takeoff",
+        "countryCode": "ua",
+        "takeoff_altitude": "8",
+        "takeoff_description": "",
+        "landing_lat": "46.6358",
+        "landing_lng": "32.0121",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10435",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10435",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Luparevo",
+          "landing_name": "",
+          "landing_lat": "46.6358",
+          "landing_lng": "32.0121",
+          "landing_altitude": "20",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "10440",
+      "geometry": {
+        "coordinates": [
+          32.032,
+          47.1139
+        ]
+      },
+      "properties": {
+        "name": "Kapustino",
+        "place": "paragliding takeoff",
+        "countryCode": "ua",
+        "takeoff_altitude": "28",
+        "takeoff_description": "",
+        "landing_lat": "47.1134",
+        "landing_lng": "32.0339",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10440",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10440",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Kapustino",
+          "landing_name": "",
+          "landing_lat": "47.1134",
+          "landing_lng": "32.0339",
+          "landing_altitude": "18",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "10611",
+      "geometry": {
+        "coordinates": [
+          32.1315,
+          46.5722
+        ]
+      },
+      "properties": {
+        "name": "Stanislav",
+        "place": "paragliding takeoff",
+        "countryCode": "ua",
+        "takeoff_altitude": "28",
+        "takeoff_description": "",
+        "landing_lat": "46.5726",
+        "landing_lng": "32.1314",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10611",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10611",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Stanislav",
+          "landing_name": "",
+          "landing_lat": "46.5726",
+          "landing_lng": "32.1314",
+          "landing_altitude": "28",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "10614",
+      "geometry": {
+        "coordinates": [
+          32.0242,
+          46.9291
+        ]
+      },
+      "properties": {
+        "name": "Neftebaza",
+        "place": "paragliding takeoff",
+        "countryCode": "ua",
+        "takeoff_altitude": "-4",
+        "takeoff_description": "",
+        "landing_lat": "46.929",
+        "landing_lng": "32.0244",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10614",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10614",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Neftebaza",
+          "landing_name": "",
+          "landing_lat": "46.929",
+          "landing_lng": "32.0244",
+          "landing_altitude": "-4",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

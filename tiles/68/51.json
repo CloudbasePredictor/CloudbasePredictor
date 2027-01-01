@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "15450",
+      "geometry": {
+        "coordinates": [
+          -77.2062,
+          46.0088
+        ]
+      },
+      "properties": {
+        "name": "Brennan recreational farm",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "371",
+        "takeoff_description": "Large takeoff for 4-5 wings in preparation; grass and cliff; The ridge is long and beautiful ;",
+        "landing_lat": "46.0038",
+        "landing_lng": "-77.2155",
+        "takeoff_parking_lat": "46.0088",
+        "takeoff_parking_lng": "-77.2062",
+        "landing_parking_lat": "46.0073",
+        "landing_parking_lng": "-77.2168",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15450",
+        "last_edit": "2026-08-04",
+        "pge_link": "http://www.paraglidingearth.com/?site=15450",
+        "ffvl_site_id": "0",
+        "flight_rules": "Don't fly over the farm and the horses !",
+        "going_there": "Must check in with farm owner prior to flying and pay the fee.",
+        "comments": "You can rent a cottage good for at least 12 persons on the take off;",
+        "weather": "Be Careful for Antennas !!",
+        "landing": {
+          "site": "Brennan recreational farm",
+          "landing_name": "",
+          "landing_lat": "46.0038",
+          "landing_lng": "-77.2155",
+          "landing_altitude": "116",
+          "landing_description": "Large fields all around each side of the road in front of a huge lake."
+        }
+      }
+    }
+  ]
+}

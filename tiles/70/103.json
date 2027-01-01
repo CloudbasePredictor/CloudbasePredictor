@@ -1,0 +1,139 @@
+{
+  "features": [
+    {
+      "id": "11887",
+      "geometry": {
+        "coordinates": [
+          26.6782,
+          50.6487
+        ]
+      },
+      "properties": {
+        "name": "Towing Voskodavy",
+        "place": "paragliding takeoff",
+        "countryCode": "ua",
+        "takeoff_altitude": "227",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "1",
+        "E": "2",
+        "SE": "1",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "11887",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11887",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from Ukrainian Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "12721",
+      "geometry": {
+        "coordinates": [
+          26.3222,
+          50.5568
+        ]
+      },
+      "properties": {
+        "name": "Kornin",
+        "place": "paragliding takeoff",
+        "countryCode": "ua",
+        "takeoff_altitude": "209",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "12721",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12721",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from Ukrainian Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "22721",
+      "geometry": {
+        "coordinates": [
+          27.6231,
+          50.5471
+        ]
+      },
+      "properties": {
+        "name": "novograd",
+        "place": "paragliding takeoff",
+        "countryCode": "ua",
+        "takeoff_altitude": "230",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22721",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22721",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "6869",
+      "geometry": {
+        "coordinates": [
+          -52.2507,
+          4.88712
+        ]
+      },
+      "properties": {
+        "name": "St Hilaire du Rorota",
+        "place": "paragliding takeoff",
+        "countryCode": "gf",
+        "takeoff_altitude": "100",
+        "takeoff_description": "100 m, after a 15 mn walk.",
+        "landing_lat": "4.8901",
+        "landing_lng": "-52.2534",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "1",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "6869",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6869",
+        "ffvl_site_id": "0",
+        "flight_rules": "Flying takes place near an international airport. Please read the signs and follow instructions at takeoff.",
+        "going_there": "",
+        "comments": "",
+        "weather": "http://www.exo7.free.fr/index.php?page=rochambeau",
+        "landing": {
+          "site": "St Hilaire du Rorota",
+          "landing_name": "",
+          "landing_lat": "4.8901",
+          "landing_lng": "-52.2534",
+          "landing_altitude": "27",
+          "landing_description": "0 m, on the beach"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "features": [
+    {
+      "id": "19818",
+      "geometry": {
+        "coordinates": [
+          43.4814,
+          37.1168
+        ]
+      },
+      "properties": {
+        "name": "Amedi - Maten Mountain",
+        "place": "paragliding takeoff",
+        "countryCode": "iq",
+        "takeoff_altitude": "1626",
+        "takeoff_description": "the car drop you about 1km away of the takeoff and should walk to the takeoff.",
+        "landing_lat": "37.0775",
+        "landing_lng": "43.4925",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "19818",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19818",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Amedi - Maten Mountain",
+          "landing_name": "",
+          "landing_lat": "37.0775",
+          "landing_lng": "43.4925",
+          "landing_altitude": "896",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "23434",
+      "geometry": {
+        "coordinates": [
+          42.4917,
+          37.5284
+        ]
+      },
+      "properties": {
+        "name": "Şırnak Namaz Dagi",
+        "place": "paragliding takeoff",
+        "countryCode": "tr",
+        "takeoff_altitude": "1731",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23434",
+        "last_edit": "2023-12-03",
+        "pge_link": "http://www.paraglidingearth.com/?site=23434",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "23473",
+      "geometry": {
+        "coordinates": [
+          43.4402,
+          36.4983
+        ]
+      },
+      "properties": {
+        "name": "mar matiy",
+        "place": "paragliding takeoff",
+        "countryCode": "iq",
+        "takeoff_altitude": "1038",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23473",
+        "last_edit": "2024-01-20",
+        "pge_link": "http://www.paraglidingearth.com/?site=23473",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

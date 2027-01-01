@@ -1,0 +1,94 @@
+{
+  "features": [
+    {
+      "id": "23984",
+      "geometry": {
+        "coordinates": [
+          -2.04323,
+          47.8451
+        ]
+      },
+      "properties": {
+        "name": "Saint-Séglin (Treuil)",
+        "place": "paragliding takeoff",
+        "countryCode": "fr",
+        "takeoff_altitude": "30",
+        "takeoff_description": "N, S",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "23984",
+        "last_edit": "2026-08-21",
+        "pge_link": "http://www.paraglidingearth.com/?site=23984",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": "Convention d'origine signée avec Changer d'Air Parapente\nMarche : 10 minutes depuis le parking.\nPiste destinée à l'enseignement, pratique encadrée par une école ou pratique pour pilotes compétents de niveau bleu ou plus.\nEspace réglementé classe D à partir du FL065 TMA RENNES 3 Altitude max autorisée en vol à vue 1950 m QNH et attention pour l'orientation Sud ( ouest ou est ) un peu plus de 2 kms au nord du site TMA RENNES 2 3500 ft AMSL - FL65 TA: 5000 ft.",
+        "weather": null
+      }
+    },
+    {
+      "id": "2870",
+      "geometry": {
+        "coordinates": [
+          -2.4956,
+          47.4826
+        ]
+      },
+      "properties": {
+        "name": "Penestin - La mine d'or",
+        "place": "paragliding takeoff",
+        "countryCode": "fr",
+        "takeoff_altitude": "20",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "2870",
+        "last_edit": "2021-04-15",
+        "pge_link": "http://www.paraglidingearth.com/?site=2870",
+        "ffvl_site_id": "0",
+        "flight_rules": "the local rules:\r\nhttp://perso.orange.fr/club.ata/club/infosite/Arrete.html",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "features": [
+    {
+      "id": "43",
+      "geometry": {
+        "coordinates": [
+          54.4598,
+          31.9521
+        ]
+      },
+      "properties": {
+        "name": "Ardeshir",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "1352",
+        "takeoff_description": "on the top of a 'sand' hill. We can say 'dust', it's the same!",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "43",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=43",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Yazd is in the middle of this country, it's the desert's door, after Esfahan.",
+        "comments": "Locals pilots are very good. A big atmosphere, very good meeting. It's a good idee to come here if you want to take the road between Esfahan and Shiraz, if you have time to play in soaring.",
+        "weather": "be carful about east wind, but you will understand when you see the site."
+      }
+    },
+    {
+      "id": "44",
+      "geometry": {
+        "coordinates": [
+          54.4794,
+          31.9325
+        ]
+      },
+      "properties": {
+        "name": "Yazd, school site",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "1330",
+        "takeoff_description": "Sand track, it's better to come with a local pilot.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "44",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=44",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Just near the dust hill. It's just a school site, don't dream!",
+        "comments": "beautiful pictures but Nohnoh walked a lot. You are inform :-)",
+        "weather": ""
+      }
+    },
+    {
+      "id": "46",
+      "geometry": {
+        "coordinates": [
+          54.179,
+          31.726
+        ]
+      },
+      "properties": {
+        "name": "Taft",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "2003",
+        "takeoff_description": "Just near antenna, above the city.\r\nAlti: 2008m",
+        "landing_lat": "31.7383",
+        "landing_lng": "54.1794",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "1",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "46",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=46",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "in the midle of Iran, near Yazd. Take the road to the south. Before Taft take the road which go on the montain, to the south. On the plateau take a track on the right to the antenna, above the city.",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Taft",
+          "landing_name": "",
+          "landing_lat": "31.7383",
+          "landing_lng": "54.1794",
+          "landing_altitude": "1587",
+          "landing_description": "near the river.\r\nalti: 1583m"
+        }
+      }
+    }
+  ]
+}

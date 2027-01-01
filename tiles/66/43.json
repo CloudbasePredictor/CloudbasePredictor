@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "14445",
+      "geometry": {
+        "coordinates": [
+          -92.8793,
+          43.8913
+        ]
+      },
+      "properties": {
+        "name": "Hayfield",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "850",
+        "takeoff_description": "One mile long North South tow road with a half mile long grass airstrip on the Northern most end.\r\nAlso directly 1 mile north is a 2 mile long East-West tow road.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "14445",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14445",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "The town of Hayfield is on Highway 30 and County road 56. The tow area is one mile west.",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

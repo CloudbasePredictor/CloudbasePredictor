@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "19329",
+      "geometry": {
+        "coordinates": [
+          38.9339,
+          24.3299
+        ]
+      },
+      "properties": {
+        "name": "alkhomra dune",
+        "place": "paragliding takeoff",
+        "countryCode": "sa",
+        "takeoff_altitude": "1806",
+        "takeoff_description": "dune top",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19329",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19329",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "go to khomra area then you take offroad in desert for 5km to reach the site\r\n4x4 car is needed",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

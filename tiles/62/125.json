@@ -1,0 +1,184 @@
+{
+  "features": [
+    {
+      "id": "13144",
+      "geometry": {
+        "coordinates": [
+          71.7595,
+          35.9625
+        ]
+      },
+      "properties": {
+        "name": "Chitral",
+        "place": "paragliding takeoff",
+        "countryCode": "pk",
+        "takeoff_altitude": "3492",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "13144",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=13144",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "13145",
+      "geometry": {
+        "coordinates": [
+          71.7156,
+          35.8408
+        ]
+      },
+      "properties": {
+        "name": "Chitral",
+        "place": "paragliding takeoff",
+        "countryCode": "pk",
+        "takeoff_altitude": "3303",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "13145",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=13145",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "23244",
+      "geometry": {
+        "coordinates": [
+          71.9601,
+          34.7902
+        ]
+      },
+      "properties": {
+        "name": "Laram",
+        "place": "paragliding takeoff",
+        "countryCode": "pk",
+        "takeoff_altitude": "2271",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "23244",
+        "last_edit": "2024-08-18",
+        "pge_link": "http://www.paraglidingearth.com/?site=23244",
+        "ffvl_site_id": "0",
+        "flight_rules": "Local Authorities/Police MUST be informed and approval taken before flying.",
+        "going_there": "1 hour 45min Islamabad to Chakdara\nAlmot 2 hour from Chakdara to Take off point.\n\nTake off is huge and green with almost no bushes. \nNeed a 4x4 to reach takeoff.\n\nRoad from Chakdara/Ouch to Takeoff is in extremely bad condition.",
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "7587",
+      "geometry": {
+        "coordinates": [
+          71.7666,
+          35.8854
+        ]
+      },
+      "properties": {
+        "name": "Birmoghlasht (Summer Palace)",
+        "place": "paragliding takeoff",
+        "countryCode": "pk",
+        "takeoff_altitude": "2583",
+        "takeoff_description": "2500 meters. Many areas on top of the ridge are suitable. Takeoff to North in morning and South for soaring in Evening.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "0",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "7587",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7587",
+        "ffvl_site_id": "0",
+        "flight_rules": "Contact Siraj about current airspace situation.\r\nFlights are usually 8AM to 11AM",
+        "going_there": "Road up to launch is drivable by car. Cost 800 to 1000 rupees (1hour).",
+        "comments": "Undeveloped site. Suitable for early morning top to bottoms. Midday conditions are for experienced pilots. XC potential is relatively unexplored.",
+        "weather": "Big mountains, strong conditions."
+      }
+    }
+  ]
+}

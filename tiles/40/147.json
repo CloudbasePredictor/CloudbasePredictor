@@ -1,0 +1,237 @@
+{
+  "features": [
+    {
+      "id": "14082",
+      "geometry": {
+        "coordinates": [
+          115.381,
+          -8.23757
+        ]
+      },
+      "properties": {
+        "name": "Mt Batur",
+        "place": "paragliding takeoff",
+        "countryCode": "id",
+        "takeoff_altitude": "1575",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14082",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14082",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "18831",
+      "geometry": {
+        "coordinates": [
+          115.584,
+          -8.5137
+        ]
+      },
+      "properties": {
+        "name": "Candi Dasa (Bali)",
+        "place": "paragliding takeoff",
+        "countryCode": "id",
+        "takeoff_altitude": "85",
+        "takeoff_description": "Candi Dasa is a coastal site with great thermal activity.  Height ASL around 350m.  Take-off around 100m ASL and fly up.  500m and more is easily achievable. Some pilots report fling above 800m.  A nice fly across 'the gap' to the coastal cliffs (North-East) will lose you around 50m in height gatting there and the same again getting back again.  Allow 100m each way to be sure.",
+        "landing_lat": "-8.5141",
+        "landing_lng": "115.579",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18831",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18831",
+        "ffvl_site_id": "0",
+        "flight_rules": "WARNING THIS SITE IS CURRENTLY (SEPTEMBER 2018) CLOSED BECAUSE PILOTS KEPT FLYING OVER THE TEMPLE DURING CEREMONY. \n\nNone....but please pay the local site fee to keep everyone happy.  It's not a huge fee.",
+        "going_there": "Hire a scooter in Candi Dasa for US$5 a day.  Take the main road out of Candi Dasa going East until a sharp left hand bend just towards the end of the beach front hotels.  At this bend don't go left. Instead take the smaller turning on the right, which is going straight.\r\n\r\nFollow this road until almost the end.  There is a steep drive on the right, leading up to a white house, with a road barrier.  Just before the barrier park the scooter on the left.  This is the start of the walk up.\r\n\r\nA local guide will help carry your wing up and show you the take-off site for $5.  He will also assist with the launch and remain until you are safely in the air.",
+        "comments": "The flying site land is communally owned by the village, not by any one person.  There is a site fee payable which goes to the local community.  The cost is $5/day or $20/month.  Make sure you get an official receipt and don't just give money for a local to put in his pocket !  Every receipt has a receipt stub for the seller to return to the community with the money.  The $5 site fee is on top of the $5 porter/guide fee.\r\n\r\nIt's relatively easy to jump the gap and fly the sea cliffs to the East.  Getting back might be harder if the cliffs are not generating much lift.  They are lower than the main site.  With 400m ASL the return flight is easy.\r\n\r\nA brave pilot has gained enough height to fly all the way to the main offshore island and get back safely.  It looks intimidating but from the video the return flight was very fast and gave an easy climb back to above the main ridge.  Don't try this unless you are very confident of your wing, altitude gain and thermal conditions.  Landing in the sea would not be good !\r\n\r\nThe main contact and guide is 'Jony Water Taxi'.  Find his telephone contact details from any of the beach front hotels.\r\n\r\nMany paraglider pilots choose to stay at the 'Temple Cafe & Seaside Cottages', \r\nhttp://www.balibeachfront-cottages.com\r\nThis is located in the centre of Candi Dasa and the beachfront.",
+        "weather": "The main flying season seems to be August-October.  I don't know how the flying is off-season.  Maybe someone else can comment.\r\n\r\nThe usual take-off is quite low down. Just 100m ASL. You need the thermals to start generating to make sure you go up...not before 10:00am.  After 12:00 noon the thermal activity can get quite strong, maybe too strong for a safe take-off.  \r\n\r\nSome pilots fly in the late afternoon as the thermal activity dies down.",
+        "landing": {
+          "site": "Candi Dasa (Bali)",
+          "landing_name": "",
+          "landing_lat": "-8.5141",
+          "landing_lng": "115.579",
+          "landing_altitude": "7",
+          "landing_description": "An easy landing is anywhere on the very long black beach in front of take-off.  Very safe...but it's a longish motorbike ride back to take-off.  Expect to pay around $5 (negotiable) for a ride back to take-off or Candi Dasa.\r\n\r\nA more convenient landing is on any of the smaller white beaches in front of the hotels in Candi Dasa.  The end beach at the East end, in front of Puri Bagus hotel is the largest and the closest to the start of the take-off walk up...where you have probably left your scooter.  It's no more than a 5 minute walk.  The beaches look small from the air but are really big and quite safe.  Maybe a good idea to put your own windsock or ribbon on a stick before going to take-off."
+        }
+      }
+    },
+    {
+      "id": "21428",
+      "geometry": {
+        "coordinates": [
+          115.205,
+          -8.83668
+        ]
+      },
+      "properties": {
+        "name": "Bali Paragliding Tandem GP",
+        "place": "paragliding takeoff",
+        "countryCode": "id",
+        "takeoff_altitude": "66",
+        "takeoff_description": "Flat, excellent topography. Easy",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21428",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21428",
+        "ffvl_site_id": "0",
+        "flight_rules": "All visiting pilots must register. Day use fee. Radio is required for all visiting pilots.",
+        "going_there": "JL. Nusa Dua Selatan to JL. Asmara Villa, follow the signs to Bali Paragliding.",
+        "comments": "Best site in the area.",
+        "weather": ""
+      }
+    },
+    {
+      "id": "22293",
+      "geometry": {
+        "coordinates": [
+          115.097,
+          -8.83866
+        ]
+      },
+      "properties": {
+        "name": "Bali Paragliding Tandem Uluwatu",
+        "place": "paragliding takeoff",
+        "countryCode": "id",
+        "takeoff_altitude": "113",
+        "takeoff_description": "High takeoff. South/Southeast/Southwest winds.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22293",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22293",
+        "ffvl_site_id": "0",
+        "flight_rules": "Visiting pilots must have permission to fly. Day use fee. Radio is required for all pilots.",
+        "going_there": "JL. Raya Uluwatu Pecatu to JL. Batu Nunggul. Follow the road to the coast.",
+        "comments": "The best site on the west coast of Bali. Great takeoff and landing. High flying along the southwest coast of Bali.",
+        "weather": ""
+      }
+    },
+    {
+      "id": "22294",
+      "geometry": {
+        "coordinates": [
+          115.209,
+          -8.83516
+        ]
+      },
+      "properties": {
+        "name": "Riug Paragliding",
+        "place": "paragliding takeoff",
+        "countryCode": "id",
+        "takeoff_altitude": "70",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22294",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22294",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

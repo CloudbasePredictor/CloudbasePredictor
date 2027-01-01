@@ -1,0 +1,163 @@
+{
+  "features": [
+    {
+      "id": "11296",
+      "geometry": {
+        "coordinates": [
+          -15.436,
+          28.1667
+        ]
+      },
+      "properties": {
+        "name": "Gran Canaria - Isleta",
+        "place": "paragliding takeoff",
+        "countryCode": "es",
+        "takeoff_altitude": "57",
+        "takeoff_description": "",
+        "landing_lat": "28.1685",
+        "landing_lng": "-15.436",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "11296",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11296",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "direction coloradas, end of the road close to the football stadium.",
+        "comments": "small soaring spot close to the military zone !!!",
+        "weather": "",
+        "landing": {
+          "site": "Gran Canaria - Isleta",
+          "landing_name": "",
+          "landing_lat": "28.1685",
+          "landing_lng": "-15.436",
+          "landing_altitude": "13",
+          "landing_description": "top landing or at the beach and walk back up"
+        }
+      }
+    },
+    {
+      "id": "19488",
+      "geometry": {
+        "coordinates": [
+          -15.4638,
+          28.1244
+        ]
+      },
+      "properties": {
+        "name": "Giles2",
+        "place": "paragliding takeoff",
+        "countryCode": "es",
+        "takeoff_altitude": "192",
+        "takeoff_description": "",
+        "landing_lat": "28.1305",
+        "landing_lng": "-15.4506",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "0",
+        "landing_parking_lng": "-15.452",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19488",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19488",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Giles2",
+          "landing_name": "",
+          "landing_lat": "28.1305",
+          "landing_lng": "-15.4506",
+          "landing_altitude": "8",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "9289",
+      "geometry": {
+        "coordinates": [
+          -15.4758,
+          28.1273
+        ]
+      },
+      "properties": {
+        "name": "Gran Canaria -los Giles",
+        "place": "paragliding takeoff",
+        "countryCode": "es",
+        "takeoff_altitude": "193",
+        "takeoff_description": "Los Giles",
+        "landing_lat": "28.1274",
+        "landing_lng": "-15.4757",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "1",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "9289",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=9289",
+        "ffvl_site_id": "0",
+        "flight_rules": "don't land at the beach",
+        "going_there": "From Las Palmas follow the road to los Gilles, once there look for litlle airstripe and follow its road until you reach the windsocks",
+        "comments": "Leaving your car here can be risky if dark, you can find a lot more info at http://www.flyincanarias.com",
+        "weather": "It's normally windy, but that is what you need;-)",
+        "landing": {
+          "site": "Gran Canaria -los Giles",
+          "landing_name": "",
+          "landing_lat": "28.1274",
+          "landing_lng": "-15.4757",
+          "landing_altitude": "193",
+          "landing_description": "Normal Landing is at TO (Toplanding)!\r\nNo more landings at the auditorium (beach)!"
+        }
+      }
+    }
+  ]
+}

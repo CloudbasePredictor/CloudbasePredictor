@@ -1,0 +1,163 @@
+{
+  "features": [
+    {
+      "id": "23768",
+      "geometry": {
+        "coordinates": [
+          119.447,
+          30.4854
+        ]
+      },
+      "properties": {
+        "name": "AnJi YuFeng/驭风",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "664",
+        "takeoff_description": "西北、北、东北",
+        "landing_lat": "30.4981",
+        "landing_lng": "119.443",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "30.4957",
+        "landing_parking_lng": "119.439",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "23768",
+        "last_edit": "2025-07-23",
+        "pge_link": "http://www.paraglidingearth.com/?site=23768",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "AnJi YuFeng/驭风",
+          "landing_name": "YuFeng landing",
+          "landing_lat": "30.4981",
+          "landing_lng": "119.443",
+          "landing_altitude": "150",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "23769",
+      "geometry": {
+        "coordinates": [
+          119.726,
+          30.4666
+        ]
+      },
+      "properties": {
+        "name": "LuNiao/鸬鸟",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "304",
+        "takeoff_description": "西南、南、东南、东",
+        "landing_lat": "30.458",
+        "landing_lng": "119.725",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "30.4586",
+        "landing_parking_lng": "119.725",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "23769",
+        "last_edit": "2025-05-14",
+        "pge_link": "http://www.paraglidingearth.com/?site=23769",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "LuNiao/鸬鸟",
+          "landing_name": "LuNiao landing",
+          "landing_lat": "30.458",
+          "landing_lng": "119.725",
+          "landing_altitude": "98",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "23813",
+      "geometry": {
+        "coordinates": [
+          118.541,
+          30.6905
+        ]
+      },
+      "properties": {
+        "name": "YueLiangWan/月亮湾",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "587",
+        "takeoff_description": "西北、北、东北、东",
+        "landing_lat": "30.7136",
+        "landing_lng": "118.548",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "23813",
+        "last_edit": "2025-07-23",
+        "pge_link": "http://www.paraglidingearth.com/?site=23813",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null,
+        "landing": {
+          "site": "YueLiangWan/月亮湾",
+          "landing_name": "",
+          "landing_lat": "30.7136",
+          "landing_lng": "118.548",
+          "landing_altitude": "60",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

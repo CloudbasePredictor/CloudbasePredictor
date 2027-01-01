@@ -1,0 +1,261 @@
+{
+  "features": [
+    {
+      "id": "14229",
+      "geometry": {
+        "coordinates": [
+          -75.5149,
+          46.3956
+        ]
+      },
+      "properties": {
+        "name": "Mont Pelneault",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "348",
+        "takeoff_description": "Large takeoff oriented south; also takeoff possible s-e \r\nand s-o ;",
+        "landing_lat": "46.3924",
+        "landing_lng": "-75.5103",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14229",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14229",
+        "ffvl_site_id": "0",
+        "flight_rules": "not much... you are going to be alone...",
+        "going_there": "Take the 117 north till Mont-Laurier then make a left turn on road 309 south and drive about 15 km till St-Aime du Lac des Iles; make a right turn on chemin Pelneault and go through for about 300 meters;",
+        "comments": "Small site; need to ask permission to the owner of the mountain and sign a waiver.  The best conditions is wind south east between 15-20 km/h",
+        "weather": "N/A",
+        "landing": {
+          "site": "Mont Pelneault",
+          "landing_name": "",
+          "landing_lat": "46.3924",
+          "landing_lng": "-75.5103",
+          "landing_altitude": "227",
+          "landing_description": "three possible landing zone ; the further one is a large field 700 m of the takeoff; Sometimes it is difficult to reach it if you loose to much height near the mountain; Another zone in face of the take off at about 600 m of take off ; the last zone is near the mountain between two roads and electric wire; must be cautious...!"
+        }
+      }
+    },
+    {
+      "id": "16734",
+      "geometry": {
+        "coordinates": [
+          -74.9834,
+          46.5097
+        ]
+      },
+      "properties": {
+        "name": "Camping Ste Veronique",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "286",
+        "takeoff_description": "small hill covered with grass... one wing at a time",
+        "landing_lat": "46.5088",
+        "landing_lng": "-74.9869",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16734",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16734",
+        "ffvl_site_id": "0",
+        "flight_rules": "Ask permission to go on site at the gate please",
+        "going_there": "From Montreal take the 117 ; right turn at Riviere Rouge secteur Ste Veronique; about 1 km make a right turn toward the montain; at your right you will see the camping entrance and gate; on the site, you follow the asphalted road to the take off where is the belvedere;",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Camping Ste Veronique",
+          "landing_name": "",
+          "landing_lat": "46.5088",
+          "landing_lng": "-74.9869",
+          "landing_altitude": "255",
+          "landing_description": "large field in front of the take off near the trailer park"
+        }
+      }
+    },
+    {
+      "id": "16735",
+      "geometry": {
+        "coordinates": [
+          -74.4917,
+          46.1007
+        ]
+      },
+      "properties": {
+        "name": "Mont-Blanc",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "509",
+        "takeoff_description": "large take off at the top of the hill ; good for 4-5 wings preparation ; grass",
+        "landing_lat": "46.103",
+        "landing_lng": "-74.4973",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "43.875",
+        "landing_parking_lng": "-79.511",
+        "N": "2",
+        "NE": "1",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16735",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16735",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "take the 117 and stop at St-Faustin;",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Mont-Blanc",
+          "landing_name": "",
+          "landing_lat": "46.103",
+          "landing_lng": "-74.4973",
+          "landing_altitude": "371",
+          "landing_description": "near the the artificial lake"
+        }
+      }
+    },
+    {
+      "id": "21484",
+      "geometry": {
+        "coordinates": [
+          -74.1043,
+          46.2385
+        ]
+      },
+      "properties": {
+        "name": "Go Parapente",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "423",
+        "takeoff_description": "Pente École",
+        "landing_lat": "46.2377",
+        "landing_lng": "-74.1056",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "21484",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21484",
+        "ffvl_site_id": "0",
+        "flight_rules": "Autorisation au Préalable",
+        "going_there": "Via 125 Nord à gauche Montée du Cap",
+        "comments": "Nous contacter pour réservation et inscription",
+        "weather": "Goparapente.ca",
+        "landing": {
+          "site": "Go Parapente",
+          "landing_name": "Go Parapente",
+          "landing_lat": "46.2377",
+          "landing_lng": "-74.1056",
+          "landing_altitude": "403",
+          "landing_description": "Attero"
+        }
+      }
+    },
+    {
+      "id": "7393",
+      "geometry": {
+        "coordinates": [
+          -74.189,
+          46.2278
+        ]
+      },
+      "properties": {
+        "name": "Kaaikop",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "825",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "7393",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7393",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

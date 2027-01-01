@@ -1,0 +1,420 @@
+{
+  "features": [
+    {
+      "id": "13564",
+      "geometry": {
+        "coordinates": [
+          113.951,
+          22.2437
+        ]
+      },
+      "properties": {
+        "name": "Lantau",
+        "place": "paragliding takeoff",
+        "countryCode": "hk",
+        "takeoff_altitude": "342",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "13564",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=13564",
+        "ffvl_site_id": "0",
+        "flight_rules": "Maximum height: 2'000ft!\r\n>> http://www.hkpa.net/images/sitesbig.jpg",
+        "going_there": "",
+        "comments": "detailed site description/ protocol here: http://hkpa.net/index.php/main-menu/flying-information/site-guide?id=34",
+        "weather": ""
+      }
+    },
+    {
+      "id": "17390",
+      "geometry": {
+        "coordinates": [
+          113.659,
+          22.4323
+        ]
+      },
+      "properties": {
+        "name": "Qi'ao island No. 2",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "51",
+        "takeoff_description": "",
+        "landing_lat": "22.4332",
+        "landing_lng": "113.657",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17390",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17390",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Qi'ao island No. 2",
+          "landing_name": "",
+          "landing_lat": "22.4332",
+          "landing_lng": "113.657",
+          "landing_altitude": "3",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "17391",
+      "geometry": {
+        "coordinates": [
+          113.645,
+          22.435
+        ]
+      },
+      "properties": {
+        "name": "Qi'ao island No. 1",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "89",
+        "takeoff_description": "a quite good groun open in underbrush",
+        "landing_lat": "22.433",
+        "landing_lng": "113.657",
+        "takeoff_parking_lat": "22.4318",
+        "takeoff_parking_lng": "113.646",
+        "landing_parking_lat": "22.4343",
+        "landing_parking_lng": "113.649",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17391",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17391",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Cannot get there by bus , only taxi go there around CNY150- from GongBei city otherwise drive yourself",
+        "comments": "a easy site and main site of ZhouHai paragliding fans",
+        "weather": "",
+        "landing": {
+          "site": "Qi'ao island No. 1",
+          "landing_name": "",
+          "landing_lat": "22.433",
+          "landing_lng": "113.657",
+          "landing_altitude": "0",
+          "landing_description": "a very big ground can landing anywhere"
+        }
+      }
+    },
+    {
+      "id": "17392",
+      "geometry": {
+        "coordinates": [
+          113.653,
+          22.4204
+        ]
+      },
+      "properties": {
+        "name": "Qi'ao island No. 3",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "130",
+        "takeoff_description": "",
+        "landing_lat": "22.4255",
+        "landing_lng": "113.655",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17392",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17392",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Qi'ao island No. 3",
+          "landing_name": "",
+          "landing_lat": "22.4255",
+          "landing_lng": "113.655",
+          "landing_altitude": "3",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "17393",
+      "geometry": {
+        "coordinates": [
+          113.648,
+          22.4136
+        ]
+      },
+      "properties": {
+        "name": "Qi'ao island No. 4",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "67",
+        "takeoff_description": "",
+        "landing_lat": "22.4105",
+        "landing_lng": "113.646",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17393",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17393",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Qi'ao island No. 4",
+          "landing_name": "",
+          "landing_lat": "22.4105",
+          "landing_lng": "113.646",
+          "landing_altitude": "2",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "17398",
+      "geometry": {
+        "coordinates": [
+          113.525,
+          22.1094
+        ]
+      },
+      "properties": {
+        "name": "NaoBei Mountain",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "293",
+        "takeoff_description": "Underbrush or road-side many place",
+        "landing_lat": "22.1094",
+        "landing_lng": "113.525",
+        "takeoff_parking_lat": "22.1235",
+        "takeoff_parking_lng": "113.54",
+        "landing_parking_lat": "22.1234",
+        "landing_parking_lng": "113.54",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17398",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17398",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "the car road goup to montain close by the Gate, walk up is ok but really hard, try ask and a little pay to the security guard to allow throug the car, CHINA.. u know that :(",
+        "comments": "very spectacular flying above big fan, remember DO NOT FLY CLOSE THE BIG FAN , it will be save and fun if you don't do this",
+        "weather": "",
+        "landing": {
+          "site": "NaoBei Mountain",
+          "landing_name": "",
+          "landing_lat": "22.1094",
+          "landing_lng": "113.525",
+          "landing_altitude": "293",
+          "landing_description": "only can landing in origin-landing, because will be catch and blame by police if you landing in the road or the Park."
+        }
+      }
+    },
+    {
+      "id": "18613",
+      "geometry": {
+        "coordinates": [
+          113.561,
+          22.1164
+        ]
+      },
+      "properties": {
+        "name": "Cheoc-Van Beach",
+        "place": "paragliding takeoff",
+        "countryCode": "mo",
+        "takeoff_altitude": "145",
+        "takeoff_description": "Lanuch site is a big stone",
+        "landing_lat": "22.1134",
+        "landing_lng": "113.561",
+        "takeoff_parking_lat": "22.1143",
+        "takeoff_parking_lng": "113.563",
+        "landing_parking_lat": "22.1136",
+        "landing_parking_lng": "113.561",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18613",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18613",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Lanuch site is a big stone, need to walk up from the mountain Round-Walk around 30min beside the car road",
+        "comments": "must landing pointing skill, for addiction-off :p",
+        "weather": "",
+        "landing": {
+          "site": "Cheoc-Van Beach",
+          "landing_name": "",
+          "landing_lat": "22.1134",
+          "landing_lng": "113.561",
+          "landing_altitude": "12",
+          "landing_description": "only the beach, note that the area of beach ground will be influence by tidal, so suggesting have good landing skill"
+        }
+      }
+    },
+    {
+      "id": "19565",
+      "geometry": {
+        "coordinates": [
+          112.776,
+          22.7208
+        ]
+      },
+      "properties": {
+        "name": "Zaomushan",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "775",
+        "takeoff_description": "",
+        "landing_lat": "22.7405",
+        "landing_lng": "112.747",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "19565",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19565",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Zaomushan",
+          "landing_name": "",
+          "landing_lat": "22.7405",
+          "landing_lng": "112.747",
+          "landing_altitude": "57",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

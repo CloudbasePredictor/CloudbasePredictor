@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "11565",
+      "geometry": {
+        "coordinates": [
+          -85.9639,
+          41.4174
+        ]
+      },
+      "properties": {
+        "name": "Nappanee",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "255",
+        "takeoff_description": "gravel road north/south and east/west 2 miles long",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "-85.9639",
+        "takeoff_parking_lng": "41.4174",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "1",
+        "E": "1",
+        "SE": "1",
+        "S": "1",
+        "SW": "1",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "11565",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11565",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "12853 N 600 W\r\nNappanee, IN 46550",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

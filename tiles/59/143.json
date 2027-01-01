@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "22718",
+      "geometry": {
+        "coordinates": [
+          106.628,
+          28.9649
+        ]
+      },
+      "properties": {
+        "name": "Gujianshan/古剑山",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "797",
+        "takeoff_description": "null",
+        "landing_lat": "28.9673",
+        "landing_lng": "106.644",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22718",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22718",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Gujianshan/古剑山",
+          "landing_name": "",
+          "landing_lat": "28.9673",
+          "landing_lng": "106.644",
+          "landing_altitude": "386",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

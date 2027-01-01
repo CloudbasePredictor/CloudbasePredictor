@@ -1,0 +1,314 @@
+{
+  "features": [
+    {
+      "id": "10723",
+      "geometry": {
+        "coordinates": [
+          -69.0866,
+          -16.1779
+        ]
+      },
+      "properties": {
+        "name": "Copacabana",
+        "place": "paragliding takeoff",
+        "countryCode": "bo",
+        "takeoff_altitude": "4180",
+        "takeoff_description": "Ceroka hill, 4,150 meters height.",
+        "landing_lat": "-16.168",
+        "landing_lng": "-69.091",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10723",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10723",
+        "ffvl_site_id": "0",
+        "flight_rules": "There is no flight regulation yet",
+        "going_there": "Dirt track (good), 6 km from Copacabana town and 20 minutes by four-wheel drive vehicle approximately.",
+        "comments": "You can fly from March to November and possibly some days from December to February due the rainy season. Favorable flight conditions, thanks to the lake breeze with NW orientation, during the whole day in the wintertime.",
+        "weather": "Be careful, considering the strong wind in August and September.",
+        "landing": {
+          "site": "Copacabana",
+          "landing_name": "",
+          "landing_lat": "-16.168",
+          "landing_lng": "-69.091",
+          "landing_altitude": "3827",
+          "landing_description": "Surrounding areas of the Beach, 3,810 meters height. Alternative landing: conditioned landing area near the beach."
+        }
+      }
+    },
+    {
+      "id": "10734",
+      "geometry": {
+        "coordinates": [
+          -68.0579,
+          -16.562
+        ]
+      },
+      "properties": {
+        "name": "la Muela del diablo",
+        "place": "paragliding takeoff",
+        "countryCode": "bo",
+        "takeoff_altitude": "3844",
+        "takeoff_description": "",
+        "landing_lat": "-16.5984",
+        "landing_lng": "-68.0758",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "10734",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10734",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "la Muela del diablo",
+          "landing_name": "",
+          "landing_lat": "-16.5984",
+          "landing_lng": "-68.0758",
+          "landing_altitude": "3136",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "14517",
+      "geometry": {
+        "coordinates": [
+          -68.3629,
+          -16.3697
+        ]
+      },
+      "properties": {
+        "name": "Patamanta",
+        "place": "paragliding takeoff",
+        "countryCode": "bo",
+        "takeoff_altitude": "4155",
+        "takeoff_description": "",
+        "landing_lat": "-16.3724",
+        "landing_lng": "-68.3733",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14517",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14517",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Very good place for beginners;\r\naltitude +-200m;\r\n2-3 minutes flying minimum, more if thermics.\r\n\r\nVERY IMPORTANT:\r\nPlease, be respectuous with farmyards fields and environnement property.",
+        "weather": "",
+        "landing": {
+          "site": "Patamanta",
+          "landing_name": "",
+          "landing_lat": "-16.3724",
+          "landing_lng": "-68.3733",
+          "landing_altitude": "3979",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "14520",
+      "geometry": {
+        "coordinates": [
+          -68.0608,
+          -16.6497
+        ]
+      },
+      "properties": {
+        "name": "Huajchilla",
+        "place": "paragliding takeoff",
+        "countryCode": "bo",
+        "takeoff_altitude": "3521",
+        "takeoff_description": "",
+        "landing_lat": "-16.6665",
+        "landing_lng": "-68.0338",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "1",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14520",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14520",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Minimum technical level required (not for beginners)",
+        "weather": "",
+        "landing": {
+          "site": "Huajchilla",
+          "landing_name": "",
+          "landing_lat": "-16.6665",
+          "landing_lng": "-68.0338",
+          "landing_altitude": "2877",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "16157",
+      "geometry": {
+        "coordinates": [
+          -68.0168,
+          -16.5722
+        ]
+      },
+      "properties": {
+        "name": "The Antenas",
+        "place": "paragliding takeoff",
+        "countryCode": "bo",
+        "takeoff_altitude": "4201",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16157",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16157",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "19248",
+      "geometry": {
+        "coordinates": [
+          -68.0293,
+          -16.7062
+        ]
+      },
+      "properties": {
+        "name": "Yanari",
+        "place": "paragliding takeoff",
+        "countryCode": "bo",
+        "takeoff_altitude": "3688",
+        "takeoff_description": "Ample grassy slope with room for 6 to 8 gliders. It's not clean grass as it has got some rocks, but it's fine.",
+        "landing_lat": "-16.6855",
+        "landing_lng": "-68.0154",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "1",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19248",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19248",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "With the local pilots.",
+        "comments": "This is the site most often flown by solo pilots from La Paz and some of the tandem pilots as well. However, there is also a company that uses a different take-off for tandems, located a few km away in the same valley.",
+        "weather": "",
+        "landing": {
+          "site": "Yanari",
+          "landing_name": "",
+          "landing_lat": "-16.6855",
+          "landing_lng": "-68.0154",
+          "landing_altitude": "2845",
+          "landing_description": "Official landing is a strip at the valley floor. There are power poles that are not a problem as far as you do your final approach aligned with the valley, which is not normally a problem since the wind at the landing is almost always south east (flowing towards La Paz)."
+        }
+      }
+    }
+  ]
+}

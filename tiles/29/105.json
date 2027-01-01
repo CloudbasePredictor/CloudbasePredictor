@@ -1,0 +1,229 @@
+{
+  "features": [
+    {
+      "id": "15056",
+      "geometry": {
+        "coordinates": [
+          30.353,
+          -30.5809
+        ]
+      },
+      "properties": {
+        "name": "St Faiths",
+        "place": "paragliding takeoff",
+        "countryCode": "za",
+        "takeoff_altitude": "427",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15056",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15056",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "15381",
+      "geometry": {
+        "coordinates": [
+          30.3661,
+          -30.1037
+        ]
+      },
+      "properties": {
+        "name": "The Spot",
+        "place": "paragliding takeoff",
+        "countryCode": "za",
+        "takeoff_altitude": "639",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15381",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15381",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "15406",
+      "geometry": {
+        "coordinates": [
+          30.5104,
+          -30.4188
+        ]
+      },
+      "properties": {
+        "name": "Beacon Hill",
+        "place": "paragliding takeoff",
+        "countryCode": "za",
+        "takeoff_altitude": "362",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "15406",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15406",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "16530",
+      "geometry": {
+        "coordinates": [
+          30.6712,
+          -30.249
+        ]
+      },
+      "properties": {
+        "name": "Pressure Point",
+        "place": "paragliding takeoff",
+        "countryCode": "za",
+        "takeoff_altitude": "214",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16530",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16530",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "6061",
+      "geometry": {
+        "coordinates": [
+          30.64,
+          -30.32
+        ]
+      },
+      "properties": {
+        "name": "Ifafa",
+        "place": "paragliding takeoff",
+        "countryCode": "za",
+        "takeoff_altitude": "174",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "6061",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6061",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "STUDENT",
+        "weather": ""
+      }
+    }
+  ]
+}

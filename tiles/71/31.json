@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "22875",
+      "geometry": {
+        "coordinates": [
+          -117.787,
+          53.408
+        ]
+      },
+      "properties": {
+        "name": "Athabasca Lookout",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "1567",
+        "takeoff_description": "HG and PG flyable, however more convenient for PG as there is a hike to launch from the top parking lot. 20 minute hike or so. \nThere used to be a HG ramp on the second peak to the right from the Lookout Towers, long since gone.\nLaunch either next to the antennas, or where the HG ramp used to be. A grassy area good for launching available as well.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "22875",
+        "last_edit": "2021-05-07",
+        "pge_link": "http://www.paraglidingearth.com/?site=22875",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": "Local HG pilots are few but apparently access to open the gates to drive to the top and to the bottom for retrieval is possible through local contacts.",
+        "comments": null,
+        "weather": "Takes WSW-W-WNW winds. Due to its position, the sun heats the slopes of the ridge later in the day and it's not a primarily ridge soaring site (even if it can be soared when the wind is right) so, generally, later launches are rewarded with better flights due to better thermal formation."
+      }
+    }
+  ]
+}

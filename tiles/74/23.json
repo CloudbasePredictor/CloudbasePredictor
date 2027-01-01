@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "15897",
+      "geometry": {
+        "coordinates": [
+          -133.627,
+          59.5467
+        ]
+      },
+      "properties": {
+        "name": "Atlin - Monarch Mountain",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "1303",
+        "takeoff_description": "It's a 1.5 hours to get to the launch. \r\n\r\nGrassy area on the ridge to the right of the trail near the summit.",
+        "landing_lat": "59.5495",
+        "landing_lng": "-133.669",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "15897",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15897",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "From Atlin drive towards Surprise Lake and take a right on the Warm Bay Rd. turn off just out of town. Go 5 Km and look for a large parking area on the right just after the Pine Cr. bridge. Trail head is signed across the road.",
+        "comments": "Great soaring site with incredible views, easy one hour walk up. Thermal and XC potential on the right day.",
+        "weather": "Watch for quickly building winds coming from the south in the afternoon.",
+        "landing": {
+          "site": "Atlin - Monarch Mountain",
+          "landing_name": "",
+          "landing_lat": "59.5495",
+          "landing_lng": "-133.669",
+          "landing_altitude": "669",
+          "landing_description": "Pine Creek beach or trail head parking area."
+        }
+      }
+    }
+  ]
+}

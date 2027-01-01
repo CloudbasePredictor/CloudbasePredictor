@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "23536",
+      "geometry": {
+        "coordinates": [
+          -60.0917,
+          -51.3538
+        ]
+      },
+      "properties": {
+        "name": "Saunders . Mount Egmont",
+        "place": "paragliding takeoff",
+        "countryCode": "fk",
+        "takeoff_altitude": "245",
+        "takeoff_description": "Grassy hill with stones. Nice place for soaring when the wind has got the right intensity, otherwise a glide.",
+        "landing_lat": "-51.3659",
+        "landing_lng": "-60.0889",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "1",
+        "S": "1",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "23536",
+        "last_edit": "2024-04-26",
+        "pge_link": "http://www.paraglidingearth.com/?site=23536",
+        "ffvl_site_id": "0",
+        "flight_rules": "Pretty much everything on the island is a private property.\nPlease ask the permission and advise the landlords before flying.\nDon't fly when the FIGAS airplane is coming in.\nDon't fly in other parts of the island, especially near the penguin and albatross colonies,",
+        "going_there": "Take the FIGAS place to Saunders island from Stanley! There are pretty much no other ways to get in. The owners of the settlement will most likely wait for your arrival and give you a lift to the settlement. \nThen getting to the take-off is a 20-30min walk from the settlement.",
+        "comments": "Flying on Falkland islands is a rare and unique experience! Not so many people have done it. Respect the nature, and enjoy flying!",
+        "weather": "Suitable weather for flying is quite rare. Mostly it is too windy, or bad weather, or altogether. Chances of good weather are higher in summer (DEC-FEB).",
+        "landing": {
+          "site": "Saunders . Mount Egmont",
+          "landing_name": "",
+          "landing_lat": "-51.3659",
+          "landing_lng": "-60.0889",
+          "landing_altitude": "16",
+          "landing_description": "Fields around the settlement."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "10870",
+      "geometry": {
+        "coordinates": [
+          103.225,
+          26.1345
+        ]
+      },
+      "properties": {
+        "name": "Dongchuan, north face",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "2643",
+        "takeoff_description": "",
+        "landing_lat": "26.11",
+        "landing_lng": "103.192",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "10870",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10870",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Dongchuan, north face",
+          "landing_name": "",
+          "landing_lat": "26.11",
+          "landing_lng": "103.192",
+          "landing_altitude": "1557",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

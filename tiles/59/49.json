@@ -1,0 +1,229 @@
+{
+  "features": [
+    {
+      "id": "11763",
+      "geometry": {
+        "coordinates": [
+          -81.6908,
+          28.2593
+        ]
+      },
+      "properties": {
+        "name": "Wallaby Ranch",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "38",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "11763",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11763",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from Brasilian Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "13660",
+      "geometry": {
+        "coordinates": [
+          -81.8593,
+          28.5447
+        ]
+      },
+      "properties": {
+        "name": "Quest Air, FL",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "37",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "13660",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=13660",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "16429",
+      "geometry": {
+        "coordinates": [
+          -81.1107,
+          29.3039
+        ]
+      },
+      "properties": {
+        "name": "Ormond Beach Municipal Airport",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "5",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "16429",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16429",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "17748",
+      "geometry": {
+        "coordinates": [
+          -81.7089,
+          28.4815
+        ]
+      },
+      "properties": {
+        "name": "5 mile Road",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "32",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17748",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17748",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "8266",
+      "geometry": {
+        "coordinates": [
+          -80.5863,
+          28.0466
+        ]
+      },
+      "properties": {
+        "name": "Sea Grapes",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "8",
+        "takeoff_description": "Takeoff is from the base of a 25 foot ridge, winds from 12-16 mph are required to fly here and its illegal to touch the dunes or protected vegitation so flawless high wind ground handling skills are a must. P-3 or better skills required to manage the launch...weve never seen a p-2 fly here yet on their first try. \r\n A .5 mile hike with gear is required to get from the legal parking to the best launch.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "8266",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=8266",
+        "ffvl_site_id": "0",
+        "flight_rules": "P-3 reccomended but not required.",
+        "going_there": "The site is extremely sensitive, we ask that you contact by email to skybrake@aol.com if you plan to be in the melbourne area for some time so we can show you the ropes and the site.",
+        "comments": "",
+        "weather": "gust lines from the water, or winds over 16mph can be treacherous, also blowbacks are a distinct possibility on cross days."
+      }
+    }
+  ]
+}

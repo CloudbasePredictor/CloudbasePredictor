@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "19573",
+      "geometry": {
+        "coordinates": [
+          50.0754,
+          26.1592
+        ]
+      },
+      "properties": {
+        "name": "Dunes Soaring Half Moon",
+        "place": "paragliding takeoff",
+        "countryCode": "sa",
+        "takeoff_altitude": "10",
+        "takeoff_description": "as usually at dunes",
+        "landing_lat": "26.1581",
+        "landing_lng": "50.0767",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19573",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19573",
+        "ffvl_site_id": "0",
+        "flight_rules": "N/A",
+        "going_there": "Follow the road over half moon bay, dunes are visible on the right side after you pass Prince Mohammad Bin Fahd University, just before the next road cossing.",
+        "comments": "Friday afternoon the place is very crowdly. many cars around",
+        "weather": "Be aware of rotor while strong wind",
+        "landing": {
+          "site": "Dunes Soaring Half Moon",
+          "landing_name": "",
+          "landing_lat": "26.1581",
+          "landing_lng": "50.0767",
+          "landing_altitude": "1",
+          "landing_description": "anywhere"
+        }
+      }
+    }
+  ]
+}

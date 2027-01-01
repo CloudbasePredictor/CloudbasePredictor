@@ -1,0 +1,208 @@
+{
+  "features": [
+    {
+      "id": "10337",
+      "geometry": {
+        "coordinates": [
+          -111.866,
+          38.4139
+        ]
+      },
+      "properties": {
+        "name": "Parker (Koosherem)",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2589",
+        "takeoff_description": "GPS 38 24'57' N (38.4158) 111 52'02'W (111.8672) elevation 8440ft/2573m;\nVery nice west facing launch. 30 mile (48Km) soarable ridge.",
+        "landing_lat": "38.4206",
+        "landing_lng": "-111.899",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "1",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "10337",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10337",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "High clearance 2 wheel drive required.",
+        "comments": "> Check out the 'Utah Paragliding and Hang Gliding Handbook' by Stacy Whitmore (http://www.cuasa.com/Handbook.htm) for more info about Utah sites.",
+        "weather": "Central Utah wx: http://www.wrh.noaa.gov/slc/current/meso.cenut.php",
+        "landing": {
+          "site": "Parker (Koosherem)",
+          "landing_name": "",
+          "landing_lat": "38.4206",
+          "landing_lng": "-111.899",
+          "landing_altitude": "2056",
+          "landing_description": "GPS 38 25'14.3'N(38.4206) 111 53'58'W (111.8994)\r\nelevation 6746 ft/2057 m\r\nMile wide LZ. A 230 kv power line and a small stream to avoid. Other than that its wide open.\r\nStrongly recommended to land on WEST side of river; almost no access to east side!"
+        }
+      }
+    },
+    {
+      "id": "10426",
+      "geometry": {
+        "coordinates": [
+          -111.804,
+          38.5586
+        ]
+      },
+      "properties": {
+        "name": "Hancock",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2846",
+        "takeoff_description": "Works best with south west winds. Nice afternoon thermal cycles come up from the south west making a nice launch. In light winds there are sage brush and uneven terrain  making it at least a P-3 launch",
+        "landing_lat": "38.5682",
+        "landing_lng": "-111.84",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "10426",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10426",
+        "ffvl_site_id": "0",
+        "flight_rules": "No restrictions",
+        "going_there": "Take the Hancock flats turn off from the Fish Lake highway. 4 miles on a well maintained dirt road and turn left at the pile of rocks. One more mile on a not so well maintained road.",
+        "comments": "Great thermals.",
+        "weather": "Winds Parallel to the ridge can cause some nasty rotors. and as always with a mountain thermal site (especially in high pressure) a dusty can drag you when you least expect it. (As my broken nose will attest)",
+        "landing": {
+          "site": "Hancock",
+          "landing_name": "",
+          "landing_lat": "38.5682",
+          "landing_lng": "-111.84",
+          "landing_altitude": "2137",
+          "landing_description": "Wide open mile wide and 3 mile long LZ. Meadows and sage brush flats to choose between."
+        }
+      }
+    },
+    {
+      "id": "18494",
+      "geometry": {
+        "coordinates": [
+          -111.832,
+          39.4907
+        ]
+      },
+      "properties": {
+        "name": "Horse Heaven",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2454",
+        "takeoff_description": "Apparently HG take off is near the antennas; PG TO is in a left turn (when going up) of the road before reaching the antennas; tricky, needs head wind",
+        "landing_lat": "39.5072",
+        "landing_lng": "-111.872",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18494",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18494",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "pretty decent (dirt) 2WD road leading from Hwy 28 to the antennas.",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Horse Heaven",
+          "landing_name": "",
+          "landing_lat": "39.5072",
+          "landing_lng": "-111.872",
+          "landing_altitude": "1634",
+          "landing_description": "different options along Hwy 28."
+        }
+      }
+    },
+    {
+      "id": "22833",
+      "geometry": {
+        "coordinates": [
+          -111.678,
+          39.5072
+        ]
+      },
+      "properties": {
+        "name": "Whale",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2523",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "1",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "22833",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22833",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

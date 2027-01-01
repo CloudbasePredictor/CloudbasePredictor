@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "11173",
+      "geometry": {
+        "coordinates": [
+          -96.8532,
+          16.9328
+        ]
+      },
+      "properties": {
+        "name": "Zaachila",
+        "place": "paragliding takeoff",
+        "countryCode": "mx",
+        "takeoff_altitude": "2314",
+        "takeoff_description": "Launch is oriented to the E and is flyable with NE, E & SE wind 2220m. asl",
+        "landing_lat": "16.9482",
+        "landing_lng": "-96.814",
+        "takeoff_parking_lat": "16.9328",
+        "takeoff_parking_lng": "-96.8532",
+        "landing_parking_lat": "16.953",
+        "landing_parking_lng": "-96.767",
+        "N": "1",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "11173",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11173",
+        "ffvl_site_id": "0",
+        "flight_rules": "if you flight to the E, don´t go farther than Elefante Rosa, otherwise you will be in controlled and restringed airport area.",
+        "going_there": "If you are already in Zaachila Town, find the wood market in front of it there is a restaurant 'El Nogal' that is our meeting place, that road take you to Santa Ines del Monte Town and 2 Km. before this town you will find an entrance to the left side. take it anf follow the road, you will find 2 raods, take the one to the right and 400 meters you will find the take off.",
+        "comments": "Just be carefull with the wind if it comes from the SE go and reach thermals in to your left side and don´t go too much behind or you will find rotor. If it comes fron NE do all the contrary.",
+        "weather": "just be aware of strong winds and don´t fly if wind comes from W.",
+        "landing": {
+          "site": "Zaachila",
+          "landing_name": "",
+          "landing_lat": "16.9482",
+          "landing_lng": "-96.814",
+          "landing_altitude": "1629",
+          "landing_description": "The oficial is heading to the east folowing the road, where we came from, to the left side and before the Power lines, ther is a big field for landing. If you are high enogh to cross the powerlines go wherever you want."
+        }
+      }
+    }
+  ]
+}

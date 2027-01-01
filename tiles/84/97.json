@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "22920",
+      "geometry": {
+        "coordinates": [
+          15.6554,
+          78.2109
+        ]
+      },
+      "properties": {
+        "name": "Sukkertoppen H&F",
+        "place": "paragliding takeoff",
+        "countryCode": "no",
+        "takeoff_altitude": "373",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "22920",
+        "last_edit": "2021-06-14",
+        "pge_link": "http://www.paraglidingearth.com/?site=22920",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

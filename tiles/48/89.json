@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "6921",
+      "geometry": {
+        "coordinates": [
+          -0.7603,
+          6.5776
+        ]
+      },
+      "properties": {
+        "name": "Nkawkaw",
+        "place": "paragliding takeoff",
+        "countryCode": "gh",
+        "takeoff_altitude": "775",
+        "takeoff_description": "~ 500 m top to bottom,\r\ntake off especially built for the GhanaParaglidingFestival : excellent quality.\r\nLight wind in Launch area, even when good wind up the face due to cliff below launch, forward launch recommended. Narrow Launch, with tall trees on either side necessitates a straight launch.",
+        "landing_lat": "6.5544",
+        "landing_lng": "-0.7571",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "6921",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=6921",
+        "ffvl_site_id": "0",
+        "flight_rules": "VFR up to 2800m Asl (Which is always above cloud base, so no problem)",
+        "going_there": "~ 150 kms North West from Accra on Kumasi Road.",
+        "comments": "Autorisation in Ghana.\r\nFor further information please see\r\nhttp://www.ghanaparagliding.com",
+        "weather": "Low Cloud in Rainy season, Afternoon Thunderstorms and gust fronts possible almost all seasons except late Dec to near end Jan, when During the Harmattan, the wind is usually strong over the back",
+        "landing": {
+          "site": "Nkawkaw",
+          "landing_name": "",
+          "landing_lat": "6.5544",
+          "landing_lng": "-0.7571",
+          "landing_altitude": "231",
+          "landing_description": "Soccer field, Its easy to find a Taxi from here back up to Launch, or to walk to Rojo Hotel accross the road for a swim :)"
+        }
+      }
+    }
+  ]
+}

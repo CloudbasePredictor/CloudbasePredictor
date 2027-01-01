@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "19560",
+      "geometry": {
+        "coordinates": [
+          111.83,
+          21.5668
+        ]
+      },
+      "properties": {
+        "name": "Wangliaoling, Hailing island",
+        "place": "paragliding takeoff",
+        "countryCode": "cn",
+        "takeoff_altitude": "100",
+        "takeoff_description": "",
+        "landing_lat": "21.5681",
+        "landing_lng": "111.833",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19560",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19560",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "http://www.windguru.cz/int/",
+        "landing": {
+          "site": "Wangliaoling, Hailing island",
+          "landing_name": "",
+          "landing_lat": "21.5681",
+          "landing_lng": "111.833",
+          "landing_altitude": "13",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "features": [
+    {
+      "id": "15648",
+      "geometry": {
+        "coordinates": [
+          -123.003,
+          40.7979
+        ]
+      },
+      "properties": {
+        "name": "Weaver Bally",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2122",
+        "takeoff_description": "Unimproved launches on both sides of the ridge near the fire lookout.",
+        "landing_lat": "40.7236",
+        "landing_lng": "-123.049",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "1",
+        "SW": "1",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "15648",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15648",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "From Weaverville at Highway 299: take Weaver Bally Road, a maintained gravel road, about ten miles to the Weaver Bally fire lookout.  You can see the fire lookout from the intersection of Highway 299 and Weaver Bally Road. Snow may block access in winter. The gate near the fire lookout may be locked sometimes, requiring a short uphill walk to launch. The lookout is staffed during fire season.",
+        "comments": "Due to the glide out to landing areas and the lack of safe bail out LZs any closer, this site requires judgment, skill, and knowledge to fly safely. It is probably best to not fly during high winds for these reasons. The entire area surrounding Weaver Bally is designated wilderness area and there is no road access.\n\nXC potential exists but has not been fully explored. Supplemental oxygen may be wise in summer months as mid-day lift may exceed 16,000 feet above sea level.",
+        "weather": "Generally east or west winds are best for launch, although the site may be launched with more southerly winds as well. Weather conditions here are complex due the interaction of the Trinity Alps with weather systems, proximity to the ocean and interior weather systems, elevation, and convective setting. Be sure to understand the weather conditions before flying.",
+        "landing": {
+          "site": "Weaver Bally",
+          "landing_name": "Sky Ranch LZ",
+          "landing_lat": "40.7236",
+          "landing_lng": "-123.049",
+          "landing_altitude": "450",
+          "landing_description": "Several landing options, all of them a 5:1 glide or farther. The Sky Ranch LZ on a large, open river bar by Highway 299 and Sky Ranch Road (near Junction City) is a 5:1 glide but cannot be seen from the launch due to a ridge blocking the view. It is suitable for hang gliders and paragliders. Paraglider pilots can land along Weaver Bally Road in the burned out area about 1 mile up the road from Highway 299, also a 5:1 glide from launch. This is an unimproved landing zone with nearby terrain features and trees that make workable but less than ideal in wind or thermic conditions. Other options with further glides are available."
+        }
+      }
+    },
+    {
+      "id": "23950",
+      "geometry": {
+        "coordinates": [
+          -123.54,
+          41.3304
+        ]
+      },
+      "properties": {
+        "name": "Prospect Trail Launch",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "674",
+        "takeoff_description": "Takeoff was developed in early 2026 and due to its remote location and limited flyable conditions may need some love. There is only one possible launch direction ESE. Exact Launch Location: 41.330298, -123.540169",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23950",
+        "last_edit": "2026-07-06",
+        "pge_link": "http://www.paraglidingearth.com/?site=23950",
+        "ffvl_site_id": "0",
+        "flight_rules": "National forest land",
+        "going_there": "Getting to launch pretty much requires GPS unless you have been there before. Take the go-road (NF15-N01) up to the dirt turn off for the \"shooting range\" (ask a local) and follow it straight out for as far as you can go. once you can go no further due to a tree in the road, walk straight down the road and into the forest. Use GPS and don't get lost.\nAlternatively you can hike up the prospect trail from near the waste station (about an hour 20) and you will find launch near the top of the climb.",
+        "comments": "flown a total of 7 times known... very pretty. be aware of potentially dangerous summer conditions.",
+        "weather": "Best with the elusive ESE wind or pre/post frontal for thermals. Have not flown in summer, so conditions are unknown."
+      }
+    },
+    {
+      "id": "7607",
+      "geometry": {
+        "coordinates": [
+          -122.229,
+          41.6166
+        ]
+      },
+      "properties": {
+        "name": "Herd Peak",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "1732",
+        "takeoff_description": "South-West/West\r\n\r\nHigh desert\r\n\r\nEpic Vistas",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "2",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "7607",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=7607",
+        "ffvl_site_id": "0",
+        "flight_rules": "P3/H3- P2/H2 with an observer.",
+        "going_there": "From the north: I-5s, to A12e, to 97n\r\nFrom the south: I-5n, to 97n",
+        "comments": "Both the Herd Peak launch and LZ are on private land. A site intro and waiver are required.\nUSHPA insured through the RVHPA;\ndetailed info here: http://rvhpa.org/site-guide/herdpeak/",
+        "weather": "Don't fly on North days!\r\n\r\nDon't fly mid-day in the summer!\r\n\r\nConditions can be very big."
+      }
+    },
+    {
+      "id": "9298",
+      "geometry": {
+        "coordinates": [
+          -122.153,
+          41.534
+        ]
+      },
+      "properties": {
+        "name": "The Whaleback",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2254",
+        "takeoff_description": "Expanded launch area along forest road at top of clearcut/burn area. Requires flat slope launch skills. See http://rvhpa.org/site-guide/whaleback/",
+        "landing_lat": "41.5505",
+        "landing_lng": "-122.2",
+        "takeoff_parking_lat": "0",
+        "takeoff_parking_lng": "0",
+        "landing_parking_lat": "41.551",
+        "landing_parking_lng": "-122.201",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "9298",
+        "last_edit": "2025-06-28",
+        "pge_link": "http://www.paraglidingearth.com/?site=9298",
+        "ffvl_site_id": "0",
+        "flight_rules": "Klamath Falls airport controlled airspace is to the north on northerly XC route. No landing  in Lava Beds National Monument (on XC route to NE).",
+        "going_there": "Combination of paved and dirt roads. Passable by 2WD passenger cars when dry. Road is snowed in from November until May or June of most years, early to mid-July in snowy years.",
+        "comments": "Improved and expanded LZ. Committing XC site. Great evening flying, very strong mid-day conditions.",
+        "weather": "Over development, cloud suck, strong desert conditions, dust devils, thermic LZ, high winds.\nhttps://www.windy.com/41.534/-122.153?40.590,-122.153,7",
+        "landing": {
+          "site": "The Whaleback",
+          "landing_name": "",
+          "landing_lat": "41.5505",
+          "landing_lng": "-122.2",
+          "landing_altitude": "1364",
+          "landing_description": "Two hectares of clear area along Military Pass Road. Recently enlarged and hazard trees removed."
+        }
+      }
+    }
+  ]
+}

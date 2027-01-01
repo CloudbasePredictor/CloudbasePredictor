@@ -1,0 +1,139 @@
+{
+  "features": [
+    {
+      "id": "22004",
+      "geometry": {
+        "coordinates": [
+          60.4118,
+          25.385
+        ]
+      },
+      "properties": {
+        "name": "niroye-havaei",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "2000",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "1",
+        "SE": "1",
+        "S": "0",
+        "SW": "2",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22004",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22004",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "22016",
+      "geometry": {
+        "coordinates": [
+          61.1743,
+          25.1629
+        ]
+      },
+      "properties": {
+        "name": "beris",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "8",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22016",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22016",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "22017",
+      "geometry": {
+        "coordinates": [
+          60.6902,
+          25.2756
+        ]
+      },
+      "properties": {
+        "name": "divare chabahar",
+        "place": "paragliding takeoff",
+        "countryCode": "ir",
+        "takeoff_altitude": "20",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "1",
+        "S": "2",
+        "SW": "1",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "22017",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22017",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "features": [
+    {
+      "id": "21231",
+      "geometry": {
+        "coordinates": [
+          -52.6319,
+          66.9696
+        ]
+      },
+      "properties": {
+        "name": "Maligiaq",
+        "place": "paragliding takeoff",
+        "countryCode": "gl",
+        "takeoff_altitude": "363",
+        "takeoff_description": "Any hight for beginners.\r\nDifferent large flat plateaus ranging from 270 m to 480m.\r\n66 57' 24' N - 52 34' 39'",
+        "landing_lat": "66.9579",
+        "landing_lng": "-52.5424",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "21231",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21231",
+        "ffvl_site_id": "0",
+        "flight_rules": "Occasional flight traffic between Sisimiut and Kangerlussuaq",
+        "going_there": "2-3 hrs boatride from Sisiumt",
+        "comments": "Super friendly paragliding site from beginners to experienced pilots.\r\nIn right wind conditions 4m beach-ridge can be flown for fun.",
+        "weather": "Thermals start at approx. 10am, best from July to Oktober",
+        "landing": {
+          "site": "Maligiaq",
+          "landing_name": "",
+          "landing_lat": "66.9579",
+          "landing_lng": "-52.5424",
+          "landing_altitude": "0",
+          "landing_description": "Landing normaly by camp site:\r\n66 57' 49' N - 52 34' 54'\r\nLots of safe space for beginners to land on"
+        }
+      }
+    },
+    {
+      "id": "23642",
+      "geometry": {
+        "coordinates": [
+          -53.5868,
+          66.9279
+        ]
+      },
+      "properties": {
+        "name": "Nasassaq seddle",
+        "place": "paragliding takeoff",
+        "countryCode": "gl",
+        "takeoff_altitude": "620",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23642",
+        "last_edit": "2024-10-14",
+        "pge_link": "http://www.paraglidingearth.com/?site=23642",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    }
+  ]
+}

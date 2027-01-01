@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "12184",
+      "geometry": {
+        "coordinates": [
+          -66.935,
+          -29.4215
+        ]
+      },
+      "properties": {
+        "name": "Cerro de la cruz",
+        "place": "paragliding takeoff",
+        "countryCode": "ar",
+        "takeoff_altitude": "1188",
+        "takeoff_description": "Flat area with some grass. Room for a few gliders.",
+        "landing_lat": "-29.4164",
+        "landing_lng": "-66.9143",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "12184",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12184",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Local pilots usually meet at the landing zone and share a 4x4 to the take off. The vehicle is owned by 'Aguila Blanca', a business based near the landing and owned by a veteran HG and PG pilot. You can get to Aguila Blanca by bus from downtown.",
+        "comments": "initialy imported from International Leonardo",
+        "weather": "",
+        "landing": {
+          "site": "Cerro de la cruz",
+          "landing_name": "",
+          "landing_lat": "-29.4164",
+          "landing_lng": "-66.9143",
+          "landing_altitude": "617",
+          "landing_description": "Official landing is at the valley floor, besides a motorbike racing track. It's large enough for a safe landing. Top landing is also possible."
+        }
+      }
+    }
+  ]
+}

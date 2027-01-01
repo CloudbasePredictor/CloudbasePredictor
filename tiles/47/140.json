@@ -1,0 +1,102 @@
+{
+  "features": [
+    {
+      "id": "18861",
+      "geometry": {
+        "coordinates": [
+          100.44,
+          5.81331
+        ]
+      },
+      "properties": {
+        "name": "Gunung Jerai",
+        "place": "paragliding takeoff",
+        "countryCode": "my",
+        "takeoff_altitude": "706",
+        "takeoff_description": "The TO is situated at 2,200ft MSL facing NW, however it is still possible to launch on N and W winds.\r\n\r\nThe access is via the only road up to the mountain and then a 10 minutes trek to the TO from the designated parking area.",
+        "landing_lat": "5.84156",
+        "landing_lng": "100.451",
+        "takeoff_parking_lat": "5.81198",
+        "takeoff_parking_lng": "100.439",
+        "landing_parking_lat": "5.84166",
+        "landing_parking_lng": "100.452",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "18861",
+        "last_edit": "2025-09-26",
+        "pge_link": "http://www.paraglidingearth.com/?site=18861",
+        "ffvl_site_id": "0",
+        "flight_rules": "Flight zone of 52kmq.\r\n\r\n1. VFR flight with maximum height 4000ft MSL, 10km north.\r\n2. Beyond that, maximum height 2500ft MSL until a town called Kota Sarang Semut.\r\n\r\nAll other areas are restricted by the nearest ATC in Alor Setar and Butterworth airports.",
+        "going_there": "Gunung Jerai is accessible through PLUS highway and clearly visible from the highway. Take the Gurun/Yan exit and nearing a town called Guar Cempedak, there will be signboards to Gunung Jerai.\r\n\r\nAn alternative is via train, which you can disembark at Gurun station adjacent to the mountain. The train station situated in the railway track that connects Thailand and Singapore. Please check KTMB website for the train schedule.",
+        "comments": "This site is being further developed to incorporate proper facilities and complying with MSAF specifications and regulations. It is currently classified as for Intermediate & Advanced pilots.",
+        "weather": "Rain and strong winds, as usual.",
+        "landing": {
+          "site": "Gunung Jerai",
+          "landing_name": "",
+          "landing_lat": "5.84156",
+          "landing_lng": "100.451",
+          "landing_altitude": "7",
+          "landing_description": "The LZ is located 3.5km away from TO and next to a restaurant/face with a shelter to keep the equipment while waiting for the retrieve vehicle.\r\n\r\nDriving distance from the LZ to TO is 15 minutes."
+        }
+      }
+    },
+    {
+      "id": "23838",
+      "geometry": {
+        "coordinates": [
+          100.372,
+          5.66899
+        ]
+      },
+      "properties": {
+        "name": "Pantai Merdeka",
+        "place": "paragliding takeoff",
+        "countryCode": "my",
+        "takeoff_altitude": "96",
+        "takeoff_description": "The takeoff is spacious enough for 2 gliders to launch at the same time, however quite short runway therefore has to ensure the glider is well inflated before committing.\n\nThe dynamic lift when wind is from NW and W will create very good Lift Band and pilots will be able to do ridge soaring well above the hill all day long.\n\nWind direction mostly from W and NW from 12pm until 6pm.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23838",
+        "last_edit": "2025-09-26",
+        "pge_link": "http://www.paraglidingearth.com/?site=23838",
+        "ffvl_site_id": "0",
+        "flight_rules": "The hill is situated by the sea and has no landing area in front of takeoff, therefore most of the time pilot will be flying above water area - requires PFD (Personal Floating Device) for beginners or if attempting to fly close to above water area.",
+        "going_there": "The access is through an offroad through the forest, the terrain is good and wide but because of the steep condition it is recommended to use 4x4 vechicle.",
+        "comments": null,
+        "weather": "Flying season at this hill is all year long, however the dry season is from September to April with less rain, while May until August will have more occasional rain. "
+      }
+    }
+  ]
+}

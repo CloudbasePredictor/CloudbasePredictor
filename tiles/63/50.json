@@ -1,0 +1,110 @@
+{
+  "features": [
+    {
+      "id": "10029",
+      "geometry": {
+        "coordinates": [
+          -79.8317,
+          37.6314
+        ]
+      },
+      "properties": {
+        "name": "Eagle Rock",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "675",
+        "takeoff_description": "The site is on Crawford Mountain and actually has two launches: one NW and one SE.\nAdded information: Eagle Rock gets its name from a town in the valley. \n\nNW launch does not work the greatest with a West cross, more favorable with North winds.",
+        "landing_lat": "37.6242",
+        "landing_lng": "-79.8219",
+        "takeoff_parking_lat": "37.6316",
+        "takeoff_parking_lng": "-79.8319",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "10029",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10029",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "Pilots must have signed liability waiver. Skywacker Club member must be present in order to fly. A combination-lock is on a gate leading to launches. Check YahooGroups for up to date information on flying and locals heading out. See videos on YouTube with tags \\'Eagle Rock\\' and \\'paragliding\\'.",
+        "weather": "",
+        "landing": {
+          "site": "Eagle Rock",
+          "landing_name": "Haybale LZ",
+          "landing_lat": "37.6242",
+          "landing_lng": "-79.8219",
+          "landing_altitude": "387",
+          "landing_description": "NW Landing field is now the Martin's field.  The regular LZ is now planted with soybeans and is typically off limits."
+        }
+      }
+    },
+    {
+      "id": "22196",
+      "geometry": {
+        "coordinates": [
+          -78.9528,
+          37.9336
+        ]
+      },
+      "properties": {
+        "name": "Raven's Roost",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "966",
+        "takeoff_description": "Cliff Launch - Requires H3/P3 Rating with cliff launch sign off.  Extremely serious commitment, and must be comfortable with little room to run.",
+        "landing_lat": "37.9653",
+        "landing_lng": "-78.9532",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "22196",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22196",
+        "ffvl_site_id": "0",
+        "flight_rules": "Must have Special Use Permit in physical or digital format on hand at all times when using site.",
+        "going_there": "Apply for Special Use Permit with National Park Service - Blue Ridge Parkway before accessing, otherwise risk fines and confiscation of equipment.",
+        "comments": "",
+        "weather": "requires light North to Northwest winds.",
+        "landing": {
+          "site": "Raven's Roost",
+          "landing_name": "Main LZ",
+          "landing_lat": "37.9653",
+          "landing_lng": "-78.9532",
+          "landing_altitude": "457",
+          "landing_description": "Use main LZ, which is a far glide.  Requires you to soar to the north to establish requisite glide slope, otherwise use bailout LZ."
+        }
+      }
+    }
+  ]
+}

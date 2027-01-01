@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "17725",
+      "geometry": {
+        "coordinates": [
+          41.9199,
+          17.7704
+        ]
+      },
+      "properties": {
+        "name": "ALHORIDAH",
+        "place": "paragliding takeoff",
+        "countryCode": "sa",
+        "takeoff_altitude": "4",
+        "takeoff_description": "FLAT EARI\r\nMICROLIGH \r\nPARAMOTOR\r\nGYROCOPTER",
+        "landing_lat": "17.7688",
+        "landing_lng": "41.917",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "1",
+        "xc": "0",
+        "flatland": "1",
+        "pge_site_id": "17725",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17725",
+        "ffvl_site_id": "0",
+        "flight_rules": "Sport flying School",
+        "going_there": "BY CAR",
+        "comments": "",
+        "weather": "HOT",
+        "landing": {
+          "site": "ALHORIDAH",
+          "landing_name": "",
+          "landing_lat": "17.7688",
+          "landing_lng": "41.917",
+          "landing_altitude": "5",
+          "landing_description": "RANWAY 600 m."
+        }
+      }
+    }
+  ]
+}

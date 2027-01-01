@@ -1,0 +1,282 @@
+{
+  "features": [
+    {
+      "id": "11472",
+      "geometry": {
+        "coordinates": [
+          21.772,
+          37.9502
+        ]
+      },
+      "properties": {
+        "name": "Kalenji",
+        "place": "paragliding takeoff",
+        "countryCode": "gr",
+        "takeoff_altitude": "1191",
+        "takeoff_description": "Kaletzi",
+        "landing_lat": "37.9551",
+        "landing_lng": "21.7574",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "11472",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=11472",
+        "ffvl_site_id": "0",
+        "flight_rules": "Foreing Pilots Rules\nhttp://eap.elao.gr/index.php?option=com_content&view=article&id=124:flying-rules&Itemid=116",
+        "going_there": "",
+        "comments": "",
+        "weather": "https://www.windguru.cz/5567",
+        "landing": {
+          "site": "Kalenji",
+          "landing_name": "",
+          "landing_lat": "37.9551",
+          "landing_lng": "21.7574",
+          "landing_altitude": "728",
+          "landing_description": "Kalenji-Erimantia"
+        }
+      }
+    },
+    {
+      "id": "12119",
+      "geometry": {
+        "coordinates": [
+          21.7654,
+          37.4939
+        ]
+      },
+      "properties": {
+        "name": "Milea - Zaxaros",
+        "place": "paragliding takeoff",
+        "countryCode": "gr",
+        "takeoff_altitude": "1164",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "12119",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12119",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "12121",
+      "geometry": {
+        "coordinates": [
+          21.7518,
+          37.5397
+        ]
+      },
+      "properties": {
+        "name": "Arxaio Kastro (Aipy)",
+        "place": "paragliding takeoff",
+        "countryCode": "gr",
+        "takeoff_altitude": "595",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "12121",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=12121",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "129",
+      "geometry": {
+        "coordinates": [
+          21.6977,
+          37.8741
+        ]
+      },
+      "properties": {
+        "name": "Skiadas",
+        "place": "paragliding takeoff",
+        "countryCode": "gr",
+        "takeoff_altitude": "1046",
+        "takeoff_description": "good\r\nThe take off area is quite a big field with medium inclination.\r\nThe pilot has a view of the plain that reaches Santomeri and all of Western Pelloponese",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "129",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=129",
+        "ffvl_site_id": "0",
+        "flight_rules": "http://eap.elao.gr/index.php?option=com_content&view=article&id=124:flying-rules&Itemid=116",
+        "going_there": "Santomeri flight. From Patras (35 km) to Kato Ahaia by the national road, turn before reaching KatoAhaia, then the road to Tripolis which is passing 1 km from village skiadas.\r\nThe village of Skiada is 46 kilometers from Patra. A difficult dirt road (not recommended for cars) begins from the squares village and after about half an hour you end up at the take off area.",
+        "comments": "Thermals organized in a perfect way\r\nBest season May to October\r\nThe flights are worthwhile and one can choose a cross-country flight. The pilot can take routes to Santomeri or to Erimatho-Kalavrita.\r\nLocal distance record A lot 50 + km",
+        "weather": ""
+      }
+    },
+    {
+      "id": "130",
+      "geometry": {
+        "coordinates": [
+          21.5776,
+          37.99
+        ]
+      },
+      "properties": {
+        "name": "Santomeri",
+        "place": "paragliding takeoff",
+        "countryCode": "gr",
+        "takeoff_altitude": "522",
+        "takeoff_description": "tHE TAKE OFF IS OUT OF FREQUENT USE BECAUSE OF THE NEW ONE",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "130",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=130",
+        "ffvl_site_id": "0",
+        "flight_rules": "FLIGHT SAFETY RECOMMENDATION \nBefore flying at Santomeri middweek DO CALL the CONTROL TOWER ADRAVIDAS AIRPORT  26230 65663\n                  26230 65654\nRULES FOR FORGEIN PILOTS:\nGreek Flying Rules and Contact Info\nhttp://eap.elao.gr/index.php?option=com_content&view=article&id=124&Itemid=116",
+        "going_there": "Santomeri is 40km from Patras. You can reach the village via the national motorway Patras-Pyrgos, which is on the left of the industrial zone. You pass the prison of St Stephan to get to the village. It is a bitumen road, except for the last 2 km from the intersection before the village to the take off area, where there is a dirt road in good condition.",
+        "comments": "The flight can take some time. It has the advantage of very good thermal currents across the big mountain crest with a fantastic view of west Peloponnese and the Ionian islands.\r\nA cross-country flight can be chosen: the pilot can take routes: to the southeast for Skaidovouni and then onto Erimantho-Helmo-Ziria and further on should he choose to. It is the perfect place for competitions and a lot have taken place in the past from the Paragliding Club of Patras.\r\nThe longest flight in Grecce (Santomeri-Asprokampbos) has been achieved here",
+        "weather": ""
+      }
+    },
+    {
+      "id": "21889",
+      "geometry": {
+        "coordinates": [
+          21.573,
+          37.9783
+        ]
+      },
+      "properties": {
+        "name": "Santoméri Take Off",
+        "place": "paragliding takeoff",
+        "countryCode": "gr",
+        "takeoff_altitude": "615",
+        "takeoff_description": "Since 2015, new take off",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21889",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21889",
+        "ffvl_site_id": "0",
+        "flight_rules": "http://eap.elao.gr/index.php?option=com_content&view=article&id=124&Itemid=116\n\nSAFETY RECOMMEDATION GO FOR GLYING MIDDWEEK? CONTACT THE CONTROL POWER OF THE MILITARY AIRPORT OF ADRAVIDA !!! \n26230 65663\n26230 65654",
+        "going_there": "ACCESIBLE BY CAR DIRT ROAD",
+        "comments": "",
+        "weather": "https://www.windguru.cz/5566"
+      }
+    }
+  ]
+}

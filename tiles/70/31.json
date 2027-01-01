@@ -1,0 +1,282 @@
+{
+  "features": [
+    {
+      "id": "19987",
+      "geometry": {
+        "coordinates": [
+          -116.223,
+          50.5195
+        ]
+      },
+      "properties": {
+        "name": "Mt. Bruce",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "2288",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19987",
+        "last_edit": "2025-09-14",
+        "pge_link": "http://www.paraglidingearth.com/?site=19987",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "19988",
+      "geometry": {
+        "coordinates": [
+          -116.071,
+          50.2163
+        ]
+      },
+      "properties": {
+        "name": "Whitetail Lake",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "1894",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "19988",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=19988",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "initialy imported from International Leonardo",
+        "weather": ""
+      }
+    },
+    {
+      "id": "23479",
+      "geometry": {
+        "coordinates": [
+          -116.57,
+          51.4565
+        ]
+      },
+      "properties": {
+        "name": "Emerald Lake",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "2464",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23479",
+        "last_edit": "2024-02-05",
+        "pge_link": "http://www.paraglidingearth.com/?site=23479",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "23482",
+      "geometry": {
+        "coordinates": [
+          -116.219,
+          50.4363
+        ]
+      },
+      "properties": {
+        "name": "Panorama Roller Coaster Launch",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "2006",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23482",
+        "last_edit": "2024-02-05",
+        "pge_link": "http://www.paraglidingearth.com/?site=23482",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "23483",
+      "geometry": {
+        "coordinates": [
+          -116.205,
+          50.4309
+        ]
+      },
+      "properties": {
+        "name": "Panorama Top Launch",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "2339",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23483",
+        "last_edit": "2024-02-05",
+        "pge_link": "http://www.paraglidingearth.com/?site=23483",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": null,
+        "comments": null,
+        "weather": null
+      }
+    },
+    {
+      "id": "6710",
+      "geometry": {
+        "coordinates": [
+          -116.885,
+          51.2758
+        ]
+      },
+      "properties": {
+        "name": "Mt 7 - Golden",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "1932",
+        "takeoff_description": "Main Launch is the lookout directly SE of Golden and is a combination of ramp and slope launches.",
+        "landing_lat": "51.243",
+        "landing_lng": "-116.92",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "1",
+        "W": "2",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "6710",
+        "last_edit": "2026-05-11",
+        "pge_link": "http://www.paraglidingearth.com/?site=6710",
+        "ffvl_site_id": "0",
+        "flight_rules": "HPAC member prefered for the official landing. Temporary membership available for non-canadian residents (can be done online). Sign waiver to use the landing zone https://www.goldencampground.ca/adventure",
+        "going_there": "Vehicle / Transportation Requirements: 2WD OK, 4WD better. \n\nSee bilingual website:  http://mt7.ca/",
+        "comments": "Elevation: Launch: Various, from 1000m to 2000m.\nDirection of Launch: Mostly West, with some slight variations to the NW or SW\nSite Suitable For: Novice to Advanced\nLocation: Just south of the town of Golden\nType of Site: Mountain\nType of Flying: Thermal\nCross Country Potential: Excellent, flights can be made North/South along the Columbia River valley.\n\nAreas NOT to land: check mt7.ca for updates.\n\nFor Google Earth users: All waypoints related to Golden (launches, LZ's, places not to land):\nhttp://www.flygolden.ca/google_earth_image.htm\n\nThree Class E Controlled Airspace Airways near Spillimacheen, Radium and Canal Flats have variable bases. \n\nExcellent XC site on an 8000'+ Range. Paved road retrieval. Nice valley with many other attractions. Strong thermal site in mid-day. SIV recommended and throw reserve if low! Carry long rope to get off tree. Mobile phone/radios (GMRS are good now) are recommended.\n\nTrees are tall in the west! Think ahead and carry a rope long enough - at least 30 m (100') - to come down a tree yourself. A rescue crew may take a while to arrive even if they are alerted. One solution: http://stucaruk.mystarband.net/TowMeUp%20Website/Tree%20Self%20Rescue%20Kit.html\n\nEmergencies:\nPhone 911 and ask for the Golden RCMP (also at 250-344-2221) - it is manned 24 hours a day - they will coordinate all search & rescue (SAR) operations. \nAmbulance service: 250-344-6226. \n\nWebsites:\nMt 7: http://mt7.ca/\nfb: https://www.facebook.com/mt7air/\nWeather: http://www.flygoldenweather.ca\nBCHPA: http://www.bchpa.ca\nAHPA: https://www.albertafreeflight.ca/mt-seven",
+        "weather": "Be sure to check the forecast. Nearby fronts and thunderstorms may send 'gust fronts'. Do not fly close nor downwind of peaks.",
+        "landing": {
+          "site": "Mt 7 - Golden",
+          "landing_name": "Ecoadventure ranch",
+          "landing_lat": "51.243",
+          "landing_lng": "-116.92",
+          "landing_altitude": "789",
+          "landing_description": "Located in Nicholson - 8 km S of Golden (Hwy 95). Can be unreachable in PG in a south wind. Alternatives available."
+        }
+      }
+    }
+  ]
+}

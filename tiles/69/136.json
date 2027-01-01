@@ -1,0 +1,49 @@
+{
+  "features": [
+    {
+      "id": "23788",
+      "geometry": {
+        "coordinates": [
+          93.1216,
+          49.3577
+        ]
+      },
+      "properties": {
+        "name": "Sugar take off",
+        "place": "paragliding takeoff",
+        "countryCode": "mn",
+        "takeoff_altitude": "1228",
+        "takeoff_description": "Take off faces south to Khyargas lake. Rocky ridge. High awareness for glider damage. Failed takeoff would be dangerous. Good soaring site",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "",
+        "NE": "",
+        "E": "",
+        "SE": "",
+        "S": "",
+        "SW": "",
+        "W": "",
+        "NW": "",
+        "paragliding": "1",
+        "hanggliding": "",
+        "thermals": "",
+        "soaring": "",
+        "winch": "",
+        "xc": "",
+        "flatland": "",
+        "pge_site_id": "23788",
+        "last_edit": "2025-06-09",
+        "pge_link": "http://www.paraglidingearth.com/?site=23788",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": "By car. ",
+        "comments": "This takeoff was explored by pilot Sugar Damdinsambuu. Instagram:sugar_paraglider",
+        "weather": "June to September is flyable. Wind is from the lake. Humid, laminar air. 3-5m/s usually."
+      }
+    }
+  ]
+}

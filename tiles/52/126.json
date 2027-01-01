@@ -1,0 +1,102 @@
+{
+  "features": [
+    {
+      "id": "21319",
+      "geometry": {
+        "coordinates": [
+          73.7437,
+          15.5664
+        ]
+      },
+      "properties": {
+        "name": "Anjuna",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "64",
+        "takeoff_description": "There are basically two take offs. The one on the map is the highest one.\nThere is a lower take off, just on the left or right (according of the wind) of the small white praying tower. The higher take off is easier and safer. Lower take off should be done very close to the ridge, to avoid rotors, but only if the wind is not too strong.",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21319",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=21319",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "You can park your car or scooter very close to the mountain top. The parking is on the north of the mountain. Just follow the road from Anjuna Beach and enter in the woods. Then go right and you will arrive at the parking. Then you have to walk only 2 minutes for the low take off or 10 minutes for the high take off. Coordinates of the parking are: 15°34'08.2\"N 73°44'33.3\"E",
+        "comments": "Arambol is much more interesting compared to Anjuna, because in Arambol you can fly quite far on the ridge and then come back. In Anjuna you can only fly there. I would say, though, that the view in Anjuna is definitely worth a flight! Anjuna is also much easier to reach.",
+        "weather": "Best flying conditions with 18-25 km/h wind from West or North-West."
+      }
+    },
+    {
+      "id": "7586",
+      "geometry": {
+        "coordinates": [
+          73.6969,
+          15.7011
+        ]
+      },
+      "properties": {
+        "name": "Arambol",
+        "place": "paragliding takeoff",
+        "countryCode": "in",
+        "takeoff_altitude": "64",
+        "takeoff_description": "Arambol(Goa). Walk along the beach north from Arambol. You pass the lakeside beach which is one of the landing zones. Cross the beach and climb the hill one the other side. There are numerous paths to the plateau on the top. There are many areas to launch from depending on the conditions. The launches can be a little difficult as the top is flat and you launch over a vertical cliff. Best not to mess it up. You can also walk right round the headland to Querim/Keri Beach which is also accessible by car. There are tracks to the top from there as well.",
+        "landing_lat": "15.6968",
+        "landing_lng": "73.6973",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "7586",
+        "last_edit": "2023-02-17",
+        "pge_link": "http://www.paraglidingearth.com/?site=7586",
+        "ffvl_site_id": "0",
+        "flight_rules": "unknown/none",
+        "going_there": "You cannot drive to take off and will have to walk (see above). Take plenty of water and watch for monkeys!",
+        "comments": "I nice sea breeze normally sets up here and makes this site flyable for hours.",
+        "weather": "Take care when cliff launching in stronger winds as there can be rotor behind take off. Also watch out for turbulence over larger rocks and trees when low flying.",
+        "landing": {
+          "site": "Arambol",
+          "landing_name": "",
+          "landing_lat": "15.6968",
+          "landing_lng": "73.6973",
+          "landing_altitude": "5",
+          "landing_description": "Landing is either back on top or on one of the beaches. If you've had enough and choose a beach its best to land close to a bar. ;)"
+        }
+      }
+    }
+  ]
+}

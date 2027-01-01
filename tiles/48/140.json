@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "18358",
+      "geometry": {
+        "coordinates": [
+          100.277,
+          6.605
+        ]
+      },
+      "properties": {
+        "name": "Bukit Batu Reput",
+        "place": "paragliding takeoff",
+        "countryCode": "my",
+        "takeoff_altitude": "127",
+        "takeoff_description": "The TO is facing N for best condition although NE would still be possible.",
+        "landing_lat": "6.6059",
+        "landing_lng": "100.277",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "2",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18358",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18358",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "From Kangar, Perlis, by car / motorcycle go to Ladang Tebu / Sugarcane area @ Cuping to Padang Besar, Perlis. After Police roadblock (1km) there's a small hill on the left side, around 500m to go to parking area. After that we have to walk / climb to the top.(150m)",
+        "comments": "Have to hike back to parking area (20minutes)\r\nFlatland and lots of landing area.\r\nSoaring and top to bottom",
+        "weather": "",
+        "landing": {
+          "site": "Bukit Batu Reput",
+          "landing_name": "",
+          "landing_lat": "6.6059",
+          "landing_lng": "100.277",
+          "landing_altitude": "86",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

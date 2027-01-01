@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "10620",
+      "geometry": {
+        "coordinates": [
+          35.5112,
+          0.6568
+        ]
+      },
+      "properties": {
+        "name": "Kerio Valley",
+        "place": "paragliding takeoff",
+        "countryCode": "ke",
+        "takeoff_altitude": "2344",
+        "takeoff_description": "Kerio Valley or better - up in the Highlands of Kenya - here in this area you'll find many places to start - also ideal for beginners. The west side of Kerio Valley is the best part to fly (90% of the wind will come from east). Down to the bottom of the valley is a hight difference from about 1200 m. The ideal starting place is near the Hotel Kerio View!",
+        "landing_lat": "0.6568",
+        "landing_lng": "35.5112",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "2",
+        "E": "2",
+        "SE": "2",
+        "S": "1",
+        "SW": "1",
+        "W": "1",
+        "NW": "1",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "10620",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=10620",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Well - the best way to come there will be to get contact to me - whaba@fly-kenya.com or visit my homage to Kenya at http://fly-kenya.com !\r\nYou'll arrive in Nairobi and then you get a flight to Eldoret! From there you'll need a car (taxi or Matatu) to go to 'Hotel Kerio View'! (about 50 km). Contact me for detailed informations!\r\n!!! Get the Ultimate Thrill !!!",
+        "comments": "",
+        "weather": "http://www.accuweather.com/world-forecast.asp?partner=accuweather&traveler=0&locCode=AFR|KE|KE007|ELDORET&metric=1",
+        "landing": {
+          "site": "Kerio Valley",
+          "landing_name": "",
+          "landing_lat": "0.6568",
+          "landing_lng": "35.5112",
+          "landing_altitude": "2344",
+          "landing_description": "Most of the landings you will do near the starting place! Sometimes it also happens to land anywhere! But this is no problem - Kenyans are very friendly and they help you to come back to your place!"
+        }
+      }
+    }
+  ]
+}

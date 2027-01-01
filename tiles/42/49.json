@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "id": "16705",
+      "geometry": {
+        "coordinates": [
+          -80.1018,
+          -4.1046
+        ]
+      },
+      "properties": {
+        "name": "Pindal",
+        "place": "paragliding takeoff",
+        "countryCode": "ec",
+        "takeoff_altitude": "823",
+        "takeoff_description": "",
+        "landing_lat": "-4.1134",
+        "landing_lng": "-80.1096",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "2",
+        "W": "2",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "1",
+        "pge_site_id": "16705",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=16705",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Pindal",
+          "landing_name": "",
+          "landing_lat": "-4.1134",
+          "landing_lng": "-80.1096",
+          "landing_altitude": "741",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

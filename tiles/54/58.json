@@ -1,0 +1,269 @@
+{
+  "features": [
+    {
+      "id": "17856",
+      "geometry": {
+        "coordinates": [
+          -63.0213,
+          18.1124
+        ]
+      },
+      "properties": {
+        "name": "Deco Est 1",
+        "place": "paragliding takeoff",
+        "countryCode": "fr",
+        "takeoff_altitude": "69",
+        "takeoff_description": "Decollage Est 1",
+        "landing_lat": "18.1171",
+        "landing_lng": "-63.0216",
+        "takeoff_parking_lat": "18",
+        "takeoff_parking_lng": "-63",
+        "landing_parking_lat": "18",
+        "landing_parking_lng": "-63",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "2",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17856",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17856",
+        "ffvl_site_id": "0",
+        "flight_rules": "attention airport no more 300 m up de montain flight",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Deco Est 1",
+          "landing_name": "",
+          "landing_lat": "18.1171",
+          "landing_lng": "-63.0216",
+          "landing_altitude": "20",
+          "landing_description": "Atterro Grandes Cayes"
+        }
+      }
+    },
+    {
+      "id": "17857",
+      "geometry": {
+        "coordinates": [
+          -63.022,
+          18.1123
+        ]
+      },
+      "properties": {
+        "name": "Deco Est3",
+        "place": "paragliding takeoff",
+        "countryCode": "fr",
+        "takeoff_altitude": "150",
+        "takeoff_description": "",
+        "landing_lat": "18.1171",
+        "landing_lng": "-63.0216",
+        "takeoff_parking_lat": "18",
+        "takeoff_parking_lng": "-63",
+        "landing_parking_lat": "18",
+        "landing_parking_lng": "-63",
+        "N": "0",
+        "NE": "0",
+        "E": "2",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17857",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17857",
+        "ffvl_site_id": "0",
+        "flight_rules": "airport in the near",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Deco Est3",
+          "landing_name": "",
+          "landing_lat": "18.1171",
+          "landing_lng": "-63.0216",
+          "landing_altitude": "20",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "17858",
+      "geometry": {
+        "coordinates": [
+          -63.0202,
+          18.1215
+        ]
+      },
+      "properties": {
+        "name": "Anguilla - Deco sud est",
+        "place": "paragliding takeoff",
+        "countryCode": "fr",
+        "takeoff_altitude": "30",
+        "takeoff_description": "South-East TO",
+        "landing_lat": "18.1171",
+        "landing_lng": "-63.0216",
+        "takeoff_parking_lat": "18",
+        "takeoff_parking_lng": "-63",
+        "landing_parking_lat": "18",
+        "landing_parking_lng": "-63",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17858",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17858",
+        "ffvl_site_id": "0",
+        "flight_rules": "airport nearby:  max 300m",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Anguilla - Deco sud est",
+          "landing_name": "",
+          "landing_lat": "18.1171",
+          "landing_lng": "-63.0216",
+          "landing_altitude": "15",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "17860",
+      "geometry": {
+        "coordinates": [
+          -63.0233,
+          18.1111
+        ]
+      },
+      "properties": {
+        "name": "deco sud 1",
+        "place": "paragliding takeoff",
+        "countryCode": "fr",
+        "takeoff_altitude": "71",
+        "takeoff_description": "",
+        "landing_lat": "18.1095",
+        "landing_lng": "-63.0238",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17860",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17860",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "deco sud 1",
+          "landing_name": "",
+          "landing_lat": "18.1095",
+          "landing_lng": "-63.0238",
+          "landing_altitude": "17",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "17861",
+      "geometry": {
+        "coordinates": [
+          -63.0238,
+          18.112
+        ]
+      },
+      "properties": {
+        "name": "Anguilla -deco sud2",
+        "place": "paragliding takeoff",
+        "countryCode": "fr",
+        "takeoff_altitude": "99",
+        "takeoff_description": "",
+        "landing_lat": "18.1095",
+        "landing_lng": "-63.0238",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "2",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "17861",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=17861",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Anguilla -deco sud2",
+          "landing_name": "",
+          "landing_lat": "18.1095",
+          "landing_lng": "-63.0238",
+          "landing_altitude": "17",
+          "landing_description": ""
+        }
+      }
+    }
+  ]
+}

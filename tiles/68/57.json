@@ -1,0 +1,163 @@
+{
+  "features": [
+    {
+      "id": "14538",
+      "geometry": {
+        "coordinates": [
+          -65.3818,
+          47.7361
+        ]
+      },
+      "properties": {
+        "name": "Cliffton",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "26",
+        "takeoff_description": "Ridge by the beach",
+        "landing_lat": "47.7363",
+        "landing_lng": "-65.3828",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "1",
+        "NE": "0",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "14538",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=14538",
+        "ffvl_site_id": "0",
+        "flight_rules": "HPAC Insurence, must obtain permission 1 on 1",
+        "going_there": "Road 11",
+        "comments": "For direction and further info:\r\nhttp://www.hpaac.ca/\r\n\r\nParaglider records;\r\nAltitude: 90' by Joey 3/12/11\r\nTime:9 min by Joey 3/12/11\r\nDistance 2km by Joey 3/12/11",
+        "weather": "Small beach & not high cliff=wind gradient effect apound landing on beach\r\n\r\nhttp://www.gnb.ca/0113/cameras/stonehaven-cam-e.asp\r\n\r\nThe wind gets very strong because of the farm field above the ridge that sucks the sea breaze inland. This site is good on very light wind condition, just like mountain flying almost.",
+        "landing": {
+          "site": "Cliffton",
+          "landing_name": "",
+          "landing_lat": "47.7363",
+          "landing_lng": "-65.3828",
+          "landing_altitude": "1",
+          "landing_description": "Top landing or beach"
+        }
+      }
+    },
+    {
+      "id": "18815",
+      "geometry": {
+        "coordinates": [
+          -64.2509,
+          46.2325
+        ]
+      },
+      "properties": {
+        "name": "Tyler's Bay",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "3",
+        "takeoff_description": "",
+        "landing_lat": "46.2325",
+        "landing_lng": "-64.2509",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "0",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "18815",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=18815",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Take Allee Duguay Road down to the launch",
+        "comments": "This is best at low tide and winds between 25 and 40kph\r\n\r\nIf the wind is coming NE its better to go to the right of the point. The cliff is larger and better soaring can happen there.",
+        "weather": "Tides: http://www.marees.gc.ca/eng/station?sid=1800",
+        "landing": {
+          "site": "Tyler's Bay",
+          "landing_name": "",
+          "landing_lat": "46.2325",
+          "landing_lng": "-64.2509",
+          "landing_altitude": "3",
+          "landing_description": ""
+        }
+      }
+    },
+    {
+      "id": "22728",
+      "geometry": {
+        "coordinates": [
+          -65.2961,
+          47.7676
+        ]
+      },
+      "properties": {
+        "name": "Pokeshaw Cliff / Air Exploration",
+        "place": "paragliding takeoff",
+        "countryCode": "ca",
+        "takeoff_altitude": "31",
+        "takeoff_description": "Good Paramotor training Ground, lite sea breese in the spring and summer super smooth conditions, nice free flight cliff also. Air Exploration offer paramotor Training, no hill around that creates rotors and Low thermal activities environment.",
+        "landing_lat": "47.7691",
+        "landing_lng": "-65.2969",
+        "takeoff_parking_lat": "47.7684",
+        "takeoff_parking_lng": "-65.2966",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "2",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "0",
+        "soaring": "1",
+        "winch": "1",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "22728",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=22728",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "Ask to Air Exploration for access to the 125 feet Cliff, hike up trail and parking spot call at 450-768-5404 also Paramotor training & access to take-off field available. Or contact on the Air Exploration Facebook page.",
+        "comments": "",
+        "weather": "",
+        "landing": {
+          "site": "Pokeshaw Cliff / Air Exploration",
+          "landing_name": "Rocky Beach Landing",
+          "landing_lat": "47.7691",
+          "landing_lng": "-65.2969",
+          "landing_altitude": "0",
+          "landing_description": "Round Rock on the beach or snow in winter Pilot need good landing ability. Easy way up the cliff."
+        }
+      }
+    }
+  ]
+}

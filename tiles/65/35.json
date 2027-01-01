@@ -1,0 +1,147 @@
+{
+  "features": [
+    {
+      "id": "15955",
+      "geometry": {
+        "coordinates": [
+          -109.089,
+          40.3699
+        ]
+      },
+      "properties": {
+        "name": "Dinosaur",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2476",
+        "takeoff_description": "40 22 14.26N, 109 5 22.73W\nSee USHPA Magazine April 2012.",
+        "landing_lat": "40.3454",
+        "landing_lng": "-109.1",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "0",
+        "SE": "2",
+        "S": "2",
+        "SW": "2",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "1",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "1",
+        "flatland": "0",
+        "pge_site_id": "15955",
+        "last_edit": "",
+        "pge_link": "http://www.paraglidingearth.com/?site=15955",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "2 options:\r\na) EAST of Dinosaur follow paved (Harpers Corner) road (sign: Dinosaur Nat Mon). 0,5mi after passing sign 'Utah stateline' turn left into CR 1550 (Blue Mtn road), then left into CR 1565 (Hanggliding rd)\r\nb) coming from Vernal on I-40, turn left at mile 169.7 (sign: Blue Mountain), then turn into CR 1550. You will pass Corral and Snake Pit LZ; when reaching the paved (Harpers Corner) road, turn left - then as above\r\n\r\nFrom TO to LZ: leave paved road at sign 'Moffat CR 16' (right turn).",
+        "comments": "This is not a site recommended for beginner pilots. Experienced hanglider and paraglider pilots (P3+) will enjoy beautiful mountain/desert thermalling with eagles, and often visit could base at 18k feet! Cross country flights to Steamboat Springs are possible! Incredible sunset flights are handed out like candy. Manage your altitude wisely as you will need some air to reach the corral LZ. An alternate landing can be made in the Snake Pit, which is actually quite easy for PG pilots.\r\nFor 'easy' XC follow I-40 East (as far as Steamboat Springs); do NOT land north of the Yampa River (very difficult retrieve).",
+        "weather": "Afternoon over development and thunder heads can develop quickly and be extreme.  Mid day thermaling can be extremely strong. A westerly component can cause rotor along the complex rock system of the ridge, so be aware of the lee side in these situations and keep your distance. This is a high desert site!",
+        "landing": {
+          "site": "Dinosaur",
+          "landing_name": "Snake Pit",
+          "landing_lat": "40.3454",
+          "landing_lng": "-109.1",
+          "landing_altitude": "1821",
+          "landing_description": "'Snake Pit' and 'Corrals' landing area.\r\nSee USHPA Magazine April 2012"
+        }
+      }
+    },
+    {
+      "id": "21485",
+      "geometry": {
+        "coordinates": [
+          -108.214,
+          40.6159
+        ]
+      },
+      "properties": {
+        "name": "Godiva Rim",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2194",
+        "takeoff_description": "",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "0",
+        "NE": "0",
+        "E": "1",
+        "SE": "2",
+        "S": "1",
+        "SW": "0",
+        "W": "0",
+        "NW": "0",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "0",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "21485",
+        "last_edit": "2023-03-07",
+        "pge_link": "http://www.paraglidingearth.com/?site=21485",
+        "ffvl_site_id": "0",
+        "flight_rules": "",
+        "going_there": "",
+        "comments": "",
+        "weather": ""
+      }
+    },
+    {
+      "id": "23095",
+      "geometry": {
+        "coordinates": [
+          -108.483,
+          40.8648
+        ]
+      },
+      "properties": {
+        "name": "Lookout Mountain",
+        "place": "paragliding takeoff",
+        "countryCode": "us",
+        "takeoff_altitude": "2470",
+        "takeoff_description": "Takeoff is possible all along the ridge. Near the towers is suggested due to the larger grassy area with short grass. The fence along the north side of the road is to keep the wild horses in the management area however the area is public land on both sides of the fence.  ",
+        "landing_lat": "",
+        "landing_lng": "",
+        "takeoff_parking_lat": "",
+        "takeoff_parking_lng": "",
+        "landing_parking_lat": "",
+        "landing_parking_lng": "",
+        "N": "2",
+        "NE": "1",
+        "E": "0",
+        "SE": "0",
+        "S": "0",
+        "SW": "0",
+        "W": "1",
+        "NW": "2",
+        "paragliding": "1",
+        "hanggliding": "0",
+        "thermals": "1",
+        "soaring": "1",
+        "winch": "0",
+        "xc": "0",
+        "flatland": "0",
+        "pge_site_id": "23095",
+        "last_edit": "2023-03-07",
+        "pge_link": "http://www.paraglidingearth.com/?site=23095",
+        "ffvl_site_id": "0",
+        "flight_rules": null,
+        "going_there": "Area is accessible by higher clearance vehicle due to the drive with uneven surface up the hill to Lookout Mountain. Can be accessed with lower clearance vehicle if parking and hiking before the switchbacks on the west side of Lookout Mountain and climb up the hill. There is a good turn around spot before the steepest section if climbing up the west side of Lookout Mountain and a need to reverse arises. The turn for Sand Wash Basin is well marked and can be found on Highway 318. \n\nLookout Mountain is also accessible from the north and east on county road 4 which is paved. There are a variety of dirt road options that branch off county road 4 to take you to Lookout Mountain. \n\nAll roads to Lookout Mountain are dirt and can be slick after a rain. Many roads are not maintained during the winter months. \nThe closest fuel station is in Maybell Colorado about 50 miles to the south. Water and food can be found in Maybell too. ",
+        "comments": "This area is in the remote northern area of the Sand Wash Basin Wild Horse Management area. A herd of wild horses is usually found on top of Lookout Mountain. Cell service is good on top of Lookout Mountain especially with AT&T service. ",
+        "weather": "Wind is typically from the North through West during the winter and spring. The months of April, May, and first part of June allow for flying due to favorable winds and snow having melted. The wind shifts south through west during the summer months. During the fall and into winter the winds shift back to North through West. "
+      }
+    }
+  ]
+}
