@@ -24,6 +24,46 @@ RepoType: git
 Repo: https://github.com/CloudbasePredictor/CloudbasePredictor.git
 
 Builds:
+  - versionName: 1.14.0
+    versionCode: 281
+    commit: v1.14.0
+    subdir: app
+    gradle:
+      - yes
+    prebuild: sed -i -e '/exclusiveContent {/,/^        }/d' ../settings.gradle.kts
+    gradleprops:
+      - ABI_FILTERS=armeabi-v7a
+
+  - versionName: 1.14.0
+    versionCode: 282
+    commit: v1.14.0
+    subdir: app
+    gradle:
+      - yes
+    prebuild: sed -i -e '/exclusiveContent {/,/^        }/d' ../settings.gradle.kts
+    gradleprops:
+      - ABI_FILTERS=arm64-v8a
+
+  - versionName: 1.14.0
+    versionCode: 283
+    commit: v1.14.0
+    subdir: app
+    gradle:
+      - yes
+    prebuild: sed -i -e '/exclusiveContent {/,/^        }/d' ../settings.gradle.kts
+    gradleprops:
+      - ABI_FILTERS=x86
+
+  - versionName: 1.14.0
+    versionCode: 284
+    commit: v1.14.0
+    subdir: app
+    gradle:
+      - yes
+    prebuild: sed -i -e '/exclusiveContent {/,/^        }/d' ../settings.gradle.kts
+    gradleprops:
+      - ABI_FILTERS=x86_64
+
   - versionName: 1.13.0
     versionCode: 271
     commit: v1.13.0
@@ -951,5 +991,5 @@ VercodeOperation:
   - 10 * %c + 2
   - 10 * %c + 3
   - 10 * %c + 4
-CurrentVersion: 1.13.0
-CurrentVersionCode: 274
+CurrentVersion: 1.14.0
+CurrentVersionCode: 284

@@ -1,0 +1,5 @@
+New in 1.14.0:
+
+- On the Stüve chart the parcel temperature stays above your finger while you hold or slide it.
+- A launch has a link to suggest a change in the Open Launches Database. About has one to add a missing launch.
+- When the text of a launch has changed since its translation, the earlier translation is still shown, with a note.

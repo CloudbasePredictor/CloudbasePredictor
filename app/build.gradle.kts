@@ -60,9 +60,9 @@ android {
         applicationId = "com.cloudbasepredictor"
         minSdk = 25
         targetSdk = 36
-        versionCode = 27
+        versionCode = 28
         // A plain string: F-Droid finds new versions by reading this line, without running Gradle.
-        versionName = "1.13.0"
+        versionName = "1.14.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
