@@ -365,6 +365,26 @@ class StuveForecastInteractionInstrumentedTest {
 
     /** The handle under the plot sets the temperature at which the parcel starts: warmer to the right. */
     @Test
+    fun stuveView_parcelValue_isAboveAHeldFingerAndAtThePointAfterATap() {
+        showStuve()
+        val canvas = composeRule.onNodeWithTag(STUVE_CHART_CANVAS)
+        // The value at the point has a decimal, the one under the plot has none.
+        val isValue = { text: String -> text.startsWith("Parcel ") && '.' in text }
+        var point = Offset.Zero
+        canvas.performTouchInput {
+            point = Offset(width * 0.5f, height * 0.5f)
+            down(point)
+        }
+        composeRule.waitForIdle()
+        val fingertip = with(composeRule.density) { 24.dp.toPx() }
+        assertTrue("held: above the finger", chartTexts.boxOf(canvas, isValue).bottom < point.y - fingertip)
+
+        canvas.performTouchInput { up() }
+        composeRule.waitForIdle()
+        assertTrue("tapped: below the point", chartTexts.boxOf(canvas, isValue).top > point.y)
+    }
+
+    @Test
     fun stuveView_heatingHandleDrag_changesTheStartOfTheParcel() {
         showStuve()
         assertNull("no heating before the drag", activeThetaK())
