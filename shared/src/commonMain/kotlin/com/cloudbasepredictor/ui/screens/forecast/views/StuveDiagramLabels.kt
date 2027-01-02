@@ -10,9 +10,11 @@ package com.cloudbasepredictor.ui.screens.forecast.views
 
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -27,6 +29,8 @@ import kotlin.math.roundToInt
 internal fun DrawScope.drawCursorInlineLabels(
     textMeasurer: TextMeasurer,
     readout: CursorReadout,
+    heldFinger: Offset?,
+    surfaceColor: Color,
     strings: ForecastChartStrings,
     cursorY: Float,
     plotLeft: Float,
@@ -118,9 +122,22 @@ internal fun DrawScope.drawCursorInlineLabels(
 
     readout.parcelTemperatureC?.let { parcelTemperature ->
         val pointX = temperatureToX(parcelTemperature, readout.pressureHpa)
+        val parcelText = "${strings.parcel} ${formatFixedDecimal(parcelTemperature, fractionDigits = 1)}°"
+        if (heldFinger != null) {
+            drawParcelValueBesideFinger(
+                textMeasurer = textMeasurer,
+                text = parcelText,
+                finger = heldFinger,
+                cursorY = cursorY,
+                plot = Rect(plotLeft, plotTop, plotRight, plotBottom),
+                style = pointLabelStyle(colors.parcel),
+                surfaceColor = surfaceColor,
+            )
+            return@let
+        }
         drawPointValue(
             textMeasurer = textMeasurer,
-            text = "${strings.parcel} ${formatFixedDecimal(parcelTemperature, fractionDigits = 1)}°",
+            text = parcelText,
             x = pointX + with(density) { 6.dp.toPx() },
             y = parcelBaseline,
             style = pointLabelStyle(colors.parcel),
@@ -198,6 +215,51 @@ internal fun DrawScope.drawCursorInlineLabels(
             minX = labelMinX,
             maxX = labelMaxX,
         )
+    }
+}
+
+/** The parcel's point is under the finger that moves it, so its value stands in a badge that the finger leaves free. */
+private fun DrawScope.drawParcelValueBesideFinger(
+    textMeasurer: TextMeasurer,
+    text: String,
+    finger: Offset,
+    cursorY: Float,
+    plot: Rect,
+    style: TextStyle,
+    surfaceColor: Color,
+) {
+    val layout = textMeasurer.measureCanvasText(text, style)
+    val badge = Size(layout.size.width + 12.dp.toPx(), layout.size.height + 8.dp.toPx())
+    val topLeft = fingerBadgeTopLeft(finger, cursorY, badge, plot, unit = 1.dp.toPx())
+    val corners = CornerRadius(4.dp.toPx())
+    drawRoundRect(surfaceColor.copy(alpha = 0.94f), topLeft, badge, corners)
+    drawRoundRect(style.color, topLeft, badge, corners, style = Stroke(1.dp.toPx()))
+    drawCanvasLayout(
+        layout,
+        topLeft.x + badge.width / 2f,
+        topLeft.y + 4.dp.toPx() + layout.firstBaseline,
+        CanvasTextAnchor.CENTER,
+    )
+}
+
+/**
+ * Where a [badge] stands that a [finger] must not cover: above the fingertip, or near the top of the [plot] on the side with
+ * more room, off the level line at [cursorY]. [unit] is one dp in pixels.
+ */
+internal fun fingerBadgeTopLeft(finger: Offset, cursorY: Float, badge: Size, plot: Rect, unit: Float): Offset {
+    val edge = 4f * unit
+    val minX = plot.left + edge
+    val maxX = (plot.right - edge - badge.width).coerceAtLeast(minX)
+    val minY = plot.top + edge
+    val above = finger.y - 50f * unit - badge.height
+    if (above >= minY) return Offset((finger.x - badge.width / 2f).coerceIn(minX, maxX), above)
+
+    val aboveLine = cursorY - 22f * unit - badge.height
+    return when {
+        finger.x < plot.center.x -> Offset(maxX, aboveLine.coerceAtLeast(minY))
+        aboveLine >= minY -> Offset(minX, aboveLine)
+        // The height badge and the dewpoint stand on the left of the line.
+        else -> Offset(minX, cursorY + 24f * unit)
     }
 }
 

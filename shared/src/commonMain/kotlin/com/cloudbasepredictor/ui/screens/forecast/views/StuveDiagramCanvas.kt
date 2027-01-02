@@ -759,6 +759,9 @@ internal fun StuveDiagramCanvas(
                 drawCursorInlineLabels(
                     textMeasurer = textMeasurer,
                     readout = readout,
+                    // A tap leaves the readout in place and nothing covers it.
+                    heldFinger = Offset(activeCursor.x, activeCursor.y).takeUnless { activeCursor.isPinned },
+                    surfaceColor = surfaceColor,
                     strings = strings,
                     cursorY = cursorY,
                     plotLeft = plotLeft,
